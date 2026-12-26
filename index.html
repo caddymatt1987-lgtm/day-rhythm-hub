@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Day Rhythm Hub — Daily Rhythm, To-Do, Budget &amp; Sports</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14772,7 +14775,7 @@ body[data-screen="runner"] .screen-bg-vignette {
 }
 
 
-/* === v4.4.2 ADD SHOPPING TRIP MODAL FIX === */
+/* === ADD SHOPPING TRIP MODAL FIX === */
 .shoptrip-row.is-draft {
   background: rgba(218, 165, 32, 0.08);
   border-color: rgba(218, 165, 32, 0.34);
@@ -15508,6 +15511,210 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
   }
 }
 
+
+/* === v4.5.4 SHOPPING TRIP NESTING, STORE GRAND TOTAL & PENDING PREVIEW === */
+li.is-trip-parent.has-trip-children {
+  border-bottom: none !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  background: linear-gradient(180deg, rgba(218, 175, 76, 0.10), rgba(218, 175, 76, 0.04)) !important;
+}
+.todo-trip-grand-total {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(232, 192, 92, 0.20);
+  border: 1px solid rgba(232, 192, 92, 0.62);
+  color: #fff0b8;
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.01em;
+}
+li.todo-trip-sub-item {
+  list-style: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 6px 0 22px !important;
+  padding: 6px 10px 6px 14px !important;
+  background: rgba(14, 17, 27, 0.72) !important;
+  border-left: 2.5px solid rgba(232, 192, 92, 0.65) !important;
+  border-right: 1px solid rgba(218, 180, 92, 0.16) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.055) !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+}
+li.todo-trip-sub-item::before {
+  display: none !important;
+}
+li.todo-trip-sub-item.is-first-trip-sub {
+  border-top: 1px solid rgba(218, 180, 92, 0.24) !important;
+}
+li.todo-trip-sub-item.is-last-trip-sub {
+  border-bottom: 1px solid rgba(218, 180, 92, 0.26) !important;
+  border-bottom-left-radius: 9px !important;
+  border-bottom-right-radius: 9px !important;
+  margin-bottom: 7px !important;
+}
+.todo-trip-sub-rm {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(244, 234, 208, 0.62);
+  font-size: 0.70rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.todo-trip-sub-rm:hover {
+  background: rgba(224, 92, 104, 0.22);
+  border-color: rgba(224, 92, 104, 0.58);
+  color: #ffb8be;
+}
+.todo-dock-trip-preview {
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(14, 17, 27, 0.72);
+  border: 1px solid rgba(218, 180, 92, 0.30);
+}
+.todo-dock-trip-prev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #e9cb7c;
+}
+.todo-dock-trip-prev-total {
+  color: #fff0b8;
+  font-variant-numeric: tabular-nums;
+}
+.todo-dock-trip-prev-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+.todo-dock-trip-prev-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.76rem;
+  color: #f4ead0;
+}
+.todo-dock-trip-prev-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.todo-dock-trip-prev-amt {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(218, 175, 76, 0.16);
+  border: 1px solid rgba(218, 180, 92, 0.45);
+  color: #fae096;
+  font-size: 0.70rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.todo-dock-trip-prev-rm {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: rgba(244, 234, 208, 0.65);
+  font-size: 0.68rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.todo-dock-trip-prev-rm:hover {
+  background: rgba(224, 92, 104, 0.24);
+  border-color: rgba(224, 92, 104, 0.62);
+  color: #ffb8be;
+}
+.todo-dock-trip-prev-empty {
+  font-size: 0.72rem;
+  color: rgba(244, 234, 208, 0.60);
+  padding: 2px 2px;
+}
+
+
+/* === v4.5.5 MENU VERSION ROW & 1-TAP CACHE-BUST RELOAD BUTTON === */
+.qj-version-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 0 4px;
+  margin-top: 4px;
+}
+.qj-version-row .qj-version-tag {
+  display: inline-block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+.qj-hard-reload-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 215, 165, 0.28);
+  background: rgba(235, 215, 165, 0.08);
+  color: rgba(235, 215, 165, 0.78);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.16s ease;
+}
+.qj-hard-reload-btn:hover {
+  background: rgba(235, 215, 165, 0.2);
+  border-color: rgba(244, 214, 128, 0.65);
+  color: #fff6dc;
+}
+.qj-hard-reload-btn:active {
+  transform: rotate(90deg) scale(0.92);
+}
+
 </style>
   
   
@@ -15922,29 +16129,14 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
               <input type="text" class="add-input" id="todoCustomStoreInput" placeholder="Type new store name..." maxlength="48" aria-label="Custom store name" />
               <button type="button" class="todo-custom-store-save" id="todoCustomStoreSaveBtn">Save Store</button>
             </div>
-            <div class="freq-selector" id="todoCatSelector" role="group" aria-label="To-Do category"></div>
-            <div class="todo-proc-toggle-bar">
-              <label class="todo-proc-check-lbl">
-                <input type="checkbox" id="todoIsProcCheck" />
-                <span>🛒 Tag as Buy / Procurement (syncs to Budget)</span>
-              </label>
-              <div class="todo-proc-fields hidden" id="todoProcFields">
-                <input type="number" class="todo-proc-mini-in" id="todoProcAmt" placeholder="$ Est." min="0" step="0.01" aria-label="Procurement dollar estimate" />
-                <select class="todo-proc-mini-sel" id="todoProcTier" aria-label="Procurement urgency">
-                  <option value="right_now">🔥 Right Now</option>
-                  <option value="soon">⏳ Soon</option>
-                </select>
-                <select class="todo-proc-mini-sel" id="todoProcCat" aria-label="Procurement category">
-                  <option value="personal">Personal</option>
-                  <option value="work">Work</option>
-                  <option value="non_negotiable">Non-Negotiable</option>
-                  <option value="car">Car &amp; Maint.</option>
-                  <option value="pets_health">Pets &amp; Health</option>
-                  <option value="bills">Bills &amp; Subs</option>
-                  <option value="savings">Savings</option>
-                </select>
+            <div class="todo-dock-trip-preview hidden" id="todoDockTripPreview" aria-live="polite">
+              <div class="todo-dock-trip-prev-head">
+                <span class="todo-dock-trip-prev-title" id="todoDockTripPrevTitle">Pending items</span>
+                <span class="todo-dock-trip-prev-total" id="todoDockTripPrevTotal"></span>
               </div>
+              <ul class="todo-dock-trip-prev-list" id="todoDockTripPrevList"></ul>
             </div>
+            <div class="freq-selector" id="todoCatSelector" role="group" aria-label="To-Do category"></div>
           </div>
         </div>
 
@@ -16747,7 +16939,10 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
             <span class="motion-dot" aria-hidden="true"></span>
             <span id="motionLabel" class="motion-label-text">Motion On</span>
           </button>
-          <span class="qj-version-tag" id="qjVersionTag">v4.5.3</span>
+          <div class="qj-version-row" id="qjVersionRow">
+            <span class="qj-version-tag" id="qjVersionTag">v4.5.5</span>
+            <button type="button" class="qj-hard-reload-btn" id="qjHardReloadBtn" title="Fetch newest version from GitHub Pages (keeps all saved data)" aria-label="Reload newest version">↻</button>
+          </div>
         </div>
       </aside>
     </div>
@@ -18593,15 +18788,29 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
           mainWrap.appendChild(outTag);
         }
         if (item.isShoppingTrip && item.tripStore) {
+          li.classList.add("is-trip-parent");
           const tripOpen = getStoreOpenProcItems(item.tripStore);
+          const sessionSet = (typeof shopTripSessionIds !== "undefined" && shopTripSessionIds) ? shopTripSessionIds : new Set();
+          const storeKey = String(item.tripStore).toLowerCase();
+          const tripVisible = (typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items))
+            ? procurementState.items.filter((p) => p && p.store && p.store.toLowerCase() === storeKey && (p.status === "open" || sessionSet.has(p.id)))
+            : tripOpen;
+          if (tripVisible.length > 0) li.classList.add("has-trip-children");
           const tripSum = tripOpen.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+          if (tripSum > 0) {
+            const totalPill = document.createElement("span");
+            totalPill.className = "todo-trip-grand-total";
+            totalPill.textContent = (typeof fmtShopTripDollars === "function") ? fmtShopTripDollars(tripSum) : ("$" + tripSum.toFixed(2));
+            totalPill.title = item.tripStore + " trip grand total";
+            mainWrap.appendChild(totalPill);
+          }
           const peekBtn = document.createElement("button");
           peekBtn.type = "button";
           peekBtn.className = "todo-trip-peek";
-          const _fmtSum = (typeof fmtShopTripDollars === "function") ? fmtShopTripDollars(tripSum) : (tripSum > 0 ? ("$" + Math.round(tripSum)) : "");
           const _tripPc = (typeof getCurrentPaycheckForTrip === "function") ? getCurrentPaycheckForTrip(item.dueDate || item.tripStore) : null;
           const _pcTag = _tripPc ? (" • " + _tripPc.name) : "";
-          peekBtn.textContent = tripOpen.length + (_fmtSum ? (" • " + _fmtSum) : "") + _pcTag + " ▾";
+          const _cntLbl = tripOpen.length > 0 ? (tripOpen.length + (tripOpen.length === 1 ? " item" : " items")) : "+ Items";
+          peekBtn.textContent = _cntLbl + _pcTag + " ▾";
           peekBtn.title = "Open " + item.tripStore + " Shopping Trip list";
           peekBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
@@ -21976,6 +22185,7 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
             if (typeof syncAllProcurementViews === "function") syncAllProcurementViews();
             if (typeof renderBudgetScreen === "function") renderBudgetScreen();
           }
+          if (typeof window.__renderTodoDockTripPreview === "function") window.__renderTodoDockTripPreview(chosenStore);
           saveTodoState();
           if (typeof syncDailyRhythmMirrorViews === "function") syncDailyRhythmMirrorViews();
           todoAddInput.value = "";
@@ -22134,9 +22344,14 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
           p && p.store && p.store.toLowerCase() === storeKey && (p.status === "open" || sessionSet.has(p.id))
         );
         if (!tripItems.length) return;
-        tripItems.forEach((pItem) => {
+        tripItems.forEach((pItem, idx) => {
           const subLi = document.createElement("li");
-          subLi.className = "todo-trip-sub-item" + (pItem.status === "done" ? " is-done" : "") + (isTodaySec ? " is-today-row" : "");
+          subLi.className =
+            "todo-trip-sub-item" +
+            (idx === 0 ? " is-first-trip-sub" : "") +
+            (idx === tripItems.length - 1 ? " is-last-trip-sub" : "") +
+            (pItem.status === "done" ? " is-done" : "") +
+            (isTodaySec ? " is-today-row" : "");
           const chk = document.createElement("button");
           chk.type = "button";
           chk.className = "todo-trip-sub-chk";
@@ -22171,6 +22386,31 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
             amtSpan.textContent = (typeof fmtShopTripDollars === "function") ? fmtShopTripDollars(amtNum) : ("$" + amtNum.toFixed(2));
             subLi.appendChild(amtSpan);
           }
+
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button";
+          rmBtn.className = "todo-trip-sub-rm";
+          rmBtn.textContent = "✕";
+          rmBtn.title = "Remove " + pItem.title + " from trip";
+          rmBtn.setAttribute("aria-label", "Remove " + pItem.title);
+          rmBtn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof deleteProcurementItem === "function") {
+              deleteProcurementItem(pItem.id);
+            } else if (typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items)) {
+              procurementState.items = procurementState.items.filter((x) => x.id !== pItem.id);
+              if (typeof saveProcurementState === "function") saveProcurementState();
+              if (typeof budgetState !== "undefined" && budgetState && Array.isArray(budgetState.expenses)) {
+                budgetState.expenses = budgetState.expenses.filter((e) => e.procurementId !== pItem.id);
+                if (typeof saveBudgetState === "function") saveBudgetState();
+              }
+            }
+            if (typeof syncAllProcurementViews === "function") syncAllProcurementViews();
+            if (typeof renderTodoList === "function") renderTodoList();
+            if (typeof renderBudgetScreen === "function") renderBudgetScreen();
+          });
+          subLi.appendChild(rmBtn);
           containerEl.appendChild(subLi);
         });
       }
@@ -22420,7 +22660,7 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
         if (totalBar && totalVal) {
           if (savedMatch.length > 0 || draftCount > 0) {
             totalBar.classList.remove("hidden");
-            if (totalLbl) totalLbl.textContent = curPc ? ("Trip Total • " + curPc.name + " Check") : "Trip Total";
+            if (totalLbl) totalLbl.textContent = curPc ? ("Grand Total • " + curPc.name + " Check") : "Trip Grand Total";
             totalVal.textContent = runningTotal > 0 ? fmtShopTripDollars(runningTotal) : "$0.00";
           } else {
             totalBar.classList.add("hidden");
@@ -22581,8 +22821,79 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
               ? ("Item for " + v + " (optional)...")
               : "Add a new To-Do item...";
           }
+          if (typeof renderTodoDockTripPreview === "function") renderTodoDockTripPreview(hasStore ? v : "");
           if (v === "__custom__" && cIn) setTimeout(() => { try { cIn.focus(); } catch (e) {} }, 20);
         };
+        function renderTodoDockTripPreview(storeName) {
+          const box = document.getElementById("todoDockTripPreview");
+          const titleEl = document.getElementById("todoDockTripPrevTitle");
+          const totalEl = document.getElementById("todoDockTripPrevTotal");
+          const listEl = document.getElementById("todoDockTripPrevList");
+          if (!box || !listEl) return;
+          const st = String(storeName || "").trim();
+          if (!st || st === "__custom__") {
+            box.classList.add("hidden");
+            listEl.innerHTML = "";
+            return;
+          }
+          box.classList.remove("hidden");
+          const items = (typeof getStoreOpenProcItems === "function") ? getStoreOpenProcItems(st) : [];
+          const sum = items.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+          if (titleEl) {
+            titleEl.textContent = "🛒 " + st + " • " + items.length + (items.length === 1 ? " pending item" : " pending items");
+          }
+          if (totalEl) {
+            totalEl.textContent = sum > 0
+              ? ("Total " + ((typeof fmtShopTripDollars === "function") ? fmtShopTripDollars(sum) : ("$" + sum.toFixed(2))))
+              : "";
+          }
+          listEl.innerHTML = "";
+          if (!items.length) {
+            const emp = document.createElement("li");
+            emp.className = "todo-dock-trip-prev-empty";
+            emp.textContent = "No items queued yet — type an item + optional $ price above and tap + Add.";
+            listEl.appendChild(emp);
+            return;
+          }
+          items.forEach((pItem) => {
+            const row = document.createElement("li");
+            row.className = "todo-dock-trip-prev-row";
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "todo-dock-trip-prev-name";
+            nameSpan.textContent = (pItem.emoji || "🛒") + " " + pItem.title;
+            row.appendChild(nameSpan);
+            const amtNum = Number(pItem.amount) || 0;
+            if (amtNum > 0) {
+              const amtSpan = document.createElement("span");
+              amtSpan.className = "todo-dock-trip-prev-amt";
+              amtSpan.textContent = (typeof fmtShopTripDollars === "function") ? fmtShopTripDollars(amtNum) : ("$" + amtNum.toFixed(2));
+              row.appendChild(amtSpan);
+            }
+            const rmBtn = document.createElement("button");
+            rmBtn.type = "button";
+            rmBtn.className = "todo-dock-trip-prev-rm";
+            rmBtn.textContent = "✕";
+            rmBtn.setAttribute("aria-label", "Remove " + pItem.title);
+            rmBtn.title = "Remove item";
+            rmBtn.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              if (typeof deleteProcurementItem === "function") {
+                deleteProcurementItem(pItem.id);
+              } else if (typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items)) {
+                procurementState.items = procurementState.items.filter((x) => x.id !== pItem.id);
+                if (typeof saveProcurementState === "function") saveProcurementState();
+              }
+              if (typeof syncAllProcurementViews === "function") syncAllProcurementViews();
+              if (typeof renderTodoList === "function") renderTodoList();
+              if (typeof renderBudgetScreen === "function") renderBudgetScreen();
+              renderTodoDockTripPreview(st);
+            });
+            row.appendChild(rmBtn);
+            listEl.appendChild(row);
+          });
+        }
+        window.__renderTodoDockTripPreview = renderTodoDockTripPreview;
         window.__syncUnifiedStoreUI = syncUnifiedStoreUI;
         if (tripSel) {
           tripSel.addEventListener("click", (ev) => ev.stopPropagation());
@@ -24542,7 +24853,15 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
 
         // v4.1.8: redundant section-header category pills removed on Budget rows
 
-        if (!ex.isCredit) {
+        const _linkedProcItem = (ex.procurementId && typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items))
+          ? procurementState.items.find((p) => p && p.id === ex.procurementId)
+          : null;
+        const _isShopTripExpense = Boolean(
+          ex.isShoppingTripItem ||
+          ex.tripStore ||
+          (_linkedProcItem && _linkedProcItem.store)
+        );
+        if (!ex.isCredit && !_isShopTripExpense) {
           const payMeta = getBillPayMeta(ex);
 
           const modeBtn = document.createElement("button");
@@ -25723,11 +26042,13 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
           const expObj = {
             id: existingIdx >= 0 ? budgetState.expenses[existingIdx].id : ("pe_" + item.id),
             procurementId: item.id,
+            isShoppingTripItem: Boolean(item.store),
+            tripStore: item.store ? String(item.store) : "",
             emoji: item.emoji || getProcCategoryEmoji(item.category),
             name: item.title,
             amount: Number(item.amount) || 0,
             due: "",
-            note: item.notes || "From Procurement",
+            note: item.notes || (item.store ? ("🛒 " + item.store) : "From Procurement"),
             cat: item.category || "personal",
             paycheckId: item.assignedPaycheckId,
             paid: item.status === "done"
@@ -35945,7 +36266,7 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
         const GIST_CFG_KEY = "drh_gist_cfg_v1";
         const LAST_SCREEN_KEY = "drh_last_screen_v1";
         const EXCLUDED_BACKUP_KEYS = new Set([SNAPSHOTS_KEY, GIST_CFG_KEY]);
-        const APP_VER_LABEL = "v4.5.3";
+        const APP_VER_LABEL = "v4.5.5";
 
         function getLocalDateStamp(dtObj) {
           const d = dtObj || new Date();
@@ -36892,6 +37213,19 @@ li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
 
         // Hydrate cached snapshot immediately on page boot so Sports Center has instant data
         hydrateCachedSportsIfAny();
+      })();
+
+    
+      // === v4.5.5: 1-tap cache-busting reload button (keeps localStorage intact) ===
+      (function bindHardReloadBtn() {
+        const btn = document.getElementById("qjHardReloadBtn");
+        if (!btn || btn.dataset.boundReload) return;
+        btn.dataset.boundReload = "1";
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const base = (window.location && window.location.pathname) ? window.location.pathname : "";
+          window.location.replace(base + "?t=" + Date.now());
+        });
       })();
 
     </script>
