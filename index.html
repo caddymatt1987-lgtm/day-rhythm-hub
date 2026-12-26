@@ -14548,18 +14548,7 @@ body[data-screen="runner"] .screen-bg-vignette {
   touch-action: manipulation;
   cursor: pointer;
 }
-.snes-scanlines {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0) 0px,
-    rgba(255, 255, 255, 0) 2px,
-    rgba(0, 0, 0, 0.14) 3px,
-    rgba(0, 0, 0, 0.14) 4px
-  );
-  pointer-events: none;
-}
+/* snes-scanlines removed in v4.4.3 for crisp line-free gameplay */
 .snes-bonus-pop {
   position: absolute;
   top: 12px;
@@ -14855,6 +14844,668 @@ body[data-screen="runner"] .screen-bg-vignette {
 .shoptrip-cancel-btn:active,
 .shoptrip-rm-btn:active {
   transform: scale(0.95);
+}
+
+
+/* === v4.4.3 BACKUPS & RESTORE, TO-DO DOCK DONE, SAFE-AREA VERSION TAG === */
+.todo-dock-done-btn {
+  flex: 0 0 auto;
+  padding: 0 11px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dce2ee;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.todo-dock-done-btn:active { transform: scale(0.95); }
+.qj-footer {
+  padding-bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px)) !important;
+}
+.qj-version-tag {
+  color: rgba(235, 215, 165, 0.72) !important;
+  font-size: 0.66rem !important;
+  padding: 6px 0 4px !important;
+  margin-top: 4px !important;
+  opacity: 1 !important;
+}
+.qj-bkp-center-btn {
+  width: 100%;
+  border-color: rgba(218, 175, 76, 0.42) !important;
+  background: rgba(218, 175, 76, 0.12) !important;
+  color: #f6df98 !important;
+}
+.bkp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(5, 8, 16, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.bkp-overlay.hidden { display: none !important; }
+.bkp-sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #171c2b, #0e121d);
+  border: 1px solid rgba(218, 180, 92, 0.44);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  color: #eef1f7;
+}
+.bkp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 15px;
+  border-bottom: 1px solid rgba(218, 180, 92, 0.22);
+  background: rgba(218, 175, 76, 0.08);
+}
+.bkp-title { font-size: 0.96rem; font-weight: 800; color: #f8e2a0; }
+.bkp-sub { font-size: 0.70rem; color: rgba(235, 224, 195, 0.72); margin-top: 2px; }
+.bkp-close {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4e8f0; cursor: pointer; font-size: 0.9rem;
+}
+.bkp-body {
+  padding: 12px 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bkp-card {
+  border-radius: 12px;
+  border: 1px solid rgba(218, 180, 92, 0.24);
+  background: rgba(255, 255, 255, 0.035);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.bkp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bkp-card-title { font-size: 0.78rem; font-weight: 800; color: #f4dc95; }
+.bkp-card-actions, .bkp-gist-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.bkp-btn {
+  padding: 6px 11px; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #eef1f7; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+}
+.bkp-btn-gold {
+  border: none;
+  background: linear-gradient(135deg, #e2b03b, #bd8619);
+  color: #12151f; font-weight: 800;
+}
+.bkp-snap-list {
+  display: flex; flex-direction: column; gap: 6px;
+  max-height: 185px; overflow-y: auto;
+}
+.bkp-snap-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 9px; border-radius: 9px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.bkp-snap-date { font-size: 0.76rem; font-weight: 800; color: #f6e7bc; }
+.bkp-snap-meta { font-size: 0.67rem; color: rgba(226, 232, 240, 0.68); }
+.bkp-snap-btns { display: flex; gap: 5px; }
+.bkp-mini-btn {
+  padding: 4px 8px; border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e6ebf5; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+}
+.bkp-mini-btn.is-restore {
+  border-color: rgba(218, 175, 76, 0.45);
+  background: rgba(218, 175, 76, 0.14);
+  color: #fae096;
+}
+.bkp-empty { font-size: 0.72rem; color: rgba(226, 232, 240, 0.62); padding: 6px 2px; }
+.bkp-field { display: flex; flex-direction: column; gap: 4px; }
+.bkp-field label { font-size: 0.68rem; color: rgba(235, 224, 195, 0.8); font-weight: 700; }
+.bkp-in {
+  width: 100%; box-sizing: border-box;
+  padding: 7px 10px; border-radius: 8px;
+  border: 1px solid rgba(218, 180, 92, 0.30);
+  background: rgba(0, 0, 0, 0.36);
+  color: #f4f6fa; font-size: 0.76rem;
+}
+.bkp-toggle-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.71rem; color: #e2e8f0; cursor: pointer;
+}
+.bkp-sync-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.66rem; color: rgba(226, 232, 240, 0.78);
+}
+.bkp-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32); display: inline-block;
+}
+.bkp-dot.is-ok { background: #4ad494; box-shadow: 0 0 6px rgba(74, 212, 148, 0.75); }
+.bkp-dot.is-syncing { background: #f3c64f; }
+.bkp-dot.is-warn { background: #e05c68; }
+.bkp-dot.is-ready { background: #58c4e8; }
+.bkp-micro-note {
+  font-size: 0.66rem; line-height: 1.4;
+  color: rgba(226, 232, 240, 0.68);
+  padding: 7px 9px; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px dashed rgba(218, 180, 92, 0.24);
+}
+
+
+/* === v4.5.0 LIVE SPORTS CENTER STYLES === */
+.sports-live-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  margin: 4px 0 6px;
+  border-radius: 10px;
+  background: rgba(14, 21, 38, 0.72);
+  border: 1px solid rgba(218, 180, 92, 0.22);
+}
+.sports-live-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(235, 224, 198, 0.80);
+  letter-spacing: 0.02em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sports-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(218, 180, 92, 0.65);
+  flex-shrink: 0;
+}
+.sports-live-dot.is-live {
+  background: #ff4757;
+  box-shadow: 0 0 8px rgba(255, 71, 87, 0.9);
+  animation: sportsLivePulse 1.4s ease-in-out infinite;
+}
+.sports-live-dot.is-loading {
+  background: #7dd3fc;
+  box-shadow: 0 0 7px rgba(125, 211, 252, 0.85);
+}
+.sports-live-dot.is-offline {
+  background: #94a3b8;
+}
+@keyframes sportsLivePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.84); }
+}
+.sports-refresh-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(218, 180, 92, 0.38);
+  background: rgba(218, 175, 76, 0.12);
+  color: #f6e09e;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+.sports-refresh-btn:hover:not(:disabled) {
+  background: rgba(218, 175, 76, 0.24);
+  border-color: rgba(244, 206, 108, 0.78);
+  color: #fff6dc;
+}
+.sports-refresh-btn:disabled,
+.sports-refresh-btn.is-spinning {
+  opacity: 0.55;
+  cursor: wait;
+}
+/* Ghosted / dimmed completed games (last 7 days) */
+.game-pill-card.is-past-ghosted,
+.sports-overview-card.is-past-ghosted {
+  opacity: 0.54 !important;
+  filter: saturate(0.42);
+  transition: opacity 0.16s ease, filter 0.16s ease;
+}
+.game-pill-card.is-past-ghosted:hover,
+.game-pill-card.is-past-ghosted.is-active,
+.sports-overview-card.is-past-ghosted:hover {
+  opacity: 0.86 !important;
+  filter: saturate(0.75);
+}
+.matchup-detail-card.is-past-ghosted {
+  filter: saturate(0.72);
+}
+.sports-final-summary-note {
+  font-size: 0.78rem;
+  color: rgba(226, 232, 240, 0.84);
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.sports-live-summary-note {
+  font-size: 0.80rem;
+  color: #ffd0d5;
+  background: rgba(224, 92, 104, 0.16);
+  border: 1px solid rgba(224, 92, 104, 0.46);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.sports-empty-carousel,
+.sports-empty-detail {
+  padding: 16px 14px;
+  text-align: center;
+  font-size: 0.80rem;
+  color: rgba(226, 232, 240, 0.78);
+  background: rgba(14, 21, 38, 0.55);
+  border: 1px dashed rgba(218, 180, 92, 0.28);
+  border-radius: 12px;
+  width: 100%;
+}
+
+  
+/* === v4.5.1 SHOPPING TRIP LAYER FIX + PER-ITEM PRICE & CALCULATED TOTAL === */
+.shoptrip-overlay {
+  z-index: 10050 !important;
+  background: rgba(5, 8, 16, 0.84) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  contain: layout paint;
+  transform: translateZ(0);
+}
+.shoptrip-sheet {
+  transform: translateZ(0);
+  will-change: auto;
+}
+.shoptrip-total-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 14px;
+  border-top: 1px solid rgba(218, 165, 32, 0.22);
+  background: rgba(218, 165, 32, 0.08);
+}
+.shoptrip-total-bar.hidden {
+  display: none !important;
+}
+.shoptrip-total-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(235, 224, 198, 0.78);
+}
+.shoptrip-total-val {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #f7dc88;
+}
+.shoptrip-amt-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(218, 175, 76, 0.44);
+  background: rgba(218, 175, 76, 0.14);
+  color: #f7dc88;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.shoptrip-amt-pill:hover {
+  background: rgba(218, 175, 76, 0.26);
+  border-color: rgba(244, 206, 108, 0.82);
+}
+.shoptrip-amt-pill.is-empty-amt {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(184, 192, 212, 0.72);
+  font-size: 0.70rem;
+}
+
+  
+/* === V451_FLICKER_SCROLL_AND_POLISH_FIX === */
+
+/* 1. Eliminate GPU backdrop-filter thrashing on scrolling lists & cards (matches rock-solid Budget list) */
+html, body {
+  scroll-behavior: auto !important;
+  overscroll-behavior-y: auto;
+}
+.check-item,
+#todoList .check-item,
+#todoPendingList .check-item,
+.checklist .check-item,
+.card,
+.hub-card,
+.sub-card,
+.todo-pending-tray,
+.todo-mcal-wrap,
+.todo-add-drawer,
+.expense-row,
+.budget-leader-row,
+.sq-card,
+.sq-item,
+.group-header,
+.pet-sub-header {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Crisp non-blurred translucent surface on To-Do & Daily rows so look is preserved without compositor flicker */
+#todoList .check-item,
+#todoPendingList .check-item,
+.checklist .check-item {
+  background: rgba(14, 17, 27, 0.88) !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease !important;
+  will-change: auto !important;
+}
+#todoList .check-item.is-today-row,
+#todoList .todo-day-empty.is-today-row {
+  background: linear-gradient(180deg, rgba(36, 31, 20, 0.92), rgba(20, 19, 24, 0.94)) !important;
+}
+
+/* 2. Mobile Firefox smooth vertical scroll — allow vertical panning everywhere & avoid scroll-snap fighting inertia */
+.todo-pending-head,
+.todo-mcal-trigger,
+.imp-dates-trigger,
+.budget-expenses-trigger {
+  touch-action: pan-y !important;
+}
+#todoWeekBar.todo-week-bar {
+  touch-action: pan-x pan-y !important;
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* 3. Fix Poppy & Dozer (and all nested pet items) vertical nesting line cutting through the checkbox */
+#todoList li.check-item.is-pet-nested,
+#todoPendingList li.check-item.is-pet-nested,
+.checklist li.check-item.is-pet-nested,
+li.check-item.is-pet-nested {
+  padding-left: 24px !important;
+  position: relative !important;
+}
+#todoList li.check-item.is-pet-nested::before,
+#todoPendingList li.check-item.is-pet-nested::before,
+.checklist li.check-item.is-pet-nested::before,
+li.check-item.is-pet-nested::before {
+  left: 9px !important;
+  top: 4px !important;
+  bottom: 4px !important;
+  width: 1.5px !important;
+  background: linear-gradient(180deg, rgba(218, 180, 92, 0.42), rgba(218, 180, 92, 0.16)) !important;
+}
+
+/* 4. Fix bottom-left / bottom-right outer gold corner bracket protrusion — sit flush with 6px rounded frame */
+.gilded-outer-frame .corner-pip {
+  width: 10px !important;
+  height: 10px !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+}
+.gilded-outer-frame .corner-pip::before,
+.gilded-outer-frame .corner-pip::after {
+  display: none !important;
+  content: none !important;
+}
+.gilded-outer-frame .corner-pip.tl {
+  top: 0 !important;
+  left: 0 !important;
+  border-top: 1.5px solid #f5df8c !important;
+  border-left: 1.5px solid #f5df8c !important;
+  border-top-left-radius: 6px !important;
+}
+.gilded-outer-frame .corner-pip.tr {
+  top: 0 !important;
+  right: 0 !important;
+  border-top: 1.5px solid #f5df8c !important;
+  border-right: 1.5px solid #f5df8c !important;
+  border-top-right-radius: 6px !important;
+}
+.gilded-outer-frame .corner-pip.bl {
+  bottom: 0 !important;
+  left: 0 !important;
+  border-bottom: 1.5px solid #f5df8c !important;
+  border-left: 1.5px solid #f5df8c !important;
+  border-bottom-left-radius: 6px !important;
+}
+.gilded-outer-frame .corner-pip.br {
+  bottom: 0 !important;
+  right: 0 !important;
+  border-bottom: 1.5px solid #f5df8c !important;
+  border-right: 1.5px solid #f5df8c !important;
+  border-bottom-right-radius: 6px !important;
+}
+
+
+/* === v4.5.3 SHOPPING TRIP PRICE INPUTS + NESTED TO-DO TRIP ITEMS === */
+#todoAddForm.todo-compact-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+#todoAddForm #todoAddInput {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+}
+#todoAddForm #todoTripAddAmt.todo-trip-amt {
+  flex: 0 0 68px !important;
+  width: 68px !important;
+  min-width: 64px !important;
+  height: 34px;
+  padding: 4px 6px !important;
+  font-size: 0.78rem !important;
+  font-weight: 700;
+  text-align: right;
+  color: #f7dc88 !important;
+  background: rgba(218, 175, 76, 0.11) !important;
+  border: 1px solid rgba(218, 175, 76, 0.52) !important;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+#todoAddForm #todoTripAddAmt.todo-trip-amt::placeholder {
+  color: rgba(243, 210, 122, 0.58);
+}
+#todoAddForm .add-btn,
+#todoAddForm .todo-dock-done-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.shoptrip-add-form {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 10px 10px !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+.shoptrip-in {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  box-sizing: border-box;
+}
+.shoptrip-amt-in {
+  flex: 0 0 74px !important;
+  width: 74px !important;
+  min-width: 70px !important;
+  box-sizing: border-box;
+  text-align: right;
+  font-weight: 700;
+  color: #f7dc88 !important;
+  background: rgba(218, 175, 76, 0.11) !important;
+  border: 1px solid rgba(218, 175, 76, 0.52) !important;
+  padding: 7px 7px !important;
+}
+.shoptrip-amt-in::placeholder {
+  color: rgba(243, 210, 122, 0.58);
+}
+.shoptrip-add-btn {
+  flex: 0 0 auto !important;
+  padding: 7px 10px !important;
+}
+.shoptrip-row-amt-in {
+  flex: 0 0 68px;
+  width: 68px;
+  min-width: 64px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px dashed rgba(218, 175, 76, 0.36);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f7dc88;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: right;
+  padding: 4px 6px;
+}
+.shoptrip-row-amt-in.has-val,
+.shoptrip-row-amt-in:focus {
+  border-style: solid;
+  border-color: rgba(218, 175, 76, 0.72);
+  background: rgba(218, 175, 76, 0.14);
+  outline: none;
+}
+.shoptrip-row-amt-in::placeholder {
+  color: rgba(243, 210, 122, 0.48);
+  font-weight: 600;
+}
+/* Nested Shopping Trip sub-items in To-Do day cards (zero border overlap through checkboxes) */
+li.todo-trip-sub-item {
+  list-style: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 32px;
+  background: rgba(218, 175, 76, 0.035);
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+}
+li.todo-trip-sub-item::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: linear-gradient(180deg, rgba(218, 180, 92, 0.42), rgba(218, 180, 92, 0.16));
+  pointer-events: none;
+}
+li.todo-trip-sub-item.is-done {
+  opacity: 0.54;
+}
+li.todo-trip-sub-item.is-done .todo-trip-sub-txt {
+  text-decoration: line-through;
+}
+.todo-trip-sub-chk {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(218, 175, 76, 0.56);
+  background: rgba(0, 0, 0, 0.28);
+  color: #0b1912;
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+li.todo-trip-sub-item.is-done .todo-trip-sub-chk {
+  background: #48d69b;
+  border-color: #48d69b;
+}
+.todo-trip-sub-main {
+  flex: 1 1 0;
+  min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  color: #ece8dc;
+  font-size: 0.80rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.todo-trip-sub-ico {
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+.todo-trip-sub-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.todo-trip-sub-amt {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(218, 175, 76, 0.14);
+  border: 1px solid rgba(218, 175, 76, 0.42);
+  color: #f7dc88;
+  font-size: 0.71rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  #todoAddForm #todoTripAddAmt.todo-trip-amt {
+    flex: 0 0 60px !important;
+    width: 60px !important;
+    min-width: 58px !important;
+    font-size: 0.74rem !important;
+  }
+  .shoptrip-amt-in {
+    flex: 0 0 66px !important;
+    width: 66px !important;
+    min-width: 64px !important;
+  }
+  .shoptrip-row-amt-in {
+    flex: 0 0 62px;
+    width: 62px;
+    min-width: 58px;
+  }
 }
 
 </style>
@@ -15254,8 +15905,9 @@ body[data-screen="runner"] .screen-bg-vignette {
           <div class="todo-add-overlay-panel" id="todoDockExtras">
             <form class="todo-compact-row" id="todoAddForm" autocomplete="off">
               <input type="text" class="add-input" id="todoAddInput" placeholder="Add a new To-Do item..." maxlength="150" aria-label="Add a To-Do item" />
-              <input type="number" class="add-input todo-trip-amt hidden" id="todoTripAmt" placeholder="$ Est." min="0" step="0.01" aria-label="Estimated price" />
+              <input type="number" class="add-input todo-trip-amt hidden" id="todoTripAddAmt" placeholder="$0.00" inputmode="decimal" step="0.01" min="0" aria-label="Optional item price in dollars" />
               <button type="submit" class="add-btn">+ Add</button>
+              <button type="button" class="todo-dock-done-btn" id="todoDockDoneBtn" title="Close add bar">Done</button>
             </form>
             <div class="todo-trip-row">
               <select id="todoAddTripSel" class="todo-trip-sel" aria-label="Store (optional)">
@@ -15689,10 +16341,14 @@ body[data-screen="runner"] .screen-bg-vignette {
               <button type="button" class="sports-league-btn" data-sports-league="nba">🏀 NBA</button>
             </div>
             <div class="sports-tier-group" role="group" aria-label="Team Scope">
-              <button type="button" class="sports-scope-btn active" data-sports-scope="my">My Teams</button>
-              <button type="button" class="sports-scope-btn" data-sports-scope="all">All Teams</button>
+              <button type="button" class="sports-scope-btn" data-sports-scope="my">My Teams</button>
+              <button type="button" class="sports-scope-btn active" data-sports-scope="all">All Teams</button>
               <button type="button" class="sports-profile-quick-btn" id="sportsQuickProfileBtn">Ravens Profile ↗</button>
             </div>
+          </div>
+          <div class="sports-live-bar" id="sportsLiveBar">
+            <span class="sports-live-meta" id="sportsLiveStatusText"><span class="sports-live-dot" id="sportsLiveDot" aria-hidden="true"></span><span id="sportsUpdatedLabel">Ready • Live ESPN feed</span></span>
+            <button type="button" class="sports-refresh-btn" id="sportsRefreshBtn" aria-label="Refresh live scores and schedule">↻ Refresh</button>
           </div>
           <div class="sports-games-carousel" id="sportsGamesList" role="tablist" aria-label="Chronological games selector"></div>
         </div>
@@ -15705,7 +16361,7 @@ body[data-screen="runner"] .screen-bg-vignette {
         <div class="gild-divider" aria-hidden="true"></div>
 
         <footer class="card-footer">
-          <span class="footer-hint">All times Central Time (CT) • Win probability only (no betting odds)</span>
+          <span class="footer-hint">All times Central Time (CT) • Live ESPN scores &amp; schedule (zero betting odds)</span>
           <div class="footer-actions">
             <button type="button" class="menu-back-btn" data-go-hub>☰ Hub Menu</button>
           </div>
@@ -15782,7 +16438,7 @@ body[data-screen="runner"] .screen-bg-vignette {
 
           <div class="snes-crt-frame" id="snesCrtFrame">
             <canvas class="snes-canvas" id="snesRunnerCanvas" width="360" height="220" aria-label="Matt SNES 16-bit runner game canvas"></canvas>
-            <div class="snes-scanlines" aria-hidden="true"></div>
+            
             <div class="snes-bonus-pop hidden" id="snesBonusPop">🕊️ +25 DOVE BONUS!</div>
             <div class="snes-overlay" id="snesStartOverlay">
               <div class="snes-banner-box">
@@ -16077,6 +16733,9 @@ body[data-screen="runner"] .screen-bg-vignette {
             <button type="button" class="qj-backup-btn" id="qjImportBackupBtn" title="Restore Day Rhythm Hub data from a JSON backup">⬆ Import Backup</button>
             <input type="file" id="qjImportFileInput" accept=".json,application/json" style="display:none;" aria-hidden="true" />
           </div>
+          <div class="qj-backup-row qj-bkp-center-row">
+            <button type="button" class="qj-backup-btn qj-bkp-center-btn" id="qjOpenBackupsBtn" title="Daily rolling snapshots, GitHub Gist cloud sync &amp; restore">💾 Backups &amp; Restore</button>
+          </div>
           <div class="qj-backup-row qj-ics-row">
             <button type="button" class="qj-backup-btn qj-ics-btn" id="qjExportIcsBtn" title="Export Important Dates, scheduled tasks, and dated bills as .ics for Google Calendar">📅 Export .ics (Google Calendar)</button>
           </div>
@@ -16088,11 +16747,64 @@ body[data-screen="runner"] .screen-bg-vignette {
             <span class="motion-dot" aria-hidden="true"></span>
             <span id="motionLabel" class="motion-label-text">Motion On</span>
           </button>
-          <span class="qj-version-tag" id="qjVersionTag">v4.4.2</span>
+          <span class="qj-version-tag" id="qjVersionTag">v4.5.3</span>
         </div>
       </aside>
     </div>
   </main>
+
+  <div id="backupCenterOverlay" class="bkp-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Backups and Restore">
+    <div class="bkp-sheet" id="backupCenterSheet">
+      <div class="bkp-head">
+        <div>
+          <div class="bkp-title">💾 Backups &amp; Restore</div>
+          <div class="bkp-sub" id="bkpHeaderSub">Automatic 14-day snapshots &amp; private Gist sync</div>
+        </div>
+        <button type="button" class="bkp-close" id="bkpCloseBtn" aria-label="Close Backups">✕</button>
+      </div>
+      <div class="bkp-body">
+        <div class="bkp-card">
+          <div class="bkp-card-head">
+            <span class="bkp-card-title">📅 Daily Local Snapshots (14-Day Rolling)</span>
+            <div class="bkp-card-actions">
+              <button type="button" class="bkp-btn bkp-btn-gold" id="bkpDownloadNowBtn">⬇ Download JSON</button>
+              <button type="button" class="bkp-btn" id="bkpImportFileBtn">⬆ Import JSON</button>
+            </div>
+          </div>
+          <div class="bkp-snap-list" id="bkpSnapshotList"></div>
+        </div>
+
+        <div class="bkp-card">
+          <div class="bkp-card-head">
+            <span class="bkp-card-title">☁️ Private GitHub Gist Cloud Backup</span>
+            <span class="bkp-sync-status" id="bkpGistStatus"><span class="bkp-dot" id="bkpGistDot"></span><span id="bkpGistStatusText">Not configured</span></span>
+          </div>
+          <div class="bkp-field">
+            <label for="bkpGistToken">GitHub Personal Access Token (stored on this device only)</label>
+            <input type="password" id="bkpGistToken" class="bkp-in" placeholder="github_pat_... or ghp_..." autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="bkp-field">
+            <label for="bkpGistId">Gist ID (leave blank to auto-create a private Gist)</label>
+            <input type="text" id="bkpGistId" class="bkp-in" placeholder="Auto-filled on first backup" autocomplete="off" spellcheck="false" />
+          </div>
+          <label class="bkp-toggle-row">
+            <input type="checkbox" id="bkpGistAutoSync" />
+            <span>Auto-Sync changes to private Gist (~5s debounce, silent when offline)</span>
+          </label>
+          <div class="bkp-gist-btns">
+            <button type="button" class="bkp-btn bkp-btn-gold" id="bkpGistPushBtn">☁️ Backup Now</button>
+            <button type="button" class="bkp-btn" id="bkpGistPullBtn">⬇ Restore from Gist</button>
+          </div>
+          <div class="bkp-micro-note">
+            <strong>Quick 3-step token setup:</strong>
+            1) GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
+            2) Tap <em>Generate new token</em> → under Account permissions set <strong>Gists: Read and write</strong> only.
+            3) Paste the token above and tap <strong>Backup Now</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="shopTripOverlay" class="shoptrip-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="shoptrip-sheet" id="shopTripSheet">
@@ -16104,9 +16816,14 @@ body[data-screen="runner"] .screen-bg-vignette {
         <button type="button" class="shoptrip-close" id="shopTripCloseBtn" aria-label="Close Shopping Trip">✕</button>
       </div>
       <ul class="shoptrip-list" id="shopTripList"></ul>
+      <div class="shoptrip-total-bar hidden" id="shopTripTotalBar" aria-live="polite">
+        <span class="shoptrip-total-lbl" id="shopTripTotalLbl">Trip Total (calculated)</span>
+        <span class="shoptrip-total-val" id="shopTripTotalVal">$0</span>
+      </div>
       <div class="shoptrip-add-form" id="shopTripAddForm" role="group" aria-label="Add shopping item">
         <input type="text" id="shopTripAddTitle" class="shoptrip-in" placeholder="Type an item (e.g. Milk, Eggs)..." maxlength="140" autocomplete="off" aria-label="Add item to shopping trip" />
-        <button type="button" id="shopTripAddBtn" class="shoptrip-add-btn">Add Item</button>
+        <input type="number" id="shopTripAddAmt" class="shoptrip-amt-in" placeholder="$0.00" inputmode="decimal" step="0.01" min="0" aria-label="Optional item price in dollars" />
+        <button type="button" id="shopTripAddBtn" class="shoptrip-add-btn">+ Add</button>
       </div>
       <div class="shoptrip-foot">
         <button type="button" id="shopTripCancelBtn" class="shoptrip-cancel-btn">Cancel</button>
@@ -17254,13 +17971,28 @@ body[data-screen="runner"] .screen-bg-vignette {
         const clockStampKey = datePart + "|" + timePart;
         if (window.__lastClockStampKey === clockStampKey) return;
         window.__lastClockStampKey = clockStampKey;
-        const formattedClockHtml = '<span class="clock-date-script">' + datePart + '</span><span class="clock-time-sep">\u2022</span><span class="clock-time-serif">' + timePart + '</span>';
         const gClockEl = document.getElementById("globalClock");
-        if (gClockEl) gClockEl.innerHTML = formattedClockHtml;
+        if (gClockEl) {
+          let dSpan = gClockEl.querySelector(".clock-date-script");
+          let tSpan = gClockEl.querySelector(".clock-time-serif");
+          if (!dSpan || !tSpan) {
+            gClockEl.textContent = "";
+            dSpan = document.createElement("span");
+            dSpan.className = "clock-date-script";
+            const sepSpan = document.createElement("span");
+            sepSpan.className = "clock-time-sep";
+            sepSpan.textContent = "\u2022";
+            tSpan = document.createElement("span");
+            tSpan.className = "clock-time-serif";
+            gClockEl.append(dSpan, sepSpan, tSpan);
+          }
+          if (dSpan.textContent !== datePart) dSpan.textContent = datePart;
+          if (tSpan.textContent !== timePart) tSpan.textContent = timePart;
+        }
         const hDate = document.getElementById("hubClockDate");
         const hTime = document.getElementById("hubClockTime");
-        if (hDate) hDate.textContent = datePart;
-        if (hTime) hTime.textContent = timePart;
+        if (hDate && hDate.textContent !== datePart) hDate.textContent = datePart;
+        if (hTime && hTime.textContent !== timePart) hTime.textContent = timePart;
       }
       updateSpencerianClock();
       setInterval(updateSpencerianClock, 1000);
@@ -17494,7 +18226,15 @@ body[data-screen="runner"] .screen-bg-vignette {
           ctx.clearRect(0, 0, width, height);
         }
 
-        window.addEventListener("resize", resize);
+        let __lastCanvasW = window.innerWidth, __lastCanvasH = window.innerHeight, __canvasResizeT = null;
+        window.addEventListener("resize", () => {
+          const nw = window.innerWidth, nh = window.innerHeight;
+          // Ignore mobile Firefox/Chrome URL-bar retract/expand vertical-only resize during scroll
+          if (Math.abs(nw - __lastCanvasW) <= 2 && Math.abs(nh - __lastCanvasH) < 160) return;
+          __lastCanvasW = nw; __lastCanvasH = nh;
+          if (__canvasResizeT) clearTimeout(__canvasResizeT);
+          __canvasResizeT = setTimeout(resize, 120);
+        }, { passive: true });
         resize();
         return { spawn, clear };
       }
@@ -17858,7 +18598,10 @@ body[data-screen="runner"] .screen-bg-vignette {
           const peekBtn = document.createElement("button");
           peekBtn.type = "button";
           peekBtn.className = "todo-trip-peek";
-          peekBtn.textContent = tripOpen.length + (tripSum > 0 ? (" • $" + Math.round(tripSum)) : "") + " ▾";
+          const _fmtSum = (typeof fmtShopTripDollars === "function") ? fmtShopTripDollars(tripSum) : (tripSum > 0 ? ("$" + Math.round(tripSum)) : "");
+          const _tripPc = (typeof getCurrentPaycheckForTrip === "function") ? getCurrentPaycheckForTrip(item.dueDate || item.tripStore) : null;
+          const _pcTag = _tripPc ? (" • " + _tripPc.name) : "";
+          peekBtn.textContent = tripOpen.length + (_fmtSum ? (" • " + _fmtSum) : "") + _pcTag + " ▾";
           peekBtn.title = "Open " + item.tripStore + " Shopping Trip list";
           peekBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
@@ -19085,7 +19828,15 @@ body[data-screen="runner"] .screen-bg-vignette {
           }
         }
 
-        window.addEventListener("resize", resize);
+        let __lastCanvasW = window.innerWidth, __lastCanvasH = window.innerHeight, __canvasResizeT = null;
+        window.addEventListener("resize", () => {
+          const nw = window.innerWidth, nh = window.innerHeight;
+          // Ignore mobile Firefox/Chrome URL-bar retract/expand vertical-only resize during scroll
+          if (Math.abs(nw - __lastCanvasW) <= 2 && Math.abs(nh - __lastCanvasH) < 160) return;
+          __lastCanvasW = nw; __lastCanvasH = nh;
+          if (__canvasResizeT) clearTimeout(__canvasResizeT);
+          __canvasResizeT = setTimeout(resize, 120);
+        }, { passive: true });
         resize();
         setPaused(paused);
         if (!paused) start();
@@ -19383,6 +20134,9 @@ body[data-screen="runner"] .screen-bg-vignette {
         }
         activeScreen = nextKey;
         document.body.dataset.screen = nextKey;
+        if (nextKey && nextKey !== "runner") {
+          try { window.localStorage.setItem("drh_last_screen_v1", nextKey); } catch (e) {}
+        }
         document.body.classList.toggle("mk-fullscreen-active", nextKey === "sports" && sportsViewMode === "choose");
 
         Object.keys(SCREENS).forEach((k) => {
@@ -19413,7 +20167,14 @@ body[data-screen="runner"] .screen-bg-vignette {
           renderBudgetScreen();
           renderWishlist();
         } else if (nextKey === "sports") {
+          sportsScope = "all";
+          if (sportsViewMode === "profile" || sportsViewMode === "choose") sportsViewMode = "matchup";
+          const _listOnOpen = getFilteredSportsGames();
+          if (!_listOnOpen.some((g) => g.id === sportsSelectedGameId)) {
+            sportsSelectedGameId = pickCurrentSportsGameId(_listOnOpen);
+          }
           renderSportsMenu();
+          if (typeof window.__onSportsCenterOpened === "function") window.__onSportsCenterOpened();
         } else if (nextKey === "reference") {
           renderReferenceList();
           if (typeof renderRefFutureParts === "function") renderRefFutureParts();
@@ -19430,6 +20191,9 @@ body[data-screen="runner"] .screen-bg-vignette {
         }
         if (nextKey !== "garage" && typeof stopGarageCodecTimers === "function") {
           stopGarageCodecTimers();
+        }
+        if (nextKey !== "sports" && typeof window.__onSportsCenterClosed === "function") {
+          window.__onSportsCenterClosed();
         }
         if (nextKey !== "runner" && typeof stopSnesRunnerLoop === "function") {
           stopSnesRunnerLoop();
@@ -20479,6 +21243,25 @@ body[data-screen="runner"] .screen-bg-vignette {
         });
       }
 
+      function updateTodoPetSubCountForLi(rowLi) {
+        if (!rowLi || !rowLi.classList || !rowLi.classList.contains("is-pet-nested")) return;
+        let cur = rowLi.previousElementSibling;
+        while (cur && !cur.classList.contains("pet-sub-header")) {
+          if (cur.classList.contains("group-header")) return;
+          cur = cur.previousElementSibling;
+        }
+        if (!cur) return;
+        let tot = 0, done = 0;
+        let next = cur.nextElementSibling;
+        while (next && next.classList.contains("is-pet-nested")) {
+          tot++;
+          if (next.classList.contains("checked")) done++;
+          next = next.nextElementSibling;
+        }
+        const sub = cur.querySelector(".pet-sub-count");
+        if (sub) sub.textContent = done + "/" + tot;
+      }
+
       function buildTodoTaskLi(item, onCountRefresh) {
         const li = document.createElement("li");
         li.className = "check-item" + (item.checked ? " checked" : "") + (item.skipped ? " skipped" : "");
@@ -20765,11 +21548,9 @@ body[data-screen="runner"] .screen-bg-vignette {
           li.classList.toggle("checked", item.checked);
           if (item.checked) triggerGlobalEmojiCheckAnim(li, item.emoji);
           if (typeof onCountRefresh === "function") onCountRefresh();
-          renderTodoWeekBar();
+          if (typeof updateTodoPetSubCountForLi === "function") updateTodoPetSubCountForLi(li);
           if (item.rhythmBlock) syncDailyRhythmMirrorViews();
-          if (item.assignedDay) renderTodoList();
           if (typeof syncBudgetRolledOverBadge === "function") syncBudgetRolledOverBadge();
-          if (typeof renderHobbiesScreen === "function") renderHobbiesScreen();
         };
         if (item.isShoppingTrip && item.tripStore) {
           box.addEventListener("click", (ev) => {
@@ -20777,9 +21558,11 @@ body[data-screen="runner"] .screen-bg-vignette {
             toggleTodoRowChecked();
           });
         }
-        li.addEventListener("click", () => {
+        li.addEventListener("click", (ev) => {
           if (li.dataset.skipJustTriggered === "1") return;
           if (item.isShoppingTrip && item.tripStore) {
+            ev.preventDefault();
+            ev.stopPropagation();
             openShopTripOverlay(item.tripStore);
             return;
           }
@@ -20800,9 +21583,8 @@ body[data-screen="runner"] .screen-bg-vignette {
             triggerGlobalEmojiCheckAnim(li, item.emoji);
           }
           if (typeof onCountRefresh === "function") onCountRefresh();
-          renderTodoWeekBar();
+          if (typeof updateTodoPetSubCountForLi === "function") updateTodoPetSubCountForLi(li);
           if (item.rhythmBlock) syncDailyRhythmMirrorViews();
-          if (item.assignedDay) renderTodoList();
           if (typeof syncBudgetRolledOverBadge === "function") syncBudgetRolledOverBadge();
         });
         return li;
@@ -20858,6 +21640,9 @@ body[data-screen="runner"] .screen-bg-vignette {
           }
           activeTodos.forEach((item) => {
             pendingListEl.appendChild(buildTodoTaskLi(item, () => renderTodoList()));
+            if (item.isShoppingTrip && item.tripStore) {
+              appendTodoTripSubItems(pendingListEl, item, false);
+            }
           });
           if (!activeProc.length && !activeTodos.length) {
             const emp = document.createElement("li");
@@ -20948,6 +21733,9 @@ body[data-screen="runner"] .screen-bg-vignette {
             if (isTodaySec) rowLi.classList.add("is-today-row");
             if (nestedPet) rowLi.classList.add("is-pet-nested");
             todoListEl.appendChild(rowLi);
+            if (item.isShoppingTrip && item.tripStore) {
+              appendTodoTripSubItems(todoListEl, item, isTodaySec);
+            }
           };
           nonPetTodoItems.forEach((item) => appendTodoRow(item, false));
           if (petTodoMap.size > 0 && typeof PET_CARE_GROUPS !== "undefined") {
@@ -21019,6 +21807,9 @@ body[data-screen="runner"] .screen-bg-vignette {
             bucket.tasks.forEach((item) => {
               const rowLi = buildTodoTaskLi(item, () => renderTodoList());
               todoListEl.appendChild(rowLi);
+              if (item.isShoppingTrip && item.tripStore) {
+                appendTodoTripSubItems(todoListEl, item, false);
+              }
             });
           });
         }
@@ -21168,31 +21959,31 @@ body[data-screen="runner"] .screen-bg-vignette {
               tripStore: chosenStore
             });
           }
-          const tripAmtEl = document.getElementById("todoTripAmt");
-          const tripAmt = Math.max(0, parseFloat(tripAmtEl ? tripAmtEl.value : "") || 0);
           const hasItemText = Boolean(text && text.toLowerCase() !== chosenStore.toLowerCase());
+          const tripAmtEl = document.getElementById("todoTripAddAmt");
+          const tripItemAmt = (tripAmtEl && typeof parseShopTripAmt === "function") ? parseShopTripAmt(tripAmtEl.value) : Math.max(0, parseFloat(tripAmtEl ? tripAmtEl.value : "") || 0);
           if (hasItemText && typeof addProcurementItem === "function") {
-            const curPc = typeof getCurrentPaycheckForTrip === "function" ? getCurrentPaycheckForTrip() : null;
+            const curPc = typeof getCurrentPaycheckForTrip === "function" ? getCurrentPaycheckForTrip(finalDue || chosenStore) : null;
             addProcurementItem({
               title: text,
-              amount: tripAmt,
+              amount: tripItemAmt,
               tier: curPc ? "assigned" : "right_now",
               category: "personal",
               store: chosenStore,
               assignedPaycheckId: curPc ? curPc.id : null,
               showInTodo: false
             });
+            if (typeof syncAllProcurementViews === "function") syncAllProcurementViews();
+            if (typeof renderBudgetScreen === "function") renderBudgetScreen();
           }
-          if (tripAmtEl) tripAmtEl.value = "";
-          if (tripSelEl) tripSelEl.value = "";
-          if (typeof window.__syncUnifiedStoreUI === "function") window.__syncUnifiedStoreUI();
           saveTodoState();
           if (typeof syncDailyRhythmMirrorViews === "function") syncDailyRhythmMirrorViews();
           todoAddInput.value = "";
+          if (tripAmtEl) tripAmtEl.value = "";
           const detBar = document.getElementById("todoStoreDetectBar");
           if (detBar) detBar.classList.add("hidden");
           renderTodoList();
-          if (typeof setTodoAddDockOpen === "function") setTodoAddDockOpen(false);
+          try { todoAddInput.focus(); } catch (e) {}
           if (typeof showActionToast === "function") {
             showActionToast(
               hasItemText
@@ -21221,7 +22012,7 @@ body[data-screen="runner"] .screen-bg-vignette {
         const detBar = document.getElementById("todoStoreDetectBar");
         if (detBar) detBar.classList.add("hidden");
         renderTodoList();
-        if (typeof setTodoAddDockOpen === "function") setTodoAddDockOpen(false);
+        try { todoAddInput.focus(); } catch (e) {}
         if (typeof showActionToast === "function") {
           showActionToast('Added "' + text + '" → ' + toastLabel, null, null);
         }
@@ -21245,6 +22036,20 @@ body[data-screen="runner"] .screen-bg-vignette {
       let shopTripSessionIds = new Set();
       let shopTripDraftItems = [];
       let shopTripRemovedIds = new Set();
+      let shopTripPriceEdits = new Map();
+      let shopTripOpenedAt = 0;
+
+      function fmtShopTripDollars(n) {
+        const num = Number(n) || 0;
+        if (num <= 0) return "";
+        const rounded = Math.round(num * 100) / 100;
+        return "$" + (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2));
+      }
+      function parseShopTripAmt(raw) {
+        const clean = String(raw || "").replace(/[^0-9.]/g, "");
+        const val = parseFloat(clean);
+        return (!isNaN(val) && val > 0) ? Math.round(val * 100) / 100 : 0;
+      }
 
       function loadCustomStores() {
         try {
@@ -21320,21 +22125,95 @@ body[data-screen="runner"] .screen-bg-vignette {
         }
         return "";
       }
+      function appendTodoTripSubItems(containerEl, tripItem, isTodaySec) {
+        if (!containerEl || !tripItem || !tripItem.isShoppingTrip || !tripItem.tripStore) return;
+        if (typeof procurementState === "undefined" || !procurementState || !Array.isArray(procurementState.items)) return;
+        const storeKey = String(tripItem.tripStore).toLowerCase();
+        const sessionSet = (typeof shopTripSessionIds !== "undefined" && shopTripSessionIds) ? shopTripSessionIds : new Set();
+        const tripItems = procurementState.items.filter((p) =>
+          p && p.store && p.store.toLowerCase() === storeKey && (p.status === "open" || sessionSet.has(p.id))
+        );
+        if (!tripItems.length) return;
+        tripItems.forEach((pItem) => {
+          const subLi = document.createElement("li");
+          subLi.className = "todo-trip-sub-item" + (pItem.status === "done" ? " is-done" : "") + (isTodaySec ? " is-today-row" : "");
+          const chk = document.createElement("button");
+          chk.type = "button";
+          chk.className = "todo-trip-sub-chk";
+          chk.textContent = pItem.status === "done" ? "✓" : "";
+          chk.setAttribute("aria-label", "Mark " + pItem.title + " bought");
+          chk.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof shopTripSessionIds !== "undefined" && shopTripSessionIds) shopTripSessionIds.add(pItem.id);
+            if (typeof toggleProcurementDone === "function") toggleProcurementDone(pItem, subLi);
+            if (typeof renderTodoList === "function") renderTodoList();
+            if (typeof renderBudgetScreen === "function") renderBudgetScreen();
+          });
+
+          const mainBtn = document.createElement("button");
+          mainBtn.type = "button";
+          mainBtn.className = "todo-trip-sub-main";
+          const safeTitle = String(pItem.title || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          mainBtn.innerHTML = '<span class="todo-trip-sub-ico">' + (pItem.emoji || "🛒") + '</span><span class="todo-trip-sub-txt">' + safeTitle + '</span>';
+          mainBtn.title = "Open " + tripItem.tripStore + " Trip to edit";
+          mainBtn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof openShopTripOverlay === "function") openShopTripOverlay(tripItem.tripStore);
+          });
+
+          subLi.append(chk, mainBtn);
+          const amtNum = Number(pItem.amount) || 0;
+          if (amtNum > 0) {
+            const amtSpan = document.createElement("span");
+            amtSpan.className = "todo-trip-sub-amt";
+            amtSpan.textContent = (typeof fmtShopTripDollars === "function") ? fmtShopTripDollars(amtNum) : ("$" + amtNum.toFixed(2));
+            subLi.appendChild(amtSpan);
+          }
+          containerEl.appendChild(subLi);
+        });
+      }
+
       function getStoreOpenProcItems(storeName) {
         if (typeof procurementState === "undefined" || !procurementState || !Array.isArray(procurementState.items)) return [];
         const k = String(storeName || "").trim().toLowerCase();
         if (!k) return [];
         return procurementState.items.filter((p) => p.store && p.store.toLowerCase() === k && p.status === "open");
       }
-      function getCurrentPaycheckForTrip() {
-        if (typeof getActivePaycheck === "function") {
-          const ap = getActivePaycheck();
-          if (ap) return ap;
+      function getPaycheckForDateISO(targetIso) {
+        if (typeof budgetState === "undefined" || !budgetState || !Array.isArray(budgetState.paychecks)) return null;
+        const pcs = budgetState.paychecks
+          .filter((p) => p && p.id !== "pc_pending" && p.payDate)
+          .slice()
+          .sort((a, b) => String(a.payDate).localeCompare(String(b.payDate)));
+        if (!pcs.length) return budgetState.paychecks.find((p) => p && p.id !== "pc_pending") || null;
+        const iso = (targetIso && /^\d{4}-\d{2}-\d{2}$/.test(String(targetIso)))
+          ? String(targetIso)
+          : ((typeof getTodayISO === "function") ? getTodayISO() : new Date().toISOString().slice(0, 10));
+        // Latest paycheck whose payDate <= targetIso (e.g. before Jan 1 -> Dec 18 check; on/after Jan 1 -> Jan 1 check)
+        let match = null;
+        for (const p of pcs) {
+          if (String(p.payDate) <= iso) match = p;
         }
-        if (typeof budgetState !== "undefined" && budgetState && Array.isArray(budgetState.paychecks)) {
-          return budgetState.paychecks.find((p) => p.id !== "pc_pending") || null;
+        return match || pcs[0];
+      }
+
+      function getCurrentPaycheckForTrip(storeNameOrIso) {
+        let targetIso = "";
+        const arg = String(storeNameOrIso || "").trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(arg)) {
+          targetIso = arg;
+        } else if (arg && typeof todoState !== "undefined" && todoState && Array.isArray(todoState.items)) {
+          const tripTodo = todoState.items.find((i) =>
+            i && i.isShoppingTrip && i.tripStore &&
+            i.tripStore.toLowerCase() === arg.toLowerCase() && !i.checked
+          );
+          if (tripTodo && tripTodo.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(tripTodo.dueDate)) {
+            targetIso = tripTodo.dueDate;
+          }
         }
-        return null;
+        return getPaycheckForDateISO(targetIso);
       }
       function createShoppingTripTodo(storeName) {
         const st = String(storeName || "").trim();
@@ -21360,33 +22239,40 @@ body[data-screen="runner"] .screen-bg-vignette {
         openShopTripOverlay(st);
       }
       function openShopTripOverlay(storeName) {
-        activeShopTripStore = String(storeName || "").trim();
-        if (!activeShopTripStore) return;
+        const cleanStore = String(storeName || "").trim();
+        if (!cleanStore) return;
+        const ov = document.getElementById("shopTripOverlay");
+        // Guard against double-open / disappear-reappear re-toggle on the same trip
+        if (activeShopTripStore.toLowerCase() === cleanStore.toLowerCase() && ov && !ov.classList.contains("hidden")) {
+          return;
+        }
+        activeShopTripStore = cleanStore;
+        shopTripOpenedAt = Date.now();
         shopTripSessionIds = new Set();
         shopTripDraftItems = [];
         shopTripRemovedIds = new Set();
-        const ov = document.getElementById("shopTripOverlay");
+        shopTripPriceEdits = new Map();
+        const addTitle = document.getElementById("shopTripAddTitle");
+        const addAmt = document.getElementById("shopTripAddAmt");
+        if (addTitle) addTitle.value = "";
+        if (addAmt) addAmt.value = "";
+        // Render DOM atomically BEFORE unhiding so the sheet never wipes/disappears while visible
+        renderShopTripOverlay();
         if (ov) {
           ov.classList.remove("hidden");
           ov.setAttribute("aria-hidden", "false");
         }
-        const addTitle = document.getElementById("shopTripAddTitle");
-        if (addTitle) addTitle.value = "";
-        renderShopTripOverlay();
-        setTimeout(() => {
-          const inp = document.getElementById("shopTripAddTitle");
-          if (inp && activeShopTripStore) {
-            try { inp.focus(); } catch (e) {}
-          }
-        }, 30);
       }
       function closeShopTripOverlay() {
         activeShopTripStore = "";
         shopTripSessionIds = new Set();
         shopTripDraftItems = [];
         shopTripRemovedIds = new Set();
+        shopTripPriceEdits = new Map();
         const addTitle = document.getElementById("shopTripAddTitle");
+        const addAmt = document.getElementById("shopTripAddAmt");
         if (addTitle) addTitle.value = "";
+        if (addAmt) addAmt.value = "";
         const ov = document.getElementById("shopTripOverlay");
         if (ov) {
           ov.classList.add("hidden");
@@ -21395,18 +22281,23 @@ body[data-screen="runner"] .screen-bg-vignette {
       }
       function commitShopTripDraftItem() {
         const addTitle = document.getElementById("shopTripAddTitle");
+        const addAmt = document.getElementById("shopTripAddAmt");
         if (!addTitle || !activeShopTripStore) return;
         const title = addTitle.value.trim();
         if (!title) {
           try { addTitle.focus(); } catch (e) {}
           return;
         }
+        const amount = addAmt ? parseShopTripAmt(addAmt.value) : 0;
         shopTripDraftItems.push({
           tempId: "st_draft_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
           title,
+          amount,
           emoji: (typeof autoContextEmoji === "function") ? autoContextEmoji(title, "🛒") : "🛒"
         });
+        // Reset BOTH inputs cleanly for the 2nd, 3rd, etc. items
         addTitle.value = "";
+        if (addAmt) addAmt.value = "";
         renderShopTripOverlay();
         try { addTitle.focus(); } catch (e) {}
       }
@@ -21416,19 +22307,24 @@ body[data-screen="runner"] .screen-bg-vignette {
           return;
         }
         const addTitle = document.getElementById("shopTripAddTitle");
+        const addAmt = document.getElementById("shopTripAddAmt");
         const pendingTxt = addTitle ? addTitle.value.trim() : "";
         if (pendingTxt) {
+          const pendingAmt = addAmt ? parseShopTripAmt(addAmt.value) : 0;
           shopTripDraftItems.push({
             tempId: "st_draft_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
             title: pendingTxt,
+            amount: pendingAmt,
             emoji: (typeof autoContextEmoji === "function") ? autoContextEmoji(pendingTxt, "🛒") : "🛒"
           });
           addTitle.value = "";
+          if (addAmt) addAmt.value = "";
         }
         const storeName = activeShopTripStore;
         const addedCount = shopTripDraftItems.length;
         const removedCount = shopTripRemovedIds.size;
-        const curPc = getCurrentPaycheckForTrip();
+        const editedCount = shopTripPriceEdits.size;
+        const curPc = getCurrentPaycheckForTrip(storeName);
 
         // Apply any queued removals from existing saved items
         if (removedCount > 0 && typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items)) {
@@ -21438,15 +22334,32 @@ body[data-screen="runner"] .screen-bg-vignette {
             budgetState.expenses = budgetState.expenses.filter((e) => !e.procurementId || !remIds.has(e.procurementId));
             if (typeof saveBudgetState === "function") saveBudgetState();
           }
-          if (typeof syncAllProcurementViews === "function") syncAllProcurementViews();
         }
 
-        // Save all newly drafted items (amount always 0 — no dollar field in Add Shopping Trip popup)
+        // Apply any inline per-item price edits on existing saved items & sync to current paycheck budget
+        if (editedCount > 0 && typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items)) {
+          shopTripPriceEdits.forEach((newAmt, itemId) => {
+            const p = procurementState.items.find((x) => x && x.id === itemId);
+            if (p) {
+              p.amount = newAmt;
+              if (!p.assignedPaycheckId && curPc) {
+                p.assignedPaycheckId = curPc.id;
+                p.tier = "assigned";
+              }
+              if (typeof syncLinkedPaycheckExpense === "function" && p.assignedPaycheckId) {
+                syncLinkedPaycheckExpense(p);
+              }
+            }
+          });
+          if (typeof saveBudgetState === "function") saveBudgetState();
+        }
+
+        // Save all newly drafted items with their per-item optional dollar amounts linked to current paycheck
         if (addedCount > 0 && typeof addProcurementItem === "function") {
           shopTripDraftItems.forEach((d) => {
             addProcurementItem({
               title: d.title,
-              amount: 0,
+              amount: Number(d.amount) || 0,
               tier: curPc ? "assigned" : "right_now",
               category: "personal",
               store: storeName,
@@ -21456,53 +22369,95 @@ body[data-screen="runner"] .screen-bg-vignette {
           });
         }
 
+        if ((removedCount > 0 || editedCount > 0 || addedCount > 0) && typeof syncAllProcurementViews === "function") {
+          syncAllProcurementViews();
+        }
+        if (typeof renderBudgetScreen === "function") renderBudgetScreen();
+        if (typeof renderTodoList === "function") renderTodoList();
+
         closeShopTripOverlay();
         if (addedCount > 0 && typeof showActionToast === "function") {
           showActionToast(
-            "Saved " + addedCount + (addedCount === 1 ? " item" : " items") + " to 🛒 " + storeName + " Trip",
+            "Saved " + addedCount + (addedCount === 1 ? " item" : " items") + " to 🛒 " + storeName + " Trip" + (curPc ? (" (" + curPc.name + ")") : ""),
             null, null
           );
-        } else if (removedCount > 0 && typeof showActionToast === "function") {
+        } else if ((removedCount > 0 || editedCount > 0) && typeof showActionToast === "function") {
           showActionToast(
             "Updated 🛒 " + storeName + " Trip",
             null, null
           );
         }
       }
+      function updateShopTripTotalsLive() {
+        if (!activeShopTripStore) return;
+        const subEl = document.getElementById("shopTripSub");
+        const saveBtn = document.getElementById("shopTripSaveBtn");
+        const totalBar = document.getElementById("shopTripTotalBar");
+        const totalLbl = document.getElementById("shopTripTotalLbl");
+        const totalVal = document.getElementById("shopTripTotalVal");
+        const k = activeShopTripStore.toLowerCase();
+        const savedMatch = (typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items))
+          ? procurementState.items.filter((p) => p.store && p.store.toLowerCase() === k && !shopTripRemovedIds.has(p.id) && (p.status === "open" || shopTripSessionIds.has(p.id)))
+          : [];
+        const openSaved = savedMatch.filter((p) => p.status === "open");
+        const draftCount = shopTripDraftItems.length;
+        const totalOpen = openSaved.length + draftCount;
+        const curPc = getCurrentPaycheckForTrip(activeShopTripStore);
+        const getEffectiveSavedAmt = (p) => shopTripPriceEdits.has(p.id) ? shopTripPriceEdits.get(p.id) : (Number(p.amount) || 0);
+        const savedSum = openSaved.reduce((s, p) => s + getEffectiveSavedAmt(p), 0);
+        const draftSum = shopTripDraftItems.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+        const runningTotal = Math.round((savedSum + draftSum) * 100) / 100;
+        const hasPendingChanges = draftCount > 0 || shopTripRemovedIds.size > 0 || shopTripPriceEdits.size > 0;
+
+        if (subEl) {
+          const parts = [];
+          parts.push(totalOpen + (totalOpen === 1 ? " item" : " items"));
+          if (runningTotal > 0) parts.push("Total " + fmtShopTripDollars(runningTotal));
+          if (draftCount > 0) parts.push(draftCount + " unsaved");
+          if (curPc) parts.push("💵 " + curPc.name + " Check");
+          subEl.textContent = parts.join(" • ");
+        }
+        if (totalBar && totalVal) {
+          if (savedMatch.length > 0 || draftCount > 0) {
+            totalBar.classList.remove("hidden");
+            if (totalLbl) totalLbl.textContent = curPc ? ("Trip Total • " + curPc.name + " Check") : "Trip Total";
+            totalVal.textContent = runningTotal > 0 ? fmtShopTripDollars(runningTotal) : "$0.00";
+          } else {
+            totalBar.classList.add("hidden");
+            totalVal.textContent = "$0.00";
+          }
+        }
+        if (saveBtn) {
+          saveBtn.textContent = hasPendingChanges
+            ? ("Save Trip" + (draftCount > 0 ? (" (" + draftCount + ")") : ""))
+            : "Done";
+        }
+      }
+
       function renderShopTripOverlay() {
         if (!activeShopTripStore) return;
         const titleEl = document.getElementById("shopTripTitle");
-        const subEl = document.getElementById("shopTripSub");
         const listEl = document.getElementById("shopTripList");
-        const saveBtn = document.getElementById("shopTripSaveBtn");
         if (!listEl) return;
         const k = activeShopTripStore.toLowerCase();
         const savedMatch = (typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items))
           ? procurementState.items.filter((p) => p.store && p.store.toLowerCase() === k && !shopTripRemovedIds.has(p.id) && (p.status === "open" || shopTripSessionIds.has(p.id)))
           : [];
-        const openSavedCount = savedMatch.filter((p) => p.status === "open").length;
         const draftCount = shopTripDraftItems.length;
-        const totalOpen = openSavedCount + draftCount;
-        const curPc = getCurrentPaycheckForTrip();
+        const curPc = getCurrentPaycheckForTrip(activeShopTripStore);
+        const getEffectiveSavedAmt = (p) => shopTripPriceEdits.has(p.id) ? shopTripPriceEdits.get(p.id) : (Number(p.amount) || 0);
 
         if (titleEl) titleEl.textContent = "🛒 " + activeShopTripStore + " Trip";
-        if (subEl) {
-          const parts = [];
-          parts.push(totalOpen + (totalOpen === 1 ? " item" : " items"));
-          if (draftCount > 0) parts.push(draftCount + " unsaved");
-          if (curPc) parts.push("Links to " + curPc.name);
-          subEl.textContent = parts.join(" • ");
-        }
-        if (saveBtn) {
-          saveBtn.textContent = draftCount > 0 ? ("Save Trip (" + draftCount + ")") : "Done";
-        }
+        updateShopTripTotalsLive();
 
-        listEl.innerHTML = "";
+        // Build all rows into an offscreen DocumentFragment and swap atomically (zero wipe flash)
+        const frag = document.createDocumentFragment();
         if (!savedMatch.length && !draftCount) {
           const emp = document.createElement("li");
           emp.className = "shoptrip-empty";
-          emp.textContent = "No items yet. Type an item below and tap Add Item (or press Enter) to build your list.";
-          listEl.appendChild(emp);
+          emp.textContent = "No items yet. Type an item + optional $0.00 price below and tap + Add to build your list.";
+          frag.appendChild(emp);
+          listEl.replaceChildren(frag);
           return;
         }
 
@@ -21515,7 +22470,24 @@ body[data-screen="runner"] .screen-bg-vignette {
           const safeTitle = String(dItem.title || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
           info.innerHTML =
             '<div class="shoptrip-name">' + (dItem.emoji || "🛒") + " " + safeTitle + '</div>' +
-            '<div class="shoptrip-meta"><span class="shoptrip-draft-badge">Ready to save</span></div>';
+            '<div class="shoptrip-meta"><span class="shoptrip-draft-badge">Ready to save</span>' + (curPc ? (' • 💵 ' + curPc.name) : '') + '</div>';
+
+          const amtIn = document.createElement("input");
+          amtIn.type = "number";
+          amtIn.inputMode = "decimal";
+          amtIn.step = "0.01";
+          amtIn.min = "0";
+          amtIn.placeholder = "$0.00";
+          amtIn.className = "shoptrip-row-amt-in" + (dItem.amount > 0 ? " has-val" : "");
+          amtIn.value = dItem.amount > 0 ? String(dItem.amount) : "";
+          amtIn.setAttribute("aria-label", "Price for " + dItem.title);
+          amtIn.addEventListener("click", (ev) => ev.stopPropagation());
+          amtIn.addEventListener("input", () => {
+            dItem.amount = parseShopTripAmt(amtIn.value);
+            amtIn.classList.toggle("has-val", dItem.amount > 0);
+            updateShopTripTotalsLive();
+          });
+
           const rmBtn = document.createElement("button");
           rmBtn.type = "button";
           rmBtn.className = "shoptrip-rm-btn";
@@ -21527,11 +22499,9 @@ body[data-screen="runner"] .screen-bg-vignette {
             ev.stopPropagation();
             shopTripDraftItems = shopTripDraftItems.filter((x) => x.tempId !== dItem.tempId);
             renderShopTripOverlay();
-            const inp = document.getElementById("shopTripAddTitle");
-            if (inp) { try { inp.focus(); } catch (e) {} }
           });
-          row.append(info, rmBtn);
-          listEl.appendChild(row);
+          row.append(info, amtIn, rmBtn);
+          frag.appendChild(row);
         });
 
         savedMatch.forEach((pItem) => {
@@ -21547,6 +22517,7 @@ body[data-screen="runner"] .screen-bg-vignette {
             ev.stopPropagation();
             shopTripSessionIds.add(pItem.id);
             toggleProcurementDone(pItem, row);
+            renderShopTripOverlay();
           });
           const info = document.createElement("div");
           info.className = "shoptrip-info";
@@ -21555,6 +22526,25 @@ body[data-screen="runner"] .screen-bg-vignette {
           info.innerHTML =
             '<div class="shoptrip-name">' + (pItem.emoji || "🛒") + " " + safeTitle + "</div>" +
             '<div class="shoptrip-meta">' + (pcObj ? ("💵 " + pcObj.name) : "Saved") + "</div>";
+
+          const curAmt = getEffectiveSavedAmt(pItem);
+          const amtIn = document.createElement("input");
+          amtIn.type = "number";
+          amtIn.inputMode = "decimal";
+          amtIn.step = "0.01";
+          amtIn.min = "0";
+          amtIn.placeholder = "$0.00";
+          amtIn.className = "shoptrip-row-amt-in" + (curAmt > 0 ? " has-val" : "");
+          amtIn.value = curAmt > 0 ? String(curAmt) : "";
+          amtIn.setAttribute("aria-label", "Price for " + pItem.title);
+          amtIn.addEventListener("click", (ev) => ev.stopPropagation());
+          amtIn.addEventListener("input", () => {
+            const parsed = parseShopTripAmt(amtIn.value);
+            shopTripPriceEdits.set(pItem.id, parsed);
+            amtIn.classList.toggle("has-val", parsed > 0);
+            updateShopTripTotalsLive();
+          });
+
           const rmBtn = document.createElement("button");
           rmBtn.type = "button";
           rmBtn.className = "shoptrip-rm-btn";
@@ -21567,21 +22557,25 @@ body[data-screen="runner"] .screen-bg-vignette {
             shopTripRemovedIds.add(pItem.id);
             renderShopTripOverlay();
           });
-          row.append(chk, info, rmBtn);
-          listEl.appendChild(row);
+          row.append(chk, info, amtIn, rmBtn);
+          frag.appendChild(row);
         });
+        listEl.replaceChildren(frag);
       }
       (function bindShopTripUI() {
         refreshAllStoreDropdowns();
         const tripSel = document.getElementById("todoAddTripSel");
         const syncUnifiedStoreUI = () => {
           const v = tripSel ? tripSel.value : "";
-          const amtEl = document.getElementById("todoTripAmt");
           const cRow = document.getElementById("todoCustomStoreRow");
           const cIn = document.getElementById("todoCustomStoreInput");
+          const amtIn = document.getElementById("todoTripAddAmt");
           const hasStore = Boolean(v && v !== "__custom__");
-          if (amtEl) amtEl.classList.toggle("hidden", !hasStore);
           if (cRow) cRow.classList.toggle("hidden", v !== "__custom__");
+          if (amtIn) {
+            amtIn.classList.toggle("hidden", !hasStore);
+            if (!hasStore) amtIn.value = "";
+          }
           if (todoAddInput) {
             todoAddInput.placeholder = hasStore
               ? ("Item for " + v + " (optional)...")
@@ -21687,7 +22681,10 @@ body[data-screen="runner"] .screen-bg-vignette {
             });
           }
           ov.addEventListener("click", (ev) => {
-            if (ev.target === ov) closeShopTripOverlay();
+            if (ev.target === ov && (Date.now() - shopTripOpenedAt >= 260)) {
+              ev.stopPropagation();
+              closeShopTripOverlay();
+            }
           });
           if (addBtn) {
             addBtn.addEventListener("click", (ev) => {
@@ -21698,6 +22695,16 @@ body[data-screen="runner"] .screen-bg-vignette {
           }
           if (addTitle) {
             addTitle.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter") {
+                ev.preventDefault();
+                ev.stopPropagation();
+                commitShopTripDraftItem();
+              }
+            });
+          }
+          const addAmt = document.getElementById("shopTripAddAmt");
+          if (addAmt) {
+            addAmt.addEventListener("keydown", (ev) => {
               if (ev.key === "Enter") {
                 ev.preventDefault();
                 ev.stopPropagation();
@@ -22160,7 +23167,7 @@ body[data-screen="runner"] .screen-bg-vignette {
             { id: "d18_4", emoji: "📦", name: "Amazon", amount: 50, due: "", note: "Order", paycheckId: "pc_dec18", paid: false },
             { id: "d18_6", emoji: "🛒", name: "Walmart", amount: 40, due: "", note: "Errands", paycheckId: "pc_dec18", paid: false },
             { id: "d18_7", emoji: "🎨", name: "Practice Vinyl", amount: 0, due: "", note: "Amount TBD", paycheckId: "pc_dec18", paid: false },
-            { id: "d18_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "23rd", note: "Google AI Pro 5 TB • Visa-8133", dueDay: 23, paycheckId: "pc_dec18", paid: false },
+            { id: "d18_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "26th", note: "Google AI Pro 5 TB • Visa-8133", dueDay: 26, paycheckId: "pc_dec18", paid: false },
 
             // Jan 1, 2027 (NO Savings $50; Rent $310 + Dec 25 Progressive LATE + Sezzle $20 + FaithGPT $20 = $1,599.00)
             { id: "j1_food", emoji: "🥩", name: "Food", amount: 50, due: "", note: "Per check", paycheckId: "pc_jan1", paid: false },
@@ -22184,7 +23191,7 @@ body[data-screen="runner"] .screen-bg-vignette {
             ...makeBaseline("pc_jan15", "j15"),
             { id: "j15_spot", emoji: "🎵", name: "Spotify", amount: 14, due: "18th", note: "Subscription", dueDay: 18, cat: "bills", paycheckId: "pc_jan15", paid: false },
             { id: "j15_annie", emoji: "🐾", name: "Annie's Meds", amount: 100, due: "", note: "Monthly recurring • opposite Bud check", cat: "pets_health", paycheckId: "pc_jan15", paid: false },
-            { id: "j15_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "23rd", note: "Google AI Pro 5 TB • Visa-8133", dueDay: 23, paycheckId: "pc_jan15", paid: false },
+            { id: "j15_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "26th", note: "Google AI Pro 5 TB • Visa-8133", dueDay: 26, paycheckId: "pc_jan15", paid: false },
             { id: "j15_amz", emoji: "📦", name: "Amazon", amount: 16, due: "24th", note: "Monthly bill", dueDay: 24, paycheckId: "pc_jan15", paid: false },
             { id: "j15_wrap2", emoji: "✨", name: "Wrap — Second Half", amount: 450, due: "", note: "Savings set-aside", paycheckId: "pc_jan15", paid: false },
             { id: "j15_oil", emoji: "🛢️", name: "Oil Change", amount: 80, due: "", note: "Maintenance", paycheckId: "pc_jan15", paid: false },
@@ -22206,35 +23213,35 @@ body[data-screen="runner"] .screen-bg-vignette {
             { id: "j29_lamp", emoji: "💡", name: "Cornering Lamps", amount: 100, due: "", note: "Planned", paycheckId: "pc_jan29", paid: false, isPlanned: true, held: false },
             { id: "j29_trns", emoji: "⚙️", name: "Transmission Fluid", amount: 50, due: "", note: "Planned", paycheckId: "pc_jan29", paid: false, isPlanned: true, held: false },
 
-            // Feb 12 (includes Gemini Pro $21.31)
+            // Feb 12 (Gemini Pro moved to Feb 26 check)
             ...makeBaseline("pc_feb12", "f12"),
             { id: "f12_vca", emoji: "❤️", name: "VCA Care Club", amount: 84, due: "11th", note: "Monthly plan", dueDay: 11, cat: "bills", paycheckId: "pc_feb12", paid: false },
             { id: "f12_phone", emoji: "📱", name: "Straight Talk", amount: 45, due: "13th", note: "Phone plan", dueDay: 13, paycheckId: "pc_feb12", paid: false },
             { id: "f12_annie", emoji: "🐾", name: "Annie's Meds", amount: 100, due: "", note: "Monthly recurring • opposite Bud check", cat: "pets_health", paycheckId: "pc_feb12", paid: false },
             { id: "f12_spot", emoji: "🎵", name: "Spotify", amount: 14, due: "18th", note: "Subscription", dueDay: 18, paycheckId: "pc_feb12", paid: false },
-            { id: "f12_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "23rd", note: "Google AI Pro 5 TB • Visa-8133", dueDay: 23, paycheckId: "pc_feb12", paid: false },
             { id: "f12_amz", emoji: "📦", name: "Amazon", amount: 16, due: "24th", note: "Monthly bill", dueDay: 24, paycheckId: "pc_feb12", paid: false },
             { id: "f12_car2", emoji: "🚗", name: "Second Car", amount: 0, due: "", note: "Amount TBD", paycheckId: "pc_feb12", paid: false },
 
-            // Feb 26 (includes Feb 25 Progressive LATE + Sezzle $20 + FaithGPT $20)
+            // Feb 26 (includes Feb 25 Progressive LATE + Feb 26 Gemini Pro $21.31 + Sezzle $20 + FaithGPT $20)
             ...makeBaseline("pc_feb26", "f26"),
             { id: "f26_prog", emoji: "🚘", name: "Progressive", amount: 126, due: "Feb 25", note: "Auto insurance", dueDate: "2027-02-25", dueDay: 25, paycheckId: "pc_feb26", paid: false },
+            { id: "f26_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "26th", note: "Google AI Pro 5 TB • Visa-8133", dueDay: 26, paycheckId: "pc_feb26", paid: false },
             { id: "f26_stor", emoji: "📦", name: "Public Storage", amount: 42, due: "1st", note: "Monthly bill", dueDay: 1, paycheckId: "pc_feb26", paid: false },
             { id: "f26_sez", emoji: "💳", name: "Sezzle Anywhere", amount: 20, due: "11th", note: "Subscription", dueDay: 11, paycheckId: "pc_feb26", paid: false },
             { id: "f26_fgpt", emoji: "✝️", name: "FaithGPT", amount: 20, due: "1st", note: "Est. date", dueDay: 1, paycheckId: "pc_feb26", paid: false },
             { id: "f26_prime", emoji: "📦", name: "Amazon Prime", amount: 14, due: "9th", note: "Membership", dueDay: 9, paycheckId: "pc_feb26", paid: false },
 
-            // Mar 12 (includes Gemini Pro $21.31)
+            // Mar 12 (Gemini Pro moved to Mar 26 check)
             ...makeBaseline("pc_mar12", "m12"),
             { id: "m12_vca", emoji: "❤️", name: "VCA Care Club", amount: 84, due: "11th", note: "Monthly plan", dueDay: 11, cat: "bills", paycheckId: "pc_mar12", paid: false },
             { id: "m12_phone", emoji: "📱", name: "Straight Talk", amount: 45, due: "13th", note: "Phone plan", dueDay: 13, paycheckId: "pc_mar12", paid: false },
             { id: "m12_annie", emoji: "🐾", name: "Annie's Meds", amount: 100, due: "", note: "Monthly recurring • opposite Bud check", cat: "pets_health", paycheckId: "pc_mar12", paid: false },
             { id: "m12_spot", emoji: "🎵", name: "Spotify", amount: 14, due: "18th", note: "Subscription", dueDay: 18, paycheckId: "pc_mar12", paid: false },
-            { id: "m12_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "23rd", note: "Google AI Pro 5 TB • Visa-8133", dueDay: 23, paycheckId: "pc_mar12", paid: false },
             { id: "m12_amz", emoji: "📦", name: "Amazon", amount: 16, due: "24th", note: "Monthly bill", dueDay: 24, paycheckId: "pc_mar12", paid: false },
 
-            // Mar 26 (covers Apr 1 Public Storage + Apr 1 FaithGPT; Apr 9 check covers Apr 11 Sezzle)
+            // Mar 26 (covers Mar 26 Gemini Pro $21.31 + Apr 1 Public Storage + Apr 1 FaithGPT; Apr 9 check covers Apr 11 Sezzle)
             ...makeBaseline("pc_mar26", "m26"),
+            { id: "m26_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "26th", note: "Google AI Pro 5 TB • Visa-8133", dueDay: 26, paycheckId: "pc_mar26", paid: false },
             { id: "m26_stor", emoji: "📦", name: "Public Storage", amount: 42, due: "1st", note: "Monthly bill", dueDay: 1, paycheckId: "pc_mar26", paid: false },
             { id: "m26_fgpt", emoji: "✝️", name: "FaithGPT", amount: 20, due: "1st", note: "Est. date", dueDay: 1, paycheckId: "pc_mar26", paid: false }
           ]
@@ -22434,6 +23441,70 @@ body[data-screen="runner"] .screen-bg-vignette {
         try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
       })();
 
+      (function migrateGeminiDue26V452() {
+        if (!budgetState || !Array.isArray(budgetState.paychecks) || !Array.isArray(budgetState.expenses)) return;
+        if (budgetState.migratedGeminiDue26V452) return;
+        const gemRx = /gemini pro|google ai pro/i;
+        const pcs = budgetState.paychecks
+          .filter((p) => p && p.payDate)
+          .map((p) => ({ pc: p, dt: new Date(p.payDate + "T00:00:00") }))
+          .filter((x) => !isNaN(x.dt.getTime()))
+          .sort((a, b) => a.dt.getTime() - b.dt.getTime());
+
+        function windowContainsDay(startDt, endDt, dayNum) {
+          const cur = new Date(startDt.getTime());
+          while (cur.getTime() <= endDt.getTime()) {
+            if (cur.getDate() === dayNum) return true;
+            cur.setDate(cur.getDate() + 1);
+          }
+          return false;
+        }
+
+        const pcWindows = pcs.map((entry, idx) => ({
+          pc: entry.pc,
+          startDt: entry.dt,
+          endDt: idx + 1 < pcs.length
+            ? new Date(pcs[idx + 1].dt.getTime() - 86400000)
+            : new Date(entry.dt.getTime() + 13 * 86400000)
+        }));
+        const winById = new Map(pcWindows.map((w) => [w.pc.id, w]));
+
+        const toRemoveIds = new Set();
+        budgetState.expenses.forEach((ex) => {
+          if (!ex || !gemRx.test(String(ex.name || "") + " " + String(ex.note || ""))) return;
+          if (String(ex.due || "").trim() === "23rd" || Number(ex.dueDay) === 23) {
+            ex.due = "26th";
+            ex.dueDay = 26;
+          }
+          if (typeof ex.dueDate === "string" && /-23$/.test(ex.dueDate)) {
+            ex.dueDate = ex.dueDate.replace(/-23$/, "-26");
+          }
+          if (ex.paid) return;
+          const curWin = winById.get(ex.paycheckId);
+          if (!curWin) return;
+          if (!windowContainsDay(curWin.startDt, curWin.endDt, 26)) {
+            // Find the next paycheck window (e.g., Feb 26 / Mar 26) that contains the 26th
+            const curIdx = pcWindows.findIndex((w) => w.pc.id === ex.paycheckId);
+            const nextWin = curIdx >= 0 ? pcWindows[curIdx + 1] : null;
+            if (nextWin && windowContainsDay(nextWin.startDt, nextWin.endDt, 26)) {
+              const dupExists = budgetState.expenses.some(
+                (other) => other !== ex && other.paycheckId === nextWin.pc.id && gemRx.test(String(other.name || "") + " " + String(other.note || ""))
+              );
+              if (dupExists) {
+                toRemoveIds.add(ex.id);
+              } else {
+                ex.paycheckId = nextWin.pc.id;
+              }
+            }
+          }
+        });
+        if (toRemoveIds.size > 0) {
+          budgetState.expenses = budgetState.expenses.filter((ex) => !toRemoveIds.has(ex.id));
+        }
+        budgetState.migratedGeminiDue26V452 = true;
+        try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
+      })();
+
       (function syncRollingBudgetFourMonthHorizon() {
         if (!budgetState || !Array.isArray(budgetState.paychecks) || !Array.isArray(budgetState.expenses)) return;
         const todayIso = (typeof getTodayISO === "function") ? getTodayISO() : "";
@@ -22520,9 +23591,9 @@ body[data-screen="runner"] .screen-bg-vignette {
                 { key: "sez",   rx: /sezzle anywhere/i, emoji: "💳", name: "Sezzle Anywhere", amount: 20,    due: "11th", dueDay: 11, note: "Subscription" },
                 { key: "phone", rx: /straight talk/i,   emoji: "📱", name: "Straight Talk",   amount: 45,    due: "13th", dueDay: 13, note: "Phone plan" },
                 { key: "spot",  rx: /spotify/i,         emoji: "🎵", name: "Spotify",         amount: 14,    due: "18th", dueDay: 18, note: "Subscription" },
-                { key: "gem",   rx: /gemini pro/i,      emoji: "✨", name: "Gemini Pro",      amount: 21.31, due: "23rd", dueDay: 23, note: "Google AI Pro 5 TB • Visa-8133" },
                 { key: "amz",   rx: /^amazon$/i,        emoji: "📦", name: "Amazon",          amount: 16,    due: "24th", dueDay: 24, note: "Monthly bill" },
-                { key: "prog",  rx: /progressive/i,     emoji: "🚘", name: "Progressive",     amount: 126,   due: "25th", dueDay: 25, note: "Auto insurance" }
+                { key: "prog",  rx: /progressive/i,     emoji: "🚘", name: "Progressive",     amount: 126,   due: "25th", dueDay: 25, note: "Auto insurance" },
+                { key: "gem",   rx: /gemini pro|google ai pro/i, emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "26th", dueDay: 26, note: "Google AI Pro 5 TB • Visa-8133" }
               ];
               recList.forEach((rb) => {
                 let hits = false;
@@ -22727,9 +23798,9 @@ body[data-screen="runner"] .screen-bg-vignette {
         { emoji: "💳", name: "Sezzle Anywhere", due: "11th", note: "Subscription", amount: 20, isSub: true },
         { emoji: "📱", name: "Straight Talk", due: "13th", note: "Phone plan", amount: 45, isSub: false },
         { emoji: "🎵", name: "Spotify", due: "18th", note: "Subscription", amount: 14, isSub: false },
-        { emoji: "✨", name: "Gemini Pro", due: "23rd", note: "Google AI Pro 5 TB • Visa-8133", amount: 21.31, isSub: true },
         { emoji: "🛒", name: "Amazon", due: "24th", note: "Monthly bill", amount: 16, isSub: false },
-        { emoji: "🚘", name: "Progressive", due: "25th", note: "Auto insurance", amount: 126, isSub: false }
+        { emoji: "🚘", name: "Progressive", due: "25th", note: "Auto insurance", amount: 126, isSub: false },
+        { emoji: "✨", name: "Gemini Pro", due: "26th", note: "Google AI Pro 5 TB • Visa-8133", amount: 21.31, isSub: true }
       ];
       const MONTHLY_BASELINE_ITEMS = [
         { emoji: "🏠", name: "Rent", note: "$310 × 2 checks", cat: "non_negotiable", amount: 620 },
@@ -22781,6 +23852,19 @@ body[data-screen="runner"] .screen-bg-vignette {
         }
       }
       const expensesDrawerState = loadExpensesDrawerState();
+      (function migrateExpensesDrawerGeminiDue26V452() {
+        if (!expensesDrawerState || !Array.isArray(expensesDrawerState.monthly)) return;
+        if (expensesDrawerState.migratedGeminiDue26V452) return;
+        const gemRx = /gemini pro|google ai pro/i;
+        expensesDrawerState.monthly.forEach((m) => {
+          if (!m || !gemRx.test(String(m.name || "") + " " + String(m.note || ""))) return;
+          if (String(m.due || "").trim() === "23rd" || /23/.test(String(m.due || ""))) {
+            m.due = "26th";
+          }
+        });
+        expensesDrawerState.migratedGeminiDue26V452 = true;
+        try { window.localStorage.setItem(EXPENSES_DRAWER_STORAGE_KEY, JSON.stringify(expensesDrawerState)); } catch (err) {}
+      })();
       function syncLiveMonthlyTotals() {
         MONTHLY_RECURRING_BILLS.length = 0;
         expensesDrawerState.monthly.forEach((m) => {
@@ -26856,12 +27940,12 @@ body[data-screen="runner"] .screen-bg-vignette {
 
       const SPORTS_REPORTS_CACHE = loadSportsReportsCache();
 
-      // Default on opening Sports: NFL + My Teams -> BAL @ PIT immediately
+      // v4.5.0: Default on opening Sports: All Teams, leading with live/today/next game
       let sportsLeague = "nfl"; // "nfl" | "nba"
-      let sportsScope = "my";   // "my" | "all"
+      let sportsScope = "all";  // "all" | "my"
       let sportsViewMode = "matchup"; // "matchup" | "overview" | "profile"
       let sportsPrevViewMode = "matchup";
-      let sportsSelectedGameId = "g_ravens_dec20";
+      let sportsSelectedGameId = "";
       let sportsProfileKey = "nfl_BAL";
 
       const sportsGamesList = document.getElementById("sportsGamesList");
@@ -26876,12 +27960,66 @@ body[data-screen="runner"] .screen-bg-vignette {
       const sportsScopeBtns = Array.from(document.querySelectorAll("[data-sports-scope]"));
       const sportsQuickProfileBtn = document.getElementById("sportsQuickProfileBtn");
 
+      function getSportsLocalDateISO(offsetDays) {
+        const d = new Date();
+        if (offsetDays) d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function isSportsGamePastOrFinal(g) {
+        if (!g) return false;
+        if (g.liveStatus === "final") return true;
+        const todayIso = getSportsLocalDateISO(0);
+        return Boolean(g.dateStr && g.dateStr < todayIso && g.liveStatus !== "live");
+      }
+
       function getFilteredSportsGames() {
-        return SPORTS_GAME_IDS.map((id) => SPORTS_REPORTS_CACHE[id]).filter((g) => {
+        const todayIso = getSportsLocalDateISO(0);
+        const cutoffIso = getSportsLocalDateISO(-7);
+        const list = SPORTS_GAME_IDS.map((id) => SPORTS_REPORTS_CACHE[id]).filter((g) => {
           if (!g || g.leagueKey !== sportsLeague) return false;
           if (sportsScope === "my" && !g.isMyTeam) return false;
+          // Hide past games older than 7 days (previous week only)
+          if (g.dateStr && g.dateStr < cutoffIso) return false;
           return true;
         });
+        // Order: 1) Live now, 2) Today / Upcoming (chronological, My Teams prioritized on same date),
+        //        3) Completed/past within last 7 days (most recent first, ghosted at the tail)
+        return list.sort((a, b) => {
+          const rank = (x) => {
+            if (x.liveStatus === "live") return 0;
+            if (!isSportsGamePastOrFinal(x)) return 1;
+            return 2;
+          };
+          const ra = rank(a), rb = rank(b);
+          if (ra !== rb) return ra - rb;
+          if (ra === 2) {
+            // Past games: most recent first
+            const cmp = String(b.dateStr || "").localeCompare(String(a.dateStr || ""));
+            if (cmp !== 0) return cmp;
+            return (b.isMyTeam ? 1 : 0) - (a.isMyTeam ? 1 : 0);
+          }
+          // Live or upcoming: earliest first, then My Teams first on same date
+          const cmp = String(a.dateStr || "").localeCompare(String(b.dateStr || ""));
+          if (cmp !== 0) return cmp;
+          if (Boolean(a.isMyTeam) !== Boolean(b.isMyTeam)) return a.isMyTeam ? -1 : 1;
+          return String(a.startIso || a.timeCT || "").localeCompare(String(b.startIso || b.timeCT || ""));
+        });
+      }
+
+      function pickCurrentSportsGameId(filteredGames) {
+        if (!filteredGames || !filteredGames.length) return "";
+        const liveG = filteredGames.find((g) => g.liveStatus === "live");
+        if (liveG) return liveG.id;
+        const todayIso = getSportsLocalDateISO(0);
+        const todayG = filteredGames.find((g) => !isSportsGamePastOrFinal(g) && g.dateStr === todayIso);
+        if (todayG) return todayG.id;
+        const nextG = filteredGames.find((g) => !isSportsGamePastOrFinal(g));
+        if (nextG) return nextG.id;
+        return filteredGames[0].id;
       }
 
       function syncSportsControls() {
@@ -26897,11 +28035,7 @@ body[data-screen="runner"] .screen-bg-vignette {
           sportsLeague = btn.dataset.sportsLeague;
           sportsViewMode = "matchup";
           const list = getFilteredSportsGames();
-          if (sportsScope === "my") {
-            sportsSelectedGameId = sportsLeague === "nfl" ? "g_ravens_dec20" : "g_spurs_dec20";
-          } else if (list.length) {
-            sportsSelectedGameId = list[0].id;
-          }
+          sportsSelectedGameId = pickCurrentSportsGameId(list);
           renderSportsMenu();
         });
       });
@@ -26911,10 +28045,8 @@ body[data-screen="runner"] .screen-bg-vignette {
           sportsScope = btn.dataset.sportsScope;
           if (sportsViewMode === "profile") sportsViewMode = "matchup";
           const list = getFilteredSportsGames();
-          if (!list.some((g) => g.id === sportsSelectedGameId) && list.length) {
-            sportsSelectedGameId = sportsScope === "my"
-              ? (sportsLeague === "nfl" ? "g_ravens_dec20" : "g_spurs_dec20")
-              : list[0].id;
+          if (!list.some((g) => g.id === sportsSelectedGameId)) {
+            sportsSelectedGameId = pickCurrentSportsGameId(list);
           }
           renderSportsMenu();
         });
@@ -27246,28 +28378,42 @@ body[data-screen="runner"] .screen-bg-vignette {
         const filteredGames = getFilteredSportsGames();
 
         if (!filteredGames.some((g) => g.id === sportsSelectedGameId) && filteredGames.length) {
-          sportsSelectedGameId = filteredGames[0].id;
+          sportsSelectedGameId = pickCurrentSportsGameId(filteredGames);
         }
 
-        // Render chronological horizontal game carousel
+        // Render chronological horizontal game carousel (live/upcoming lead; past <=7d ghosted)
         sportsGamesList.innerHTML = "";
         let activeBtnEl = null;
+        if (!filteredGames.length) {
+          const emptyCard = document.createElement("div");
+          emptyCard.className = "sports-empty-carousel";
+          emptyCard.textContent = "No games in the last 7 days or upcoming window — tap ↻ Refresh for live updates.";
+          sportsGamesList.appendChild(emptyCard);
+        }
         filteredGames.forEach((g) => {
           const isActive = sportsViewMode === "matchup" && g.id === sportsSelectedGameId;
+          const isPast = isSportsGamePastOrFinal(g);
+          const isLive = g.liveStatus === "live";
           const btn = document.createElement("button");
           btn.type = "button";
           btn.setAttribute("role", "tab");
           btn.setAttribute("aria-selected", isActive ? "true" : "false");
           const teamClass = g.team === "ravens" ? "team-ravens" : (g.team === "spurs" ? "team-spurs" : ("team-" + g.leagueKey));
-          btn.className = "game-pill-card " + teamClass + (isActive ? " is-active" : "");
-          const pillBadge = g.preSeeded ? "FULL" : (g.tvList && g.tvList[0] && g.tvList[0].length <= 6 ? g.tvList[0] : g.leagueKey.toUpperCase());
+          btn.className = "game-pill-card " + teamClass + (isActive ? " is-active" : "") + (isPast ? " is-past-ghosted" : "") + (isLive ? " is-live-pill" : "");
+          const tagCls = isLive ? " is-live-ruby" : (isPast ? " is-final-tag" : "");
+          const pillBadge = isLive
+            ? "LIVE"
+            : (isPast ? (g.liveClock || "FINAL") : (g.tvList && g.tvList[0] && g.tvList[0].length <= 8 ? g.tvList[0] : g.leagueKey.toUpperCase()));
+          const bottomLine = isLive
+            ? ((g.liveScore || "") + (g.liveClock ? " • " + g.liveClock : ""))
+            : (isPast ? (g.liveScore || "Final") : (g.timeCT || "TBD"));
           btn.innerHTML =
             '<div class="game-pill-top">' +
               '<span class="game-pill-abbr">' + g.awayAbbr + " @ " + g.homeAbbr + "</span>" +
-              '<span class="game-pill-tag">' + pillBadge + "</span>" +
+              '<span class="game-pill-tag' + tagCls + '">' + pillBadge + "</span>" +
             "</div>" +
             '<span class="game-pill-date">' + formatShortSportsDate(g.dateStr) + "</span>" +
-            '<span class="game-pill-time">' + g.timeCT + "</span>";
+            '<span class="game-pill-time">' + bottomLine + "</span>";
           btn.addEventListener("click", () => {
             sportsSelectedGameId = g.id;
             sportsViewMode = "matchup";
@@ -27297,14 +28443,17 @@ body[data-screen="runner"] .screen-bg-vignette {
           renderChooseTeamScreen();
         } else if (SPORTS_REPORTS_CACHE[sportsSelectedGameId]) {
           renderSportsDetail(SPORTS_REPORTS_CACHE[sportsSelectedGameId]);
+        } else {
+          sportsDetailView.innerHTML = '<div class="sports-empty-detail">No matching games in the current 7-day / upcoming window. Tap <strong>↻ Refresh</strong> or switch leagues.</div>';
         }
       }
 
       function renderSportsOverview(games) {
         const cardsHtml = games.map((g) => {
-          const cls = g.team === "ravens" ? "is-my-team" : (g.team === "spurs" ? "is-my-spurs" : "");
-          const tagCls = g.liveStatus === "live" ? " is-live-ruby" : (g.liveStatus === "final" ? " is-final-tag" : "");
-          const tagTxt = g.liveStatus === "live" ? "LIVE" : (g.liveStatus === "final" ? "FINAL/OT" : (g.preSeeded ? "FULL" : g.leagueKey.toUpperCase()));
+          const isPast = isSportsGamePastOrFinal(g);
+          const cls = (g.team === "ravens" ? "is-my-team" : (g.team === "spurs" ? "is-my-spurs" : "")) + (isPast ? " is-past-ghosted" : "");
+          const tagCls = g.liveStatus === "live" ? " is-live-ruby" : (isPast ? " is-final-tag" : "");
+          const tagTxt = g.liveStatus === "live" ? "LIVE" : (isPast ? (g.liveClock || "FINAL") : (g.preSeeded ? "FULL" : g.leagueKey.toUpperCase()));
           const subLine = g.liveScore
             ? (g.liveScore + (g.liveClock ? " • " + g.liveClock : ""))
             : (formatShortSportsDate(g.dateStr) + " • " + g.timeCT);
@@ -27350,8 +28499,13 @@ body[data-screen="runner"] .screen-bg-vignette {
         const nextList = '<ul class="report-next-list">' + nextArr.map((l) => "<li>" + l + "</li>").join("") + "</ul>";
         const tvHtml = '<div class="tv-pills-wrap">' + (g.tvList || []).map((c) => '<span class="tv-pill">' + c + "</span>").join("") + "</div>";
 
-        let probHtml = '<span class="tbd-note">TBD — Pre-game win probability pending</span>';
-        if (g.awayWinPct !== null && g.awayWinPct !== undefined) {
+        const isPastDetail = isSportsGamePastOrFinal(g);
+        let probHtml = '<span class="tbd-note">Live matchup • No betting odds displayed</span>';
+        if (isPastDetail) {
+          probHtml = '<div class="sports-final-summary-note"><strong>' + (g.liveClock || "FINAL") + ':</strong> ' + (g.liveScore || (g.awayAbbr + " @ " + g.homeAbbr)) + ' — Completed game (actual final score).</div>';
+        } else if (g.liveStatus === "live") {
+          probHtml = '<div class="sports-live-summary-note"><strong>IN PROGRESS:</strong> ' + (g.liveScore || (g.awayAbbr + " @ " + g.homeAbbr)) + (g.liveClock ? " (" + g.liveClock + ")" : "") + '</div>';
+        } else if (g.awayWinPct !== null && g.awayWinPct !== undefined) {
           const homePct = Number((100 - g.awayWinPct).toFixed(1));
           probHtml =
             '<div class="prob-bar-wrap">' +
@@ -28826,32 +29980,8 @@ body[data-screen="runner"] .screen-bg-vignette {
       const qjImportFileInput = document.getElementById("qjImportFileInput");
       if (qjExportBackupBtn) {
         qjExportBackupBtn.addEventListener("click", () => {
-          try {
-            const data = {};
-            for (let i = 0; i < window.localStorage.length; i++) {
-              const k = window.localStorage.key(i);
-              if (k) data[k] = window.localStorage.getItem(k);
-            }
-            const payload = {
-              app: "Day Rhythm Hub",
-              version: 1,
-              exportedAt: new Date().toISOString(),
-              keyCount: Object.keys(data).length,
-              data
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            const stamp = new Date().toISOString().slice(0, 10);
-            a.href = url;
-            a.download = "day-rhythm-backup-" + stamp + ".json";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-            showActionToast("Exported backup (" + payload.keyCount + " datasets)", null, null);
-          } catch (err) {
-            showActionToast("Backup export failed", null, null);
+          if (typeof window.downloadDayRhythmBackup === "function") {
+            window.downloadDayRhythmBackup();
           }
         });
       }
@@ -29411,9 +30541,9 @@ body[data-screen="runner"] .screen-bg-vignette {
       // === v4.4.0 DOVE TAP SNES 16-BIT ENDLESS RUNNER (Matt & Annie + Flying Dove) ===
       const SNES_HI_KEY = "day_rhythm_snes_runner_hi_v1";
       const SNES_SPRITE_URIS = {
-        run1: "data:image/webp;base64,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",
-        run2: "data:image/webp;base64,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",
-        jump: "data:image/webp;base64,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",
+        run1: "data:image/png;base64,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",
+        run2: "data:image/png;base64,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",
+        jump: "data:image/png;base64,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",
         dove: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAAAaCAYAAABYbdUGAAADQElEQVR42u1avWobQRCeCyoDfgAngUQmYEEg6e5wcUobkuZUJlUeIWWaJE0ew5XdBKzCpDYSGKQu4EIGI6VwLEhp4QfYFPEee3s7e/t/h70DAnGcdr6b75vZ2dEBRIsWwtK8IGleENXr0aJVREJuTgkhpCIW7Hq0aELxUKHQD3ud3JxGEd1D6ynd9XCvdmk2OSq/r9Yb6G/FYHYp6QEA5tNx0n71YWx5dU1QixWok+1G65xQEYnEU7kWQEDs9hml0txudKI3lVWhmqg8igjrxaJsmrnqlIjaEJAos/iGPspHzlXnKhHaEzkWkUg8Ir93SUg2iSHbMVqNjwgY1lQ3PbxugFz67npvVSaMxXyNr0K2IpLFJ9FdaDY5gtV6AwAA/W387J4NRyA6SqZ5QWY/P5XjgWw4UjpuUt90bCDzj/lG1zXAo3KMNjF2PEKfxQQPxpVObFTiYwTs4HBfKh6eSFcBMhFwKMJY4bABN7HHz17Bn9+/nOARcaUaG9fxQXshXXv09KVxSU3zQj6P8ohHVsqxRt/W/v54Y7W1BuVLtRdwAUolQBgel/5V8cjGCD7xyPo6Fb5cJxzKl86cxTUoVCQSwlxXIRkeHgvflPo2XUH7TjbWV6/SKN3u2av1ptz7suEoyMmE3VdV8Hx4/7G2P/vCM5+Ok+wtkNlkr+y9aB/mC4Osz9Phyxe+Wh+kc1R2Yez6Kplji6fp9014+L91TLCo/m55dU2OT87I8clZI5a2+XpQybLb7lzllGObXYuLS1hcXKJdvUs8Tb9XwcOeQvrbW+VadG2Zb/qhPprupfd8//ZVWgG6wFdPFKDaqxqOgNEHVQmQKzyy4OrimU/HSZoXJBuO4POX//cOnj8RYuLXBgBYnC8BAODd6xfoPSwOleNy23wl2CyDDZCL7GeDpBMgUzy8XxlpOniwYeHB4X4FF++Himewu1N5DhE5Jjja4itRDRAFyIIUAW3KKt0A6eJhTbZd2OJBh4jctBwTEJ/NrqffofgyzjgRUJFzlyS5+rvA15t6/KRcJh7fbwuG4ivxAbT1VylbMrYKsc3w4nwJg90do60yhLBs8NxLokMQxGZ6F4Tjy6KAAmX6Xa3K/wBMRtnHtP+PvgAAAABJRU5ErkJggg=="
       };
 
@@ -29867,10 +30997,16 @@ body[data-screen="runner"] .screen-bg-vignette {
           ctx.fillRect(rx + 6, SNES_GROUND_Y + 24, 10, 2);
         }
 
-        // Flying 4-frame SNES Dove in sky
+        // Enforce 100% opaque, crisp pixel rendering for all sprites & obstacles
+        ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+
+        // Flying 4-frame SNES Dove in sky (integer source & destination coords)
         if (snesGame.dove.active && snesSprites.dove && snesSprites.dove.complete) {
           const dv = snesGame.dove;
-          ctx.drawImage(snesSprites.dove, dv.frame * 36, 0, 36, 26, Math.round(dv.x), Math.round(dv.y), 36, 26);
+          const sx = Math.floor(dv.frame) * 36;
+          ctx.drawImage(snesSprites.dove, sx, 0, 36, 26, Math.floor(dv.x), Math.floor(dv.y), 36, 26);
         }
 
         // Obstacles
@@ -29881,19 +31017,23 @@ body[data-screen="runner"] .screen-bg-vignette {
         const airFrac = Math.max(0.35, 1 - (SNES_GROUND_Y - p.h - p.y) / 110);
         ctx.fillStyle = "rgba(18, 10, 8, 0.48)";
         ctx.beginPath();
-        ctx.ellipse(p.x + p.w * 0.5, SNES_GROUND_Y + 2, 16 * airFrac, 3.5 * airFrac, 0, 0, Math.PI * 2);
+        ctx.ellipse(Math.round(p.x + p.w * 0.5), SNES_GROUND_Y + 2, 16 * airFrac, 3.5 * airFrac, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Draw playable Matt & Annie sprite!
+        // Draw playable Matt & Annie sprite (100% solid opaque, integer coords)
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
         const spr = !p.grounded ? snesSprites.jump : (p.animFrame === 0 ? snesSprites.run1 : snesSprites.run2);
         const bobY = (p.grounded && snesGame.phase === "playing" && p.animFrame === 1) ? -2 : 0;
         if (spr && spr.complete && spr.naturalWidth > 0) {
-          const drawH = p.h;
+          const drawH = Math.round(p.h);
           const drawW = Math.round((spr.naturalWidth / spr.naturalHeight) * drawH);
-          ctx.drawImage(spr, Math.round(p.x + (p.w - drawW) * 0.5), Math.round(p.y + bobY), drawW, drawH);
+          const dx = Math.floor(p.x + (p.w - drawW) * 0.5);
+          const dy = Math.floor(p.y + bobY);
+          ctx.drawImage(spr, 0, 0, spr.naturalWidth, spr.naturalHeight, dx, dy, drawW, drawH);
         } else {
           ctx.fillStyle = "#f4d684";
-          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.w, p.h);
+          ctx.fillRect(Math.floor(p.x), Math.floor(p.y), Math.round(p.w), Math.round(p.h));
         }
 
         // Particles
@@ -34123,13 +35263,15 @@ body[data-screen="runner"] .screen-bg-vignette {
             const dx = t.clientX - sx;
             const dy = t.clientY - sy;
             const dt = Date.now() - st;
-            if (dt > 700) return;
-            if (Math.abs(dy) >= 28 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+            if (dt > 600) return;
+            const elAtTop = (typeof el.scrollTop !== "number") || el.scrollTop <= 2;
+            const winAtTop = (window.scrollY || document.documentElement.scrollTop || 0) <= 4;
+            if (Math.abs(dy) >= 36 && Math.abs(dy) > Math.abs(dx) * 1.6) {
               const openNow = Boolean(getIsOpen());
-              if (dy > 0 && !openNow) {
+              if (dy > 0 && !openNow && elAtTop && winAtTop) {
                 suppressClickUntil = Date.now() + 300;
                 setOpen(true);
-              } else if (dy < 0 && openNow) {
+              } else if (dy < 0 && openNow && elAtTop) {
                 suppressClickUntil = Date.now() + 300;
                 setOpen(false);
               }
@@ -34791,6 +35933,965 @@ body[data-screen="runner"] .screen-bg-vignette {
         if (applyBtn) {
           applyBtn.addEventListener("click", applyPaidBillsSync);
         }
+      })();
+
+    
+      // =======================================================================
+      // v4.4.3: BACKUPS & RESTORE (14-DAY ROLLING SNAPSHOTS, PRIVATE GIST SYNC,
+      // NUCLEAR WINTER MANUAL SUMMARY, LAST SCREEN RESTORE & TO-DO DOCK DONE)
+      // =======================================================================
+      (function initV443BackupAndPolish() {
+        const SNAPSHOTS_KEY = "drh_daily_snapshots";
+        const GIST_CFG_KEY = "drh_gist_cfg_v1";
+        const LAST_SCREEN_KEY = "drh_last_screen_v1";
+        const EXCLUDED_BACKUP_KEYS = new Set([SNAPSHOTS_KEY, GIST_CFG_KEY]);
+        const APP_VER_LABEL = "v4.5.3";
+
+        function getLocalDateStamp(dtObj) {
+          const d = dtObj || new Date();
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, "0");
+          const day = String(d.getDate()).padStart(2, "0");
+          return y + "-" + m + "-" + day;
+        }
+
+        function safeParseJSON(raw, fallback) {
+          try { return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+        }
+
+        function buildManualReadableSummary() {
+          const lines = [];
+          const now = new Date();
+          lines.push("========================================================");
+          lines.push("DAY RHYTHM HUB — HUMAN-READABLE BACKUP SUMMARY (" + APP_VER_LABEL + ")");
+          lines.push("Exported: " + now.toLocaleString());
+          lines.push("========================================================");
+
+          // 1. Daily Rhythm (Morning / Midday / Evening / Pet Care)
+          lines.push("");
+          lines.push("--- DAILY RHYTHM ---");
+          try {
+            const itemsObj = (typeof state !== "undefined" && state && state.items) ? state.items : {};
+            const blocks = [
+              ["Morning", itemsObj.morning],
+              ["Midday", itemsObj.midday],
+              ["Evening / Bedtime", itemsObj.evening]
+            ];
+            blocks.forEach(([label, arr]) => {
+              if (!Array.isArray(arr) || !arr.length) return;
+              lines.push("[" + label + "]");
+              arr.forEach((it) => {
+                if (!it || !it.text) return;
+                const mark = it.checked ? "[x]" : "[ ]";
+                const freqTag = it.freq ? (" (" + String(it.freq).toUpperCase() + ")") : "";
+                lines.push("  " + mark + " " + String(it.text).trim() + freqTag);
+              });
+            });
+          } catch (e) {
+            lines.push("  (No Daily Rhythm items recorded)");
+          }
+
+          // 2. To-Do List (grouped by date / status)
+          lines.push("");
+          lines.push("--- TO-DO LIST ---");
+          try {
+            const todos = (typeof todoState !== "undefined" && todoState && Array.isArray(todoState.items)) ? todoState.items : [];
+            if (!todos.length) {
+              lines.push("  (No To-Do items)");
+            } else {
+              const grouped = new Map();
+              todos.forEach((t) => {
+                if (!t) return;
+                const grp = t.dueDate
+                  ? (t.dueDate + (t.assignedDateLabel ? (" — " + t.assignedDateLabel) : ""))
+                  : (t.cat === "soon" ? "Soon" : (t.cat === "pending" ? "Pending" : "General"));
+                if (!grouped.has(grp)) grouped.set(grp, []);
+                grouped.get(grp).push(t);
+              });
+              Array.from(grouped.keys()).sort().forEach((grp) => {
+                lines.push("[" + grp + "]");
+                grouped.get(grp).forEach((t) => {
+                  const mark = t.checked ? "[x]" : "[ ]";
+                  const label = t.isShoppingTrip && t.tripStore ? ("Shopping Trip: " + t.tripStore) : String(t.text || "").trim();
+                  lines.push("  " + mark + " " + label);
+                });
+              });
+            }
+          } catch (e) {
+            lines.push("  (No To-Do items)");
+          }
+
+          // 3. Upcoming & Recurring Bills
+          lines.push("");
+          lines.push("--- UPCOMING & RECURRING BILLS ---");
+          try {
+            const pcs = (typeof budgetState !== "undefined" && budgetState && Array.isArray(budgetState.paychecks)) ? budgetState.paychecks : [];
+            const exps = (typeof budgetState !== "undefined" && budgetState && Array.isArray(budgetState.expenses)) ? budgetState.expenses : [];
+            const pcNameById = {};
+            pcs.forEach((p) => { if (p && p.id) pcNameById[p.id] = p.name || p.payDate || "Paycheck"; });
+            if (!exps.length) {
+              lines.push("  (No bills recorded)");
+            } else {
+              pcs.forEach((pc) => {
+                const list = exps.filter((ex) => ex && ex.paycheckId === pc.id);
+                if (!list.length) return;
+                lines.push("[" + (pc.name || pc.payDate || "Paycheck") + "]");
+                list.forEach((ex) => {
+                  const mark = ex.paid ? "[PAID]" : "[OPEN]";
+                  const amt = "$" + (Number(ex.amount) || 0).toFixed(2);
+                  const due = ex.due ? (" | Due: " + ex.due) : "";
+                  const auto = ex.autoPay ? " | Auto-Pay" : "";
+                  const note = ex.note ? (" | " + String(ex.note).trim()) : "";
+                  lines.push("  " + mark + " " + String(ex.name || "Bill").trim() + " — " + amt + due + auto + note);
+                });
+              });
+            }
+          } catch (e) {
+            lines.push("  (No bills recorded)");
+          }
+
+          // 4. Shopping Trips / Procurement / Pending
+          lines.push("");
+          lines.push("--- SHOPPING TRIPS / PROCUREMENT / PENDING ---");
+          try {
+            const procs = (typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items)) ? procurementState.items : [];
+            if (!procs.length) {
+              lines.push("  (No procurement or shopping items)");
+            } else {
+              procs.forEach((p) => {
+                if (!p) return;
+                const mark = p.status === "done" ? "[x]" : "[ ]";
+                const store = p.store ? (" @ " + p.store) : "";
+                const cat = p.category ? (" [" + p.category + "]") : "";
+                const amt = Number(p.amount) > 0 ? (" — $" + Number(p.amount).toFixed(2)) : "";
+                lines.push("  " + mark + " " + String(p.title || "Item").trim() + store + cat + amt);
+              });
+            }
+          } catch (e) {
+            lines.push("  (No procurement items)");
+          }
+
+          // 5. Routine / Meds Names Summary (non-sensitive routine names already in app state)
+          lines.push("");
+          lines.push("--- ROUTINE & MEDS CHECKLIST NAMES ---");
+          try {
+            const meds = safeParseJSON(window.localStorage.getItem("day_rhythm_meds_v1"), null);
+            if (Array.isArray(meds) && meds.length) {
+              meds.forEach((m) => {
+                if (m && m.name) lines.push("  - " + String(m.name).trim() + (m.schedule ? (" (" + m.schedule + ")") : ""));
+              });
+            } else {
+              lines.push("  - Standard morning / midday / night routine items tracked in Daily Rhythm above");
+            }
+          } catch (e) {
+            lines.push("  - Standard routine items tracked above");
+          }
+
+          return lines;
+        }
+
+        function buildFullBackupPayload() {
+          const data = {};
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (k && !EXCLUDED_BACKUP_KEYS.has(k)) {
+              data[k] = window.localStorage.getItem(k);
+            }
+          }
+          // Append manual_readable_summary as the VERY LAST property in the JSON object
+          return {
+            app: "Day Rhythm Hub",
+            version: 1,
+            appVersion: APP_VER_LABEL,
+            exportedAt: new Date().toISOString(),
+            keyCount: Object.keys(data).length,
+            data,
+            manual_readable_summary: buildManualReadableSummary()
+          };
+        }
+        window.buildFullBackupPayload = buildFullBackupPayload;
+
+        function restoreBackupDataMap(dataMap, sourceLabel) {
+          if (!dataMap || typeof dataMap !== "object") {
+            throw new Error("Invalid backup data");
+          }
+          let restored = 0;
+          Object.keys(dataMap).forEach((k) => {
+            if (!k || EXCLUDED_BACKUP_KEYS.has(k) || k === "manual_readable_summary") return;
+            if (typeof dataMap[k] === "string") {
+              window.localStorage.setItem(k, dataMap[k]);
+              restored++;
+            }
+          });
+          if (typeof showActionToast === "function") {
+            showActionToast("Restored " + restored + " datasets from " + (sourceLabel || "backup") + " — reloading...", null, null);
+          }
+          setTimeout(() => { window.location.reload(); }, 650);
+        }
+
+        window.downloadDayRhythmBackup = function downloadDayRhythmBackup(customPayload, customDateStamp) {
+          try {
+            const payload = customPayload || buildFullBackupPayload();
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const stamp = customDateStamp || getLocalDateStamp();
+            a.href = url;
+            a.download = "day-rhythm-backup-" + stamp + ".json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            if (typeof showActionToast === "function") {
+              showActionToast("Exported backup (" + (payload.keyCount || Object.keys(payload.data || {}).length) + " datasets)", null, null);
+            }
+          } catch (err) {
+            if (typeof showActionToast === "function") showActionToast("Backup export failed", null, null);
+          }
+        };
+
+        // --- Layer 1: Automatic Daily Rolling Local Snapshots (14 days) ---
+        function loadDailySnapshots() {
+          const arr = safeParseJSON(window.localStorage.getItem(SNAPSHOTS_KEY), []);
+          return Array.isArray(arr) ? arr : [];
+        }
+        function saveDailySnapshots(arr) {
+          try {
+            window.localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(arr.slice(0, 14)));
+          } catch (e) {}
+        }
+        function getCountsForSnapshot() {
+          const todoCount = (typeof todoState !== "undefined" && todoState && Array.isArray(todoState.items)) ? todoState.items.length : 0;
+          const billCount = (typeof budgetState !== "undefined" && budgetState && Array.isArray(budgetState.expenses)) ? budgetState.expenses.length : 0;
+          return { todoCount, billCount };
+        }
+        function ensureTodayDailySnapshot() {
+          try {
+            const todayKey = getLocalDateStamp();
+            let snaps = loadDailySnapshots();
+            if (snaps.some((s) => s && s.date === todayKey)) return;
+            const payload = buildFullBackupPayload();
+            const { todoCount, billCount } = getCountsForSnapshot();
+            snaps.unshift({
+              date: todayKey,
+              savedAt: new Date().toISOString(),
+              todoCount,
+              billCount,
+              keyCount: payload.keyCount,
+              data: payload.data
+            });
+            snaps = snaps.slice(0, 14);
+            saveDailySnapshots(snaps);
+          } catch (e) {}
+        }
+
+        // --- Layer 2: Private GitHub Gist Cloud Backup ---
+        function loadGistCfg() {
+          const cfg = safeParseJSON(window.localStorage.getItem(GIST_CFG_KEY), {});
+          return {
+            token: typeof cfg.token === "string" ? cfg.token : "",
+            gistId: typeof cfg.gistId === "string" ? cfg.gistId : "",
+            autoSync: Boolean(cfg.autoSync),
+            lastSyncAt: typeof cfg.lastSyncAt === "string" ? cfg.lastSyncAt : "",
+            lastStatus: typeof cfg.lastStatus === "string" ? cfg.lastStatus : ""
+          };
+        }
+        function saveGistCfg(cfg) {
+          try { window.localStorage.setItem(GIST_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+        }
+
+        function setGistStatusUI(stateType, text) {
+          const dot = document.getElementById("bkpGistDot");
+          const lbl = document.getElementById("bkpGistStatusText");
+          if (dot) {
+            dot.className = "bkp-dot" + (stateType ? (" is-" + stateType) : "");
+          }
+          if (lbl) lbl.textContent = text || "Not configured";
+        }
+
+        function refreshGistStatusFromCfg() {
+          const cfg = loadGistCfg();
+          if (!cfg.token) {
+            setGistStatusUI("", "Not configured");
+          } else if (cfg.lastSyncAt) {
+            const dt = new Date(cfg.lastSyncAt);
+            const tStr = isNaN(dt.getTime()) ? cfg.lastSyncAt : dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+            setGistStatusUI(cfg.lastStatus === "err" ? "warn" : "ok", (cfg.lastStatus === "err" ? "Offline / retry • " : "Synced ") + tStr);
+          } else {
+            setGistStatusUI("ready", "Ready to sync");
+          }
+        }
+
+        let gistSyncInFlight = false;
+        let gistDebounceTimer = null;
+
+        async function pushBackupToGist(isSilentAuto) {
+          const cfg = loadGistCfg();
+          const token = (cfg.token || "").trim();
+          if (!token) {
+            if (!isSilentAuto && typeof showActionToast === "function") {
+              showActionToast("Paste your GitHub token first", null, null);
+            }
+            return false;
+          }
+          if (typeof navigator !== "undefined" && navigator.onLine === false) {
+            cfg.lastStatus = "err";
+            saveGistCfg(cfg);
+            setGistStatusUI("warn", "Offline — saved locally");
+            return false;
+          }
+          if (gistSyncInFlight) return false;
+          gistSyncInFlight = true;
+          setGistStatusUI("syncing", "Syncing...");
+          try {
+            const payload = buildFullBackupPayload();
+            const body = {
+              description: "Day Rhythm Hub Backup",
+              public: false,
+              files: {
+                "day-rhythm-hub-backup.json": {
+                  content: JSON.stringify(payload, null, 2)
+                }
+              }
+            };
+            const gistId = (cfg.gistId || "").trim();
+            const url = gistId
+              ? ("https://api.github.com/gists/" + encodeURIComponent(gistId))
+              : "https://api.github.com/gists";
+            const method = gistId ? "PATCH" : "POST";
+            const res = await fetch(url, {
+              method,
+              headers: {
+                "Accept": "application/vnd.github+json",
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify(body)
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const jsonRes = await res.json();
+            if (jsonRes && jsonRes.id && !gistId) {
+              cfg.gistId = String(jsonRes.id);
+              const idIn = document.getElementById("bkpGistId");
+              if (idIn) idIn.value = cfg.gistId;
+            }
+            cfg.lastSyncAt = new Date().toISOString();
+            cfg.lastStatus = "ok";
+            saveGistCfg(cfg);
+            refreshGistStatusFromCfg();
+            if (!isSilentAuto && typeof showActionToast === "function") {
+              showActionToast("Backed up to private GitHub Gist", null, null);
+            }
+            return true;
+          } catch (err) {
+            cfg.lastStatus = "err";
+            saveGistCfg(cfg);
+            setGistStatusUI("warn", isSilentAuto ? "Offline / sync paused" : ("Sync failed (" + (err && err.message ? err.message : "error") + ")"));
+            if (!isSilentAuto && typeof showActionToast === "function") {
+              showActionToast("Gist backup failed — check token & connection", null, null);
+            }
+            return false;
+          } finally {
+            gistSyncInFlight = false;
+          }
+        }
+
+        async function pullBackupFromGist() {
+          const cfg = loadGistCfg();
+          const token = (cfg.token || "").trim();
+          const gistId = (cfg.gistId || "").trim();
+          if (!token || !gistId) {
+            if (typeof showActionToast === "function") {
+              showActionToast("Enter both your GitHub token and Gist ID to restore", null, null);
+            }
+            return;
+          }
+          setGistStatusUI("syncing", "Fetching Gist...");
+          try {
+            const res = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId), {
+              headers: {
+                "Accept": "application/vnd.github+json",
+                "Authorization": "Bearer " + token
+              }
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const jsonRes = await res.json();
+            const files = jsonRes && jsonRes.files ? jsonRes.files : {};
+            const fileObj = files["day-rhythm-hub-backup.json"] || Object.values(files)[0];
+            if (!fileObj || !fileObj.content) throw new Error("No backup file in Gist");
+            const parsed = JSON.parse(fileObj.content);
+            if (!parsed || !parsed.data || typeof parsed.data !== "object") throw new Error("Invalid backup format");
+            const ok = window.confirm("Restore all Day Rhythm Hub data from your private GitHub Gist? Current device data will be replaced.");
+            if (!ok) {
+              refreshGistStatusFromCfg();
+              return;
+            }
+            restoreBackupDataMap(parsed.data, "GitHub Gist");
+          } catch (err) {
+            setGistStatusUI("warn", "Restore failed");
+            if (typeof showActionToast === "function") {
+              showActionToast("Gist restore failed — check token & Gist ID", null, null);
+            }
+          }
+        }
+
+        function scheduleGistAutoSync() {
+          const cfg = loadGistCfg();
+          if (!cfg.autoSync || !cfg.token) return;
+          if (gistDebounceTimer) clearTimeout(gistDebounceTimer);
+          gistDebounceTimer = setTimeout(() => {
+            pushBackupToGist(true);
+          }, 5000);
+        }
+        window.scheduleGistAutoSync = scheduleGistAutoSync;
+
+        // Hook save functions so auto-sync debounces cleanly whenever checks/bills/todos change
+        ["saveState", "saveTodoState", "saveBudgetState", "saveProcurementState"].forEach((fnName) => {
+          if (typeof window[fnName] === "function" && !window[fnName].__gistWrapped) {
+            const orig = window[fnName];
+            const wrapped = function() {
+              const r = orig.apply(this, arguments);
+              scheduleGistAutoSync();
+              return r;
+            };
+            wrapped.__gistWrapped = true;
+            window[fnName] = wrapped;
+          }
+        });
+        // Also listen to storage-writing clicks/changes as a safety net for local scoped save functions
+        document.addEventListener("change", (ev) => {
+          const t = ev.target;
+          if (!t || t.closest("#backupCenterOverlay")) return;
+          scheduleGistAutoSync();
+        });
+
+        function renderBackupSnapshotList() {
+          const listEl = document.getElementById("bkpSnapshotList");
+          if (!listEl) return;
+          const snaps = loadDailySnapshots();
+          listEl.innerHTML = "";
+          if (!snaps.length) {
+            const emp = document.createElement("div");
+            emp.className = "bkp-empty";
+            emp.textContent = "No daily snapshots yet — your first snapshot saves automatically today.";
+            listEl.appendChild(emp);
+            return;
+          }
+          snaps.forEach((snap) => {
+            const row = document.createElement("div");
+            row.className = "bkp-snap-row";
+            const info = document.createElement("div");
+            info.className = "bkp-snap-info";
+            info.innerHTML =
+              '<div class="bkp-snap-date">📅 ' + String(snap.date || "") + '</div>' +
+              '<div class="bkp-snap-meta">' + (snap.todoCount || 0) + ' To-Dos • ' + (snap.billCount || 0) + ' Bills</div>';
+            const btns = document.createElement("div");
+            btns.className = "bkp-snap-btns";
+            const dlBtn = document.createElement("button");
+            dlBtn.type = "button";
+            dlBtn.className = "bkp-mini-btn";
+            dlBtn.textContent = "⬇";
+            dlBtn.title = "Download snapshot JSON";
+            dlBtn.addEventListener("click", () => {
+              const snapPayload = {
+                app: "Day Rhythm Hub",
+                version: 1,
+                appVersion: APP_VER_LABEL,
+                exportedAt: snap.savedAt || new Date().toISOString(),
+                keyCount: Object.keys(snap.data || {}).length,
+                data: snap.data || {},
+                manual_readable_summary: buildManualReadableSummary()
+              };
+              window.downloadDayRhythmBackup(snapPayload, snap.date);
+            });
+            const restBtn = document.createElement("button");
+            restBtn.type = "button";
+            restBtn.className = "bkp-mini-btn is-restore";
+            restBtn.textContent = "Restore";
+            restBtn.addEventListener("click", () => {
+              const ok = window.confirm("Restore snapshot from " + snap.date + "? This will replace your current device data.");
+              if (!ok) return;
+              restoreBackupDataMap(snap.data, "Snapshot " + snap.date);
+            });
+            btns.append(dlBtn, restBtn);
+            row.append(info, btns);
+            listEl.appendChild(row);
+          });
+        }
+
+        function openBackupCenter() {
+          ensureTodayDailySnapshot();
+          const ov = document.getElementById("backupCenterOverlay");
+          const cfg = loadGistCfg();
+          const tokIn = document.getElementById("bkpGistToken");
+          const idIn = document.getElementById("bkpGistId");
+          const autoChk = document.getElementById("bkpGistAutoSync");
+          if (tokIn) tokIn.value = cfg.token;
+          if (idIn) idIn.value = cfg.gistId;
+          if (autoChk) autoChk.checked = cfg.autoSync;
+          refreshGistStatusFromCfg();
+          renderBackupSnapshotList();
+          if (typeof setQuickJumpOpen === "function") setQuickJumpOpen(false);
+          if (ov) {
+            ov.classList.remove("hidden");
+            ov.setAttribute("aria-hidden", "false");
+          }
+        }
+        function closeBackupCenter() {
+          const ov = document.getElementById("backupCenterOverlay");
+          if (ov) {
+            ov.classList.add("hidden");
+            ov.setAttribute("aria-hidden", "true");
+          }
+        }
+
+        const openBkpBtn = document.getElementById("qjOpenBackupsBtn");
+        if (openBkpBtn) openBkpBtn.addEventListener("click", openBackupCenter);
+        const closeBkpBtn = document.getElementById("bkpCloseBtn");
+        if (closeBkpBtn) closeBkpBtn.addEventListener("click", closeBackupCenter);
+        const bkpOv = document.getElementById("backupCenterOverlay");
+        if (bkpOv) {
+          bkpOv.addEventListener("click", (ev) => { if (ev.target === bkpOv) closeBackupCenter(); });
+        }
+        const bkpDlBtn = document.getElementById("bkpDownloadNowBtn");
+        if (bkpDlBtn) bkpDlBtn.addEventListener("click", () => window.downloadDayRhythmBackup());
+        const bkpImpBtn = document.getElementById("bkpImportFileBtn");
+        if (bkpImpBtn) {
+          bkpImpBtn.addEventListener("click", () => {
+            const inp = document.getElementById("qjImportFileInput");
+            if (inp) inp.click();
+          });
+        }
+
+        const tokIn = document.getElementById("bkpGistToken");
+        const idIn = document.getElementById("bkpGistId");
+        const autoChk = document.getElementById("bkpGistAutoSync");
+        const persistGistInputs = () => {
+          const cfg = loadGistCfg();
+          if (tokIn) cfg.token = tokIn.value.trim();
+          if (idIn) cfg.gistId = idIn.value.trim();
+          if (autoChk) cfg.autoSync = Boolean(autoChk.checked);
+          saveGistCfg(cfg);
+          refreshGistStatusFromCfg();
+        };
+        if (tokIn) tokIn.addEventListener("input", persistGistInputs);
+        if (idIn) idIn.addEventListener("input", persistGistInputs);
+        if (autoChk) autoChk.addEventListener("change", () => {
+          persistGistInputs();
+          if (autoChk.checked) scheduleGistAutoSync();
+        });
+        const pushBtn = document.getElementById("bkpGistPushBtn");
+        if (pushBtn) pushBtn.addEventListener("click", () => { persistGistInputs(); pushBackupToGist(false); });
+        const pullBtn = document.getElementById("bkpGistPullBtn");
+        if (pullBtn) pullBtn.addEventListener("click", () => { persistGistInputs(); pullBackupFromGist(); });
+
+        // Bind To-Do inline dock Done button (closes dock & resets store cleanly)
+        const todoDoneBtn = document.getElementById("todoDockDoneBtn");
+        if (todoDoneBtn) {
+          todoDoneBtn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const tripSelEl = document.getElementById("todoAddTripSel");
+            if (tripSelEl) tripSelEl.value = "";
+            if (typeof window.__syncUnifiedStoreUI === "function") window.__syncUnifiedStoreUI();
+            if (typeof setTodoAddDockOpen === "function") setTodoAddDockOpen(false);
+          });
+        }
+
+        // Run automatic daily local snapshot silently on first load of the day
+        setTimeout(ensureTodayDailySnapshot, 450);
+
+        // Restore last active screen if Android reloaded the tab (Home fallback)
+        setTimeout(() => {
+          try {
+            const lastScr = window.localStorage.getItem(LAST_SCREEN_KEY);
+            if (lastScr && lastScr !== "home" && lastScr !== "runner" && typeof SCREENS !== "undefined" && SCREENS[lastScr] && typeof showScreen === "function") {
+              showScreen(lastScr, false);
+            }
+          } catch (e) {}
+        }, 80);
+      })();
+
+    
+      // =======================================================================
+      // v4.5.0: LIVE SPORTS CENTER ENGINE (Public ESPN NFL + NBA Scoreboards)
+      // - Fetches last 7 days .. +14 days on open & manual Refresh
+      // - Auto-refresh cadence: 60s live (visible + open), 15m pre-game on game day,
+      //   30m on off days; pauses when hidden/closed; exponential backoff on errors
+      // - Graceful localStorage snapshot fallback when offline; ZERO betting odds
+      // =======================================================================
+      (function initLiveSportsEngineV450() {
+        const LIVE_CACHE_KEY = "day_rhythm_sports_live_cache_v450";
+        let sportsRefreshTimer = null;
+        let sportsFetchInFlight = false;
+        let sportsLastFetchedAt = 0;
+        let sportsFetchErrCount = 0;
+
+        const ESPN_ABBR_NORM = {
+          nfl: { WSH: "WAS", JAC: "JAX", LA: "LAR" },
+          nba: { GS: "GSW", SA: "SAS", NO: "NOP", NY: "NYK", UTAH: "UTA", WSH: "WAS" }
+        };
+
+        function normAbbr(lk, raw) {
+          const u = String(raw || "").trim().toUpperCase();
+          return (ESPN_ABBR_NORM[lk] && ESPN_ABBR_NORM[lk][u]) ? ESPN_ABBR_NORM[lk][u] : u;
+        }
+
+        function fmtEspnRangeParam() {
+          const mk = (delta) => {
+            const d = new Date();
+            d.setDate(d.getDate() + delta);
+            return String(d.getFullYear()) +
+              String(d.getMonth() + 1).padStart(2, "0") +
+              String(d.getDate()).padStart(2, "0");
+          };
+          return mk(-7) + "-" + mk(14);
+        }
+
+        function fmtClockTime(ts) {
+          if (!ts) return "";
+          try {
+            return new Date(ts).toLocaleTimeString("en-US", {
+              hour: "numeric",
+              minute: "2-digit"
+            });
+          } catch (e) {
+            return "";
+          }
+        }
+
+        function toCTParts(isoStr) {
+          try {
+            const dt = new Date(isoStr);
+            if (isNaN(dt.getTime())) return { dateStr: getSportsLocalDateISO(0), timeCT: "TBD" };
+            const dateFmt = new Intl.DateTimeFormat("en-CA", {
+              timeZone: "America/Chicago",
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit"
+            }).format(dt);
+            const timeFmt = new Intl.DateTimeFormat("en-US", {
+              timeZone: "America/Chicago",
+              hour: "numeric",
+              minute: "2-digit",
+              hour12: true
+            }).format(dt) + " CT";
+            return { dateStr: dateFmt, timeCT: timeFmt };
+          } catch (e) {
+            return { dateStr: getSportsLocalDateISO(0), timeCT: "TBD" };
+          }
+        }
+
+        function setLiveStatusUI(mode, text) {
+          const dot = document.getElementById("sportsLiveDot");
+          const lbl = document.getElementById("sportsUpdatedLabel");
+          const btn = document.getElementById("sportsRefreshBtn");
+          if (lbl) lbl.textContent = text;
+          if (dot) {
+            dot.classList.remove("is-live", "is-loading", "is-offline");
+            if (mode === "live") dot.classList.add("is-live");
+            else if (mode === "loading") dot.classList.add("is-loading");
+            else if (mode === "offline") dot.classList.add("is-offline");
+          }
+          if (btn) {
+            btn.classList.toggle("is-spinning", mode === "loading");
+            btn.disabled = (mode === "loading");
+          }
+        }
+
+        function parseEspnScoreboard(lk, json) {
+          const events = (json && Array.isArray(json.events)) ? json.events : [];
+          const out = [];
+          events.forEach((ev) => {
+            try {
+              const comp = (ev.competitions && ev.competitions[0]) || null;
+              if (!comp || !Array.isArray(comp.competitors) || comp.competitors.length < 2) return;
+              const awayC = comp.competitors.find((c) => c.homeAway === "away") || comp.competitors[1];
+              const homeC = comp.competitors.find((c) => c.homeAway === "home") || comp.competitors[0];
+              const awayTeamObj = awayC.team || {};
+              const homeTeamObj = homeC.team || {};
+              const awayAbbr = normAbbr(lk, awayTeamObj.abbreviation || "AWY");
+              const homeAbbr = normAbbr(lk, homeTeamObj.abbreviation || "HOM");
+              const awayTeam = awayTeamObj.displayName || awayTeamObj.shortDisplayName || awayAbbr;
+              const homeTeam = homeTeamObj.displayName || homeTeamObj.shortDisplayName || homeAbbr;
+              const awayRec = (awayC.records && awayC.records[0] && awayC.records[0].summary) ? awayC.records[0].summary : "—";
+              const homeRec = (homeC.records && homeC.records[0] && homeC.records[0].summary) ? homeC.records[0].summary : "—";
+
+              const stType = (comp.status && comp.status.type) || (ev.status && ev.status.type) || {};
+              const stateStr = String(stType.state || "pre").toLowerCase(); // "pre" | "in" | "post"
+              const shortDetail = String(stType.shortDetail || stType.description || "").trim();
+              const liveStatus = stateStr === "in" ? "live" : (stateStr === "post" ? "final" : "upcoming");
+
+              const awayScore = (awayC.score !== undefined && awayC.score !== null && awayC.score !== "") ? String(awayC.score) : "";
+              const homeScore = (homeC.score !== undefined && homeC.score !== null && homeC.score !== "") ? String(homeC.score) : "";
+              const liveScore = (liveStatus === "live" || liveStatus === "final") && awayScore !== "" && homeScore !== ""
+                ? (awayAbbr + " " + awayScore + " – " + homeScore + " " + homeAbbr)
+                : "";
+              const liveClock = liveStatus === "live"
+                ? (shortDetail || "LIVE")
+                : (liveStatus === "final" ? (shortDetail || "FINAL") : "");
+
+              const ct = toCTParts(ev.date || comp.date);
+              const venueObj = comp.venue || {};
+              const venueCity = venueObj.address ? [venueObj.address.city, venueObj.address.state].filter(Boolean).join(", ") : "";
+              const venueStr = [venueObj.fullName, venueCity].filter(Boolean).join(" • ") || "Venue TBD";
+
+              const tvSet = new Set();
+              if (Array.isArray(comp.broadcasts)) {
+                comp.broadcasts.forEach((b) => {
+                  if (Array.isArray(b.names)) b.names.forEach((n) => { if (n) tvSet.add(String(n)); });
+                });
+              }
+              if (Array.isArray(comp.geoBroadcasts)) {
+                comp.geoBroadcasts.forEach((gb) => {
+                  if (gb && gb.media && gb.media.shortName) tvSet.add(String(gb.media.shortName));
+                });
+              }
+              const tvList = Array.from(tvSet).slice(0, 4);
+              if (!tvList.length) tvList.push(lk.toUpperCase() + " Broadcast");
+
+              const isRavens = lk === "nfl" && (awayAbbr === "BAL" || homeAbbr === "BAL");
+              const isSpurs = lk === "nba" && (awayAbbr === "SAS" || homeAbbr === "SAS");
+              const isMyTeam = isRavens || isSpurs;
+              const teamTag = isRavens ? "ravens" : (isSpurs ? "spurs" : lk);
+
+              // Build clean, factual storylines (ZERO betting odds, ZERO stale predictions)
+              const storylines = [];
+              if (liveStatus === "final") {
+                storylines.push("Final score: " + liveScore + (liveClock ? " (" + liveClock + ")" : "") + ".");
+                storylines.push("Records: " + awayTeam + " (" + awayRec + ") at " + homeTeam + " (" + homeRec + ").");
+              } else if (liveStatus === "live") {
+                storylines.push("Live right now: " + liveScore + (liveClock ? " • " + liveClock : "") + ".");
+                storylines.push("Venue: " + venueStr + ".");
+              } else {
+                storylines.push("Scheduled for " + formatShortSportsDate(ct.dateStr) + " at " + ct.timeCT + ".");
+                storylines.push("Matchup records: " + awayTeam + " (" + awayRec + ") at " + homeTeam + " (" + homeRec + ").");
+                storylines.push("Venue: " + venueStr + ".");
+              }
+              if (comp.notes && comp.notes[0] && comp.notes[0].headline) {
+                storylines.unshift(String(comp.notes[0].headline));
+              }
+
+              // Strictly omit any betting odds fields (comp.odds ignored intentionally)
+              const gid = "espn_" + lk + "_" + String(ev.id || (ct.dateStr + "_" + awayAbbr + "_" + homeAbbr));
+              out.push({
+                id: gid,
+                leagueKey: lk,
+                league: lk.toUpperCase(),
+                team: teamTag,
+                isMyTeam: isMyTeam,
+                preSeeded: false,
+                fromLiveEspn: true,
+                dateStr: ct.dateStr,
+                startIso: String(ev.date || comp.date || ""),
+                timeCT: liveStatus === "final" ? (liveScore || "Final") : ct.timeCT,
+                awayAbbr: awayAbbr,
+                homeAbbr: homeAbbr,
+                awayTeam: awayTeam,
+                homeTeam: homeTeam,
+                awayRecord: awayRec,
+                homeRecord: homeRec,
+                venue: venueStr,
+                tvList: tvList,
+                liveStatus: liveStatus,
+                liveScore: liveScore,
+                liveClock: liveClock,
+                awayWinPct: null,
+                winProbText: "",
+                storylines: storylines
+              });
+            } catch (e) {}
+          });
+          return out;
+        }
+
+        function applyLiveGamesToCache(gamesArr, fetchedAtTs, isOfflineFallback) {
+          if (!Array.isArray(gamesArr) || !gamesArr.length) return;
+          // Clear previous live entries and merge fresh ones cleanly
+          const freshIds = [];
+          const seen = new Set();
+          gamesArr.forEach((g) => {
+            if (!g || !g.id || seen.has(g.id)) return;
+            seen.add(g.id);
+            SPORTS_REPORTS_CACHE[g.id] = g;
+            freshIds.push(g.id);
+          });
+          // Replace SPORTS_GAME_IDS contents in place so all existing readers see live games
+          SPORTS_GAME_IDS.length = 0;
+          freshIds.forEach((id) => SPORTS_GAME_IDS.push(id));
+
+          // Update team profile records if present on live games
+          const updateTeamRec = (lk, abbr, rec) => {
+            if (!rec || rec === "—") return;
+            const key = lk + "_" + abbr;
+            if (typeof TEAM_META !== "undefined" && TEAM_META[key]) {
+              TEAM_META[key].record = rec;
+            }
+          };
+          gamesArr.forEach((g) => {
+            updateTeamRec(g.leagueKey, g.awayAbbr, g.awayRecord);
+            updateTeamRec(g.leagueKey, g.homeAbbr, g.homeRecord);
+          });
+
+          // Refresh active selection to lead with most current game if current ID is missing or stale
+          const filtered = getFilteredSportsGames();
+          if (!filtered.some((g) => g.id === sportsSelectedGameId)) {
+            sportsSelectedGameId = pickCurrentSportsGameId(filtered);
+          }
+
+          if (activeScreen === "sports") {
+            renderSportsMenu();
+          }
+
+          const hasLiveNow = gamesArr.some((g) => g.liveStatus === "live");
+          const tLabel = fmtClockTime(fetchedAtTs) || "just now";
+          if (isOfflineFallback) {
+            setLiveStatusUI("offline", "Offline cache • Updated " + tLabel);
+          } else if (hasLiveNow) {
+            setLiveStatusUI("live", "Live • Updated " + tLabel);
+          } else {
+            setLiveStatusUI("idle", "Updated " + tLabel);
+          }
+        }
+
+        function hydrateCachedSportsIfAny() {
+          try {
+            const raw = window.localStorage.getItem(LIVE_CACHE_KEY);
+            if (!raw) return false;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.games) || !parsed.games.length) return false;
+            sportsLastFetchedAt = Number(parsed.fetchedAt) || 0;
+            applyLiveGamesToCache(parsed.games, sportsLastFetchedAt, false);
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function computeNextRefreshMs() {
+          const allGames = SPORTS_GAME_IDS.map((id) => SPORTS_REPORTS_CACHE[id]).filter(Boolean);
+          const todayIso = getSportsLocalDateISO(0);
+          const hasLive = allGames.some((g) => g.liveStatus === "live");
+          const hasTodayUpcoming = allGames.some((g) => g.dateStr === todayIso && g.liveStatus !== "final");
+          let baseMs = 30 * 60 * 1000; // Off days: 30 minutes
+          if (hasLive) baseMs = 60 * 1000; // Live game in progress: 60 seconds
+          else if (hasTodayUpcoming) baseMs = 15 * 60 * 1000; // Game day pre-kickoff/tipoff: 15 minutes
+
+          if (sportsFetchErrCount > 0) {
+            const capMs = Math.max(baseMs, 30 * 60 * 1000);
+            return Math.min(capMs * 2, baseMs * Math.pow(2, Math.min(sportsFetchErrCount, 5)));
+          }
+          return baseMs;
+        }
+
+        function stopSportsRefreshTimer() {
+          if (sportsRefreshTimer) {
+            clearTimeout(sportsRefreshTimer);
+            sportsRefreshTimer = null;
+          }
+        }
+
+        function scheduleNextSportsRefresh() {
+          stopSportsRefreshTimer();
+          if (activeScreen !== "sports" || document.visibilityState !== "visible") return;
+          const delayMs = computeNextRefreshMs();
+          sportsRefreshTimer = setTimeout(() => {
+            if (activeScreen === "sports" && document.visibilityState === "visible") {
+              fetchLiveSportsData(false);
+            }
+          }, delayMs);
+        }
+
+        async function fetchLiveSportsData(isManual) {
+          if (sportsFetchInFlight) return;
+          if (isManual) sportsFetchErrCount = 0;
+          sportsFetchInFlight = true;
+          setLiveStatusUI("loading", "Updating live ESPN scores…");
+          const range = fmtEspnRangeParam();
+          const nflUrl = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=" + range + "&limit=200";
+          const nbaUrl = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + range + "&limit=300";
+
+          try {
+            const fetchJson = async (url) => {
+              const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+              const tid = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+              try {
+                const resp = await fetch(url, {
+                  method: "GET",
+                  mode: "cors",
+                  cache: "no-store",
+                  signal: ctrl ? ctrl.signal : undefined
+                });
+                if (!resp.ok) throw new Error("HTTP " + resp.status);
+                return await resp.json();
+              } finally {
+                if (tid) clearTimeout(tid);
+              }
+            };
+
+            const results = await Promise.allSettled([fetchJson(nflUrl), fetchJson(nbaUrl)]);
+            const combined = [];
+            if (results[0].status === "fulfilled") combined.push(...parseEspnScoreboard("nfl", results[0].value));
+            if (results[1].status === "fulfilled") combined.push(...parseEspnScoreboard("nba", results[1].value));
+
+            if (!combined.length) throw new Error("Empty ESPN response");
+
+            sportsFetchErrCount = 0;
+            sportsLastFetchedAt = Date.now();
+            try {
+              window.localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({
+                fetchedAt: sportsLastFetchedAt,
+                games: combined
+              }));
+            } catch (e) {}
+
+            applyLiveGamesToCache(combined, sportsLastFetchedAt, false);
+          } catch (err) {
+            sportsFetchErrCount = Math.min(sportsFetchErrCount + 1, 6);
+            // Graceful fallback to last cached snapshot
+            const hadCache = hydrateCachedSportsIfAny();
+            const tLabel = fmtClockTime(sportsLastFetchedAt);
+            if (hadCache && tLabel) {
+              setLiveStatusUI("offline", "Offline cache • Updated " + tLabel);
+            } else {
+              setLiveStatusUI("offline", "Offline • Showing saved schedule");
+            }
+          } finally {
+            sportsFetchInFlight = false;
+            scheduleNextSportsRefresh();
+          }
+        }
+
+        const refreshBtn = document.getElementById("sportsRefreshBtn");
+        if (refreshBtn) {
+          refreshBtn.addEventListener("click", () => {
+            fetchLiveSportsData(true);
+          });
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState !== "visible") {
+            stopSportsRefreshTimer();
+          } else if (activeScreen === "sports") {
+            const age = Date.now() - sportsLastFetchedAt;
+            if (age >= computeNextRefreshMs()) {
+              fetchLiveSportsData(false);
+            } else {
+              scheduleNextSportsRefresh();
+            }
+          }
+        });
+
+        window.__onSportsCenterOpened = function () {
+          hydrateCachedSportsIfAny();
+          fetchLiveSportsData(false);
+        };
+        window.__onSportsCenterClosed = function () {
+          stopSportsRefreshTimer();
+        };
+
+        // Hydrate cached snapshot immediately on page boot so Sports Center has instant data
+        hydrateCachedSportsIfAny();
       })();
 
     </script>
