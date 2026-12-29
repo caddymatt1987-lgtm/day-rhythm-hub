@@ -997,12 +997,22 @@ function buildTodoTaskLi(item, onCountRefresh) {
   const textSpan = document.createElement("span");
   textSpan.className = "item-text";
   if (item.isShoppingTrip && item.tripStore) {
-    const stMeta = (typeof getShopStoreMeta === "function") ? getShopStoreMeta(item.tripStore) : { icon: "🛒", color: "#93c5fd", bg: "rgba(59,130,246,0.18)" };
+    const stMeta = (typeof getShopStoreMeta === "function") ? getShopStoreMeta(item.tripStore) : { icon: "🛒", logo: "", color: "#93c5fd", bg: "rgba(59,130,246,0.18)" };
+    li.classList.add("is-shopping-trip");
+    if (typeof applyStoreThemeVars === "function") applyStoreThemeVars(li, stMeta);
+    if (stMeta.logo) {
+      emojiWrap.innerHTML = "";
+      emojiWrap.appendChild(buildStoreLogoNode(stMeta, "is-md", item.tripStore));
+    }
     const stBadge = document.createElement("span");
     stBadge.className = "todo-trip-store-badge";
     stBadge.style.borderColor = stMeta.color;
     stBadge.style.background = stMeta.bg;
-    stBadge.textContent = stMeta.icon + " " + item.tripStore;
+    stBadge.style.color = stMeta.text || "#fff6dc";
+    stBadge.appendChild(buildStoreLogoNode(stMeta, "is-sm", item.tripStore));
+    const stLbl = document.createElement("span");
+    stLbl.textContent = item.tripStore;
+    stBadge.appendChild(stLbl);
     textSpan.appendChild(stBadge);
     const tripItemsNow = (typeof getStoreOpenProcItems === "function") ? getStoreOpenProcItems(item.tripStore) : [];
     const tripSumNow = tripItemsNow.reduce((s, p) => s + (Number(p.amount) || 0), 0);
@@ -1118,27 +1128,43 @@ function buildTodoTaskLi(item, onCountRefresh) {
   });
 
   const delBtn = document.createElement("button");
-  delBtn.type = "button"; delBtn.className = "icon-mini-btn danger"; delBtn.textContent = "×";
+  delBtn.type = "button";
+  delBtn.className = "icon-mini-btn danger";
+  delBtn.textContent = "×";
+  delBtn.title = "Delete task";
+  delBtn.setAttribute("aria-label", "Delete " + (item.text || "task"));
+  delBtn.dataset.todoDelId = String(item.id || "");
   delBtn.addEventListener("click", (ev) => {
+    ev.preventDefault();
     ev.stopPropagation();
-    if (typeof pushToRecycleBin === "function") {
-      const _rbLoc = item.dueDate ? ("To-Do • " + item.dueDate) : ("To-Do • " + (item.cat === "soon" ? "Soon" : (item.cat === "pending" ? "Pending" : (item.cat || "List"))));
-      pushToRecycleBin({
-        kind: "todo",
-        title: item.text || "To-Do Task",
-        originLabel: _rbLoc,
-        payload: item,
-        meta: {}
-      });
-    }
+    if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    try {
+      if (typeof pushToRecycleBin === "function") {
+        const _rbLoc = item.dueDate ? ("To-Do • " + item.dueDate) : ("To-Do • " + (item.cat === "soon" ? "Soon" : (item.cat === "pending" ? "Pending" : (item.cat || "List"))));
+        pushToRecycleBin({
+          kind: "todo",
+          title: item.text || "To-Do Task",
+          originLabel: _rbLoc,
+          payload: item,
+          meta: {}
+        });
+      }
+    } catch (e) {}
     const wasMirrored = Boolean(item.rhythmBlock);
     const delQuestId = item.questItemId || "";
-    todoState.items = todoState.items.filter((x) => x.id !== item.id);
-    if (delQuestId && typeof unlinkQuestTodoById === "function") unlinkQuestTodoById(item.id, delQuestId);
+    const targetId = String(item.id || "");
+    todoState.items = todoState.items.filter((x) => x && String(x.id || "") !== targetId);
+    if (delQuestId && typeof unlinkQuestTodoById === "function") {
+      try { unlinkQuestTodoById(item.id, delQuestId); } catch (e) {}
+    }
     saveTodoState();
     renderTodoList();
+    if (typeof onCountRefresh === "function") {
+      try { onCountRefresh(); } catch (e) {}
+    }
     if (wasMirrored) syncDailyRhythmMirrorViews();
     if (typeof syncBudgetRolledOverBadge === "function") syncBudgetRolledOverBadge();
+    if (typeof syncQuickJumpBadges === "function") syncQuickJumpBadges();
   });
 
   const addDaySel = document.createElement("select");
@@ -1280,6 +1306,7 @@ function buildTodoTaskLi(item, onCountRefresh) {
   }
   li.addEventListener("click", (ev) => {
     if (li.dataset.skipJustTriggered === "1") return;
+    if (ev.target && ev.target.closest && ev.target.closest("button, select, input, a, .todo-item-actions")) return;
     if (item.isShoppingTrip && item.tripStore) {
       ev.preventDefault();
       ev.stopPropagation();
@@ -1320,7 +1347,9 @@ function renderTodoList() {
     const pendProcItems = (typeof procurementState !== "undefined" && procurementState && Array.isArray(procurementState.items))
       ? procurementState.items.filter((i) => i.showInTodo === true && i.tier === "pending")
       : [];
-    const soonTodos = todoState.items.filter((i) => i.cat === "soon");
+    const _zFilt = (typeof activeTodoZoneFilter === "string" ? activeTodoZoneFilter : "all");
+    const _matchZone = (it) => (_zFilt === "all" || (typeof getEffectiveTodoZone === "function" ? getEffectiveTodoZone(it) === _zFilt : true));
+    const soonTodos = todoState.items.filter((i) => i.cat === "soon" && _matchZone(i));
     const pendingTodos = todoState.items.filter((i) => i.cat === "pending");
 
     if (soonMetaEl) {
@@ -1358,7 +1387,9 @@ function renderTodoList() {
   // 2. Render the Selected Day Page (or filtered Board view) below the top tray (excluding soon & pending to prevent duplicates)
   todoListEl.innerHTML = "";
   let categoriesToShow = [];
-  let visibleItems = todoState.items.filter((i) => i.cat !== "pending" && i.cat !== "soon");
+  const _zFiltMain = (typeof activeTodoZoneFilter === "string" ? activeTodoZoneFilter : "all");
+  const _matchZoneMain = (it) => (_zFiltMain === "all" || (typeof getEffectiveTodoZone === "function" ? getEffectiveTodoZone(it) === _zFiltMain : true));
+  let visibleItems = todoState.items.filter((i) => i.cat !== "pending" && i.cat !== "soon" && _matchZoneMain(i));
 
   if (ov === "open") {
     visibleItems = visibleItems.filter((i) => !i.checked && !i.skipped);
@@ -1558,6 +1589,7 @@ function setTodoPendingTrayOpen(open) {
     }, { passive: true });
   }
   document.addEventListener("click", (e) => {
+    if (!e.target || !document.contains(e.target)) return;
     if (todoPendingTrayOpen && tray && !tray.contains(e.target)) setTodoPendingTrayOpen(false);
   });
   document.addEventListener("keydown", (e) => {
@@ -1838,8 +1870,10 @@ function appendTodoTripSubItems(containerEl, tripItem, isTodaySec) {
   if (!tripItems.length) return;
   tripItems.forEach((pItem, idx) => {
     const subLi = document.createElement("li");
+    const _subStMeta = (typeof getShopStoreMeta === "function") ? getShopStoreMeta(tripItem.tripStore) : null;
+    if (_subStMeta && typeof applyStoreThemeVars === "function") applyStoreThemeVars(subLi, _subStMeta);
     subLi.className =
-      "todo-trip-sub-item" +
+      "todo-trip-sub-item is-store-themed" +
       (idx === 0 ? " is-first-trip-sub" : "") +
       (idx === tripItems.length - 1 ? " is-last-trip-sub" : "") +
       (pItem.status === "done" ? " is-done" : "") +
@@ -1977,20 +2011,199 @@ function createShoppingTripTodo(storeName) {
 let activeShopTripTodoId = "";
 let shopTripEditOpen = false;
 let shopTripStoreMetaMap = {
-  "walmart": { icon: "🛒", color: "#3b82f6", bg: "rgba(59, 130, 246, 0.22)" },
-  "h-e-b": { icon: "🥩", color: "#ef4444", bg: "rgba(239, 68, 68, 0.20)" },
-  "autozone": { icon: "🔧", color: "#f97316", bg: "rgba(249, 115, 22, 0.22)" },
-  "o'reilly auto parts": { icon: "⚙️", color: "#22c55e", bg: "rgba(34, 197, 94, 0.20)" },
-  "harbor freight": { icon: "🛠️", color: "#ef4444", bg: "rgba(239, 68, 68, 0.20)" },
-  "home depot": { icon: "🏠", color: "#f97316", bg: "rgba(249, 115, 22, 0.22)" },
-  "target": { icon: "🎯", color: "#f43f5e", bg: "rgba(244, 63, 94, 0.20)" },
-  "dollar tree": { icon: "💵", color: "#22c55e", bg: "rgba(34, 197, 94, 0.20)" },
-  "amazon": { icon: "📦", color: "#f59e0b", bg: "rgba(245, 158, 11, 0.20)" },
-  "petsmart": { icon: "🐾", color: "#38bdf8", bg: "rgba(56, 189, 248, 0.20)" }
+  "walmart": {
+    icon: "🛒", logo: "assets/logos/walmart.svg",
+    color: "#3b9eff", accent: "#ffc220", bg: "rgba(0, 113, 206, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(0, 74, 140, 0.34), rgba(14, 18, 32, 0.94))",
+    text: "#dbeafe"
+  },
+  "h-e-b": {
+    icon: "🥩", logo: "assets/logos/heb.svg",
+    color: "#ef4444", accent: "#ffffff", bg: "rgba(227, 24, 55, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(153, 18, 40, 0.36), rgba(18, 14, 24, 0.94))",
+    text: "#fee2e2"
+  },
+  "autozone": {
+    icon: "🔧", logo: "assets/logos/autozone.svg",
+    color: "#f97316", accent: "#ef4444", bg: "rgba(249, 115, 22, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(168, 66, 14, 0.34), rgba(20, 15, 22, 0.94))",
+    text: "#ffedd5"
+  },
+  "o'reilly auto parts": {
+    icon: "⚙️", logo: "assets/logos/oreilly.svg",
+    color: "#22c55e", accent: "#facc15", bg: "rgba(0, 133, 63, 0.26)",
+    cardBg: "linear-gradient(135deg, rgba(6, 98, 48, 0.36), rgba(13, 20, 22, 0.94))",
+    text: "#dcfce7"
+  },
+  "harbor freight": {
+    icon: "🛠️", logo: "assets/logos/harbor-freight.svg",
+    color: "#ef4444", accent: "#3b82f6", bg: "rgba(220, 38, 38, 0.22)",
+    cardBg: "linear-gradient(135deg, rgba(142, 24, 34, 0.32), rgba(18, 28, 56, 0.94))",
+    text: "#fee2e2"
+  },
+  "home depot": {
+    icon: "🏠", logo: "assets/logos/home-depot.svg",
+    color: "#f96302", accent: "#fb923c", bg: "rgba(249, 99, 2, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(172, 68, 8, 0.36), rgba(20, 16, 22, 0.94))",
+    text: "#ffedd5"
+  },
+  "dollar tree": {
+    icon: "💵", logo: "assets/logos/dollar-tree.svg",
+    color: "#22c55e", accent: "#86efac", bg: "rgba(22, 163, 74, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(18, 108, 52, 0.34), rgba(12, 20, 22, 0.94))",
+    text: "#dcfce7"
+  },
+  "circle k": {
+    icon: "⛽", logo: "assets/logos/circle-k.svg",
+    color: "#f43f5e", accent: "#f59e0b", bg: "rgba(225, 29, 72, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(154, 20, 52, 0.34), rgba(22, 15, 24, 0.94))",
+    text: "#ffe4e6"
+  },
+  "quiktrip (qt)": {
+    icon: "⛽", logo: "assets/logos/quiktrip.svg",
+    color: "#ef4444", accent: "#fca5a5", bg: "rgba(220, 38, 38, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(148, 22, 28, 0.34), rgba(20, 14, 22, 0.94))",
+    text: "#fee2e2"
+  },
+  "7-eleven": {
+    icon: "🏪", logo: "assets/logos/7-eleven.svg",
+    color: "#22c55e", accent: "#f97316", bg: "rgba(21, 128, 61, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(16, 92, 46, 0.34), rgba(22, 18, 22, 0.94))",
+    text: "#dcfce7"
+  },
+  "shell": {
+    icon: "⛽", logo: "assets/logos/shell.svg",
+    color: "#facc15", accent: "#ef4444", bg: "rgba(250, 204, 21, 0.20)",
+    cardBg: "linear-gradient(135deg, rgba(148, 106, 12, 0.32), rgba(24, 16, 20, 0.94))",
+    text: "#fef9c3"
+  },
+  "petsmart": {
+    icon: "🐾", logo: "assets/logos/petsmart.svg",
+    color: "#38bdf8", accent: "#ef4444", bg: "rgba(2, 132, 199, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(8, 88, 136, 0.34), rgba(14, 18, 30, 0.94))",
+    text: "#e0f2fe"
+  },
+  "petco": {
+    icon: "🐾", logo: "assets/logos/petco.svg",
+    color: "#3b82f6", accent: "#ef4444", bg: "rgba(0, 94, 184, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(10, 68, 134, 0.34), rgba(14, 18, 32, 0.94))",
+    text: "#dbeafe"
+  },
+  "pet's plus": {
+    icon: "🐾", logo: "assets/logos/pets-plus.svg",
+    color: "#2dd4bf", accent: "#f59e0b", bg: "rgba(13, 148, 136, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(12, 96, 90, 0.34), rgba(13, 20, 26, 0.94))",
+    text: "#ccfbf1"
+  },
+  "vape city": {
+    icon: "💨", logo: "assets/logos/vape-city.svg",
+    color: "#c084fc", accent: "#22d3ee", bg: "rgba(147, 51, 234, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(102, 32, 158, 0.36), rgba(16, 14, 30, 0.94))",
+    text: "#f3e8ff"
+  },
+  "christian assistance ministry (cam)": {
+    icon: "💛", logo: "assets/logos/cam.svg",
+    color: "#60a5fa", accent: "#eab308", bg: "rgba(29, 78, 216, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(24, 58, 148, 0.34), rgba(16, 18, 30, 0.94))",
+    text: "#dbeafe"
+  },
+  "citi trends": {
+    icon: "👕", logo: "assets/logos/citi-trends.svg",
+    color: "#f472b6", accent: "#facc15", bg: "rgba(219, 39, 119, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(146, 26, 84, 0.34), rgba(22, 14, 28, 0.94))",
+    text: "#fce7f3"
+  },
+  "amazon / online": {
+    icon: "📦", logo: "assets/logos/amazon.svg",
+    color: "#ff9900", accent: "#38bdf8", bg: "rgba(255, 153, 0, 0.22)",
+    cardBg: "linear-gradient(135deg, rgba(146, 84, 12, 0.32), rgba(16, 20, 30, 0.94))",
+    text: "#ffedd5"
+  },
+  "target": {
+    icon: "🎯", logo: "assets/logos/target.svg",
+    color: "#ef4444", accent: "#ffffff", bg: "rgba(204, 0, 0, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(148, 16, 24, 0.36), rgba(20, 14, 22, 0.94))",
+    text: "#fee2e2"
+  },
+  "lowe's": {
+    icon: "🔨", logo: "assets/logos/lowes.svg",
+    color: "#38bdf8", accent: "#60a5fa", bg: "rgba(0, 73, 144, 0.26)",
+    cardBg: "linear-gradient(135deg, rgba(8, 56, 112, 0.38), rgba(13, 18, 30, 0.94))",
+    text: "#e0f2fe"
+  },
+  "costco": {
+    icon: "🏬", logo: "assets/logos/costco.svg",
+    color: "#e31837", accent: "#3b82f6", bg: "rgba(227, 24, 55, 0.22)",
+    cardBg: "linear-gradient(135deg, rgba(138, 22, 42, 0.32), rgba(14, 24, 48, 0.94))",
+    text: "#fee2e2"
+  },
+  "walgreens": {
+    icon: "💊", logo: "assets/logos/walgreens.svg",
+    color: "#ef4444", accent: "#fca5a5", bg: "rgba(227, 24, 55, 0.22)",
+    cardBg: "linear-gradient(135deg, rgba(146, 20, 38, 0.34), rgba(20, 14, 24, 0.94))",
+    text: "#fee2e2"
+  },
+  "cvs": {
+    icon: "💊", logo: "assets/logos/cvs.svg",
+    color: "#ef4444", accent: "#fca5a5", bg: "rgba(204, 0, 0, 0.22)",
+    cardBg: "linear-gradient(135deg, rgba(142, 16, 24, 0.34), rgba(20, 14, 22, 0.94))",
+    text: "#fee2e2"
+  }
 };
 function getShopStoreMeta(storeName) {
   const k = String(storeName || "").trim().toLowerCase();
-  return shopTripStoreMetaMap[k] || { icon: "🏪", color: "#e8c05c", bg: "rgba(232, 192, 92, 0.16)" };
+  if (shopTripStoreMetaMap[k]) return shopTripStoreMetaMap[k];
+  if (/^h-?e-?b/.test(k)) return shopTripStoreMetaMap["h-e-b"];
+  if (/walmart/.test(k)) return shopTripStoreMetaMap["walmart"];
+  if (/amazon/.test(k)) return shopTripStoreMetaMap["amazon / online"];
+  if (/o'?reilly/.test(k)) return shopTripStoreMetaMap["o'reilly auto parts"];
+  if (/auto\s?zone/.test(k)) return shopTripStoreMetaMap["autozone"];
+  if (/harbor\s*freight/.test(k)) return shopTripStoreMetaMap["harbor freight"];
+  if (/home\s*depot/.test(k)) return shopTripStoreMetaMap["home depot"];
+  if (/dollar\s*tree/.test(k)) return shopTripStoreMetaMap["dollar tree"];
+  if (/circle\s*k/.test(k)) return shopTripStoreMetaMap["circle k"];
+  if (/(quik\s*trip|quick\s*trip|qt)/.test(k)) return shopTripStoreMetaMap["quiktrip (qt)"];
+  if (/(7-?11|7-?eleven|seven\s*eleven)/.test(k)) return shopTripStoreMetaMap["7-eleven"];
+  if (/shell/.test(k)) return shopTripStoreMetaMap["shell"];
+  if (/petsmart/.test(k)) return shopTripStoreMetaMap["petsmart"];
+  if (/petco/.test(k)) return shopTripStoreMetaMap["petco"];
+  if (/pet'?s\s*plus/.test(k)) return shopTripStoreMetaMap["pet's plus"];
+  if (/vape\s*city/.test(k)) return shopTripStoreMetaMap["vape city"];
+  if (/(cam|christian\s+assistance)/.test(k)) return shopTripStoreMetaMap["christian assistance ministry (cam)"];
+  if (/citi\s*trends/.test(k)) return shopTripStoreMetaMap["citi trends"];
+  if (/target/.test(k)) return shopTripStoreMetaMap["target"];
+  if (/lowe'?s/.test(k)) return shopTripStoreMetaMap["lowe's"];
+  if (/costco/.test(k)) return shopTripStoreMetaMap["costco"];
+  if (/walgreens/.test(k)) return shopTripStoreMetaMap["walgreens"];
+  if (/cvs/.test(k)) return shopTripStoreMetaMap["cvs"];
+  return {
+    icon: "🏪", logo: "", color: "#e8c05c", accent: "#f8dfa0",
+    bg: "rgba(232, 192, 92, 0.18)",
+    cardBg: "linear-gradient(135deg, rgba(72, 56, 20, 0.34), rgba(16, 18, 28, 0.94))",
+    text: "#fef3c7"
+  };
+}
+function applyStoreThemeVars(el, meta) {
+  if (!el || !meta) return;
+  el.style.setProperty("--store-color", meta.color || "#e8c05c");
+  el.style.setProperty("--store-accent", meta.accent || meta.color || "#f8dfa0");
+  el.style.setProperty("--store-bg", meta.bg || "rgba(232, 192, 92, 0.16)");
+  el.style.setProperty("--store-card-bg", meta.cardBg || "rgba(18, 20, 32, 0.92)");
+  el.style.setProperty("--store-text", meta.text || "#fff6dc");
+}
+function buildStoreLogoNode(meta, sizeClass, altText) {
+  if (meta && meta.logo) {
+    const img = document.createElement("img");
+    img.className = "store-logo-img" + (sizeClass ? (" " + sizeClass) : "");
+    img.src = meta.logo;
+    img.alt = altText || "";
+    img.loading = "eager";
+    return img;
+  }
+  const sp = document.createElement("span");
+  sp.className = "store-logo-fallback";
+  sp.textContent = (meta && meta.icon) ? meta.icon : "🏪";
+  return sp;
 }
 function findTripTodoForStore(storeName) {
   if (!storeName || typeof todoState === "undefined" || !todoState || !Array.isArray(todoState.items)) return null;
@@ -2245,7 +2458,19 @@ function renderShopTripOverlay() {
   const curPc = getCurrentPaycheckForTrip(activeShopTripStore);
   const getEffectiveSavedAmt = (p) => shopTripPriceEdits.has(p.id) ? shopTripPriceEdits.get(p.id) : (Number(p.amount) || 0);
 
-  const _stMetaHdr = getShopStoreMeta(activeShopTripStore); if (titleEl) titleEl.textContent = _stMetaHdr.icon + " " + activeShopTripStore + " Trip";
+  const _stMetaHdr = getShopStoreMeta(activeShopTripStore);
+  const sheetEl = document.getElementById("shopTripSheet");
+  if (sheetEl) {
+    sheetEl.classList.add("has-store-theme");
+    applyStoreThemeVars(sheetEl, _stMetaHdr);
+  }
+  if (titleEl) {
+    titleEl.innerHTML = "";
+    titleEl.appendChild(buildStoreLogoNode(_stMetaHdr, "is-lg", activeShopTripStore));
+    const tSpan = document.createElement("span");
+    tSpan.textContent = activeShopTripStore + " Trip";
+    titleEl.appendChild(tSpan);
+  }
   updateShopTripTotalsLive();
 
   // Build all rows into an offscreen DocumentFragment and swap atomically (zero wipe flash)
@@ -3003,3 +3228,67 @@ function renderTodoMonthCal() {
 
 renderTodoCatSelector();
 syncTodoOverrideUI();
+
+
+// === v4.6.3 TO-DO ZONING (Home / Phone & PC / Work / Out & About / Garage & Car) ===
+const TODO_ZONES = [
+  { key: "home",     label: "🏠 Home" },
+  { key: "phone_pc", label: "💻 Phone / Computer" },
+  { key: "work",     label: "💼 Work" },
+  { key: "out",      label: "🚗 Out & About" },
+  { key: "garage",   label: "🔧 Garage / Car" }
+];
+let activeTodoZoneFilter = "all";
+
+function inferTodoZone(item) {
+  const s = String((item && item.text) || "").toLowerCase();
+  if (item && item.isShoppingTrip) return "out";
+  if (/\b(laverne|cadillac|deville|car|oil|tire|wheel|brake|coolant|radiator|engine|gasket|wrap|primer|sand|trim|tint|flowmaster|strut|transmission|garage|autozone|o'?reilly|harbor\s*freight|trunk\s*rack|mirror|camera|lamp)\b/.test(s)) return "garage";
+  if (/\b(work|forklift|shift|badge|uniform|scanner|picking|dock|warehouse|steel\s*toe|high-?vis|clipboard|gladhand)\b/.test(s)) return "work";
+  if (/\b(walmart|heb|h-e-b|store|shop|buy|pick\s*up|drop\s*off|post\s*office|mail|po\s*box|vet|vca|doctor|clinic|dentist|church|ministry|grandma|drive|trip|errand|dollar\s*tree|home\s*depot|petsmart|petco|gas\s*station|shell|qt|circle\s*k|7-?eleven)\b/.test(s)) return "out";
+  if (/\b(call|text|email|reply|message|pay|bill|budget|bank|pnc|cash\s*app|afterpay|sezzle|order|amazon|online|app|code|pc|computer|phone|pixel|gemini|macrodroid|spotify|download|upload|github|website|cancel|refund|insurance|progressive|dmv|ticket|court|lawyer|attorney)\b/.test(s)) return "phone_pc";
+  return "home";
+}
+
+function getEffectiveTodoZone(item) {
+  if (!item) return "home";
+  if (item.zone && TODO_ZONES.some((z) => z.key === item.zone)) return item.zone;
+  return inferTodoZone(item);
+}
+window.getEffectiveTodoZone = getEffectiveTodoZone;
+
+function bindTodoZoneBarOnce() {
+  const bar = document.getElementById("todoZoneBar");
+  if (!bar || bar.dataset.bound === "1") return;
+  bar.dataset.bound = "1";
+  bar.querySelectorAll(".todo-zone-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeTodoZoneFilter = btn.dataset.zoneFilter || "all";
+      bar.querySelectorAll(".todo-zone-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
+      if (typeof renderTodoList === "function") renderTodoList();
+    });
+  });
+
+  // Auto-attach selected zone when adding a new To-Do item
+  const form = document.getElementById("todoAddForm");
+  const zoneSel = document.getElementById("todoZoneSelect");
+  if (form && zoneSel) {
+    form.addEventListener("submit", () => {
+      const picked = zoneSel.value;
+      if (!picked) return;
+      setTimeout(() => {
+        if (typeof todoState !== "undefined" && Array.isArray(todoState.items) && todoState.items.length) {
+          const newest = todoState.items[todoState.items.length - 1];
+          if (newest && !newest.zone) {
+            newest.zone = picked;
+            if (typeof saveTodoState === "function") saveTodoState();
+          }
+        }
+        zoneSel.value = "";
+      }, 0);
+    });
+  }
+}
+
+if (document.readyState !== "loading") bindTodoZoneBarOnce();
+else document.addEventListener("DOMContentLoaded", bindTodoZoneBarOnce);

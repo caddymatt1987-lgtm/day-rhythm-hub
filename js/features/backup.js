@@ -858,6 +858,9 @@ function createItemNoteButton(noteKey, itemTitle) {
         alreadyPaid.push(label);
       } else {
         winner.paid = true;
+        if (winner.isSplitPay && typeof window.onSplitPayExpensePaidChanged === "function") {
+          window.onSplitPayExpensePaidChanged(winner.splitLoanId, winner.splitInstallmentId, true);
+        }
         checkedOff.push(label);
       }
     });
@@ -1034,6 +1037,9 @@ function createItemNoteButton(noteKey, itemTitle) {
       usedExpenseIds.add(winner.id);
       if (!winner.paid) {
         winner.paid = true;
+        if (winner.isSplitPay && typeof window.onSplitPayExpensePaidChanged === "function") {
+          window.onSplitPayExpensePaidChanged(winner.splitLoanId, winner.splitInstallmentId, true);
+        }
         if (!importedNames.includes(winner.name)) importedNames.push(winner.name);
       }
     });

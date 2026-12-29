@@ -926,6 +926,17 @@ function renderHobbiesScreen() {
     window.__ensureV420SideQuestProjects();
   }
   if (hobbiesState.activeCat === "laverne") {
+    // v4.6.4: Embed the 9 custom-banner LaVerne build category tabs directly under Hobbies -> LaVerne
+    if (typeof window.renderLaVerneWingInto === "function") {
+      const lavHost = document.createElement("div");
+      lavHost.className = "hobbies-laverne-wing-host";
+      body.appendChild(lavHost);
+      window.renderLaVerneWingInto(lavHost);
+    }
+    const dividerLbl = document.createElement("div");
+    dividerLbl.className = "lav-sq-divider-lbl";
+    dividerLbl.textContent = "🧭 LaVerne Side Quest Projects";
+    body.appendChild(dividerLbl);
     if (hobbiesState.activeLaverneSub !== "mechanical" && hobbiesState.activeLaverneSub !== "bodywork") {
       hobbiesState.activeLaverneSub = "mechanical";
     }

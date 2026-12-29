@@ -565,10 +565,37 @@ function getVisibleDailyItems(key) {
   return state.items[key].filter((it) => !it || !it.freq || isScheduledToday(it.freq));
 }
 
+function getCoreDailyItems(key) {
+  return getVisibleDailyItems(key).filter((it) => !isExtraOrSpecialItem(it));
+}
+
+function getScheduledInlineExtras() {
+  const out = [];
+  for (const k of ["morning", "midday", "evening"]) {
+    const vis = getVisibleDailyItems(k);
+    for (const it of vis) {
+      if (isExtraOrSpecialItem(it)) out.push(it);
+    }
+  }
+  return out;
+}
+
 function getTodaySpecials() {
   const nativeSpecials = state.specials.filter((s) => !s.fromTodo && (s.freq === "today_only" || isScheduledToday(s.freq)));
   const mirrored = (typeof window.__getMirroredTodoItems === "function") ? window.__getMirroredTodoItems("extras") : [];
   return [...nativeSpecials, ...mirrored];
+}
+
+function getAllTodayExtras() {
+  const combined = [...getScheduledInlineExtras(), ...getTodaySpecials()];
+  const seen = new Set();
+  return combined.filter((it) => {
+    if (!it) return false;
+    const id = String(it.id || "");
+    if (id && seen.has(id)) return false;
+    if (id) seen.add(id);
+    return true;
+  });
 }
 
 function getProgressContext() {
@@ -592,7 +619,7 @@ function getProgressContext() {
     };
   }
   return {
-    items: getVisibleDailyItems(key),
+    items: getCoreDailyItems(key),
     emoji: meta.emoji,
     title: meta.progressTitle,
     completeText: meta.completeText
@@ -625,8 +652,7 @@ function hideToast() {
 
 function updateTabBadges() {
   for (const key of ["morning", "midday", "evening", "leave"]) {
-    const mir = (key !== "leave" && typeof window.__getMirroredTodoItems === "function") ? window.__getMirroredTodoItems(key) : [];
-    const list = key === "leave" ? getActiveLeaveList() : [...getVisibleDailyItems(key), ...mir];
+    const list = key === "leave" ? getActiveLeaveList() : getCoreDailyItems(key);
     const done = list.filter((i) => i.checked).length;
     const total = list.length;
     const countEl = document.getElementById("count-" + key);
@@ -654,12 +680,12 @@ function updateTabBadges() {
     leaveCountLeavingWork.textContent = lwOutList.length > 0 && lwOutDone === lwOutList.length ? "✓ " + lwOutDone + "/" + lwOutList.length : lwOutDone + "/" + lwOutList.length;
   }
 
-  const todaySpecials = getTodaySpecials();
-  const remaining = todaySpecials.filter((s) => !s.checked).length;
+  const allExtras = getAllTodayExtras();
+  const remaining = allExtras.filter((s) => !s.checked).length;
   viewSpecialLabel.textContent = "Today (" + TODAY.shortDay + ")";
-  specialTodayBadge.textContent = String(todaySpecials.length);
-  specialTodayBadge.classList.toggle("zero", todaySpecials.length === 0);
-  specialTodayBadge.title = remaining + " remaining today";
+  specialTodayBadge.textContent = String(allExtras.length);
+  specialTodayBadge.classList.toggle("zero", allExtras.length === 0);
+  specialTodayBadge.title = remaining + " extra remaining today";
 }
 
 function animateHeroEmoji(mode) {
@@ -736,9 +762,9 @@ function renderExtrasProgress() {
   extrasProgressBox.classList.toggle("hidden", isLeave);
   if (isLeave) return;
 
-  const todaySpecials = getTodaySpecials();
-  const total = todaySpecials.length;
-  const done = todaySpecials.filter((s) => s.checked).length;
+  const todayExtras = getAllTodayExtras();
+  const total = todayExtras.length;
+  const done = todayExtras.filter((s) => s.checked).length;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const isComplete = total > 0 && done === total;
 
@@ -747,7 +773,7 @@ function renderExtrasProgress() {
   extrasProgressLabel.textContent = isComplete ? "EXTRAS ✨" : "EXTRAS";
   extrasProgressFraction.textContent = total === 0
     ? "None today"
-    : (isComplete ? "✓ " + done + " / " + total : done + " / " + total);
+    : (isComplete ? "✓ " + done + " / " + total + " (" + pct + "%)" : done + " / " + total + " (" + pct + "%)");
   extrasProgressFill.style.width = pct + "%";
   extrasProgressTrack.setAttribute("aria-valuenow", String(pct));
 }
@@ -845,6 +871,14 @@ function buildItemElement(item, poolType) {
     }
 
     mainWrap.appendChild(badgeRow);
+  } else if (isExtraOrSpecialItem(item) && !item.isTodoMirror) {
+    li.classList.add("is-inline-extra");
+    const extraTag = document.createElement("span");
+    extraTag.className = "extra-inline-badge";
+    const fShort = item.freq ? (FREQ_SHORT[item.freq] || item.freq) : "";
+    extraTag.textContent = fShort ? ("EXTRA • " + fShort) : "EXTRA";
+    extraTag.title = "Counted in EXTRAS progress bar, not Core";
+    mainWrap.appendChild(extraTag);
   }
 
   li.appendChild(box);

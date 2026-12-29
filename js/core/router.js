@@ -13,6 +13,7 @@ const SCREENS = {
   reference: document.getElementById("screen-reference"),
   scripture: document.getElementById("screen-scripture"),
   hobbies: document.getElementById("screen-hobbies"),
+  laverne: document.getElementById("screen-laverne"),
   garage: document.getElementById("screen-garage"),
   pills: document.getElementById("screen-pills"),
   analyzer: document.getElementById("screen-analyzer"),
@@ -150,6 +151,13 @@ function navigateBackOneStep() {
 }
 
 function showScreen(nextKey, useCenterFade) {
+  if (nextKey === "laverne") {
+    if (typeof hobbiesState !== "undefined" && hobbiesState) {
+      hobbiesState.activeCat = "laverne";
+      if (typeof saveHobbiesState === "function") saveHobbiesState();
+    }
+    nextKey = "hobbies";
+  }
   if (!SCREENS[nextKey]) return;
   if (!isNavPopping && typeof activeScreen === "string" && activeScreen && activeScreen !== nextKey) {
     if (navHistory[navHistory.length - 1] !== activeScreen) {
@@ -211,6 +219,8 @@ function showScreen(nextKey, useCenterFade) {
     if (typeof renderBudgetAnalyzer === "function") renderBudgetAnalyzer();
   } else if (nextKey === "runner") {
     if (typeof initSnesRunnerView === "function") initSnesRunnerView();
+  } else if (nextKey === "laverne") {
+    if (typeof renderLaVerneScreen === "function") renderLaVerneScreen();
   } else if (nextKey === "garage") {
     if (typeof openGarageCodecScreen === "function") openGarageCodecScreen();
   }

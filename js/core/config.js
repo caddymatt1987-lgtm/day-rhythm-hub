@@ -1,7 +1,19 @@
-/* Day Rhythm Hub v4.6.0 — Core Configuration, Version & Storage Keys */
+/* Day Rhythm Hub v4.6.8 — Core Configuration, Version & Storage Keys */
 "use strict";
 
-const APP_VERSION = "4.6.0";
+const APP_VERSION = "4.6.8";
+const NEWS_FOCUS_URL = "https://caddymatt1987-lgtm.github.io/news-focus/?v=1.0.0";
+
+function isExtraOrSpecialItem(item) {
+  if (!item) return false;
+  if (item.isSpecial || item.isExtra || item.special || item.extra || item.fromTodo) return true;
+  const id = String(item.id || "");
+  if (/^s_(sun|sat|mwf|mf|mwfsun|monthly|wk)/i.test(id)) return true;
+  const freq = String(item.freq || "").trim().toLowerCase();
+  if (freq && freq !== "daily") return true;
+  return false;
+}
+window.isExtraOrSpecialItem = isExtraOrSpecialItem;
 
 const STORAGE_KEY = "day_rhythm_v1";
 const CURRENT_SCHEMA = 7;
@@ -405,11 +417,28 @@ function saveHistorySnapshot(dayKey, srcItems, srcSpecials) {
       const list = Array.isArray(srcItems[k]) ? srcItems[k].map((it) => ({ ...it })) : [];
       itemsCopy[k] = list;
       const visList = list.filter((i) => !i || !i.freq || isFreqScheduledForDateKey(i.freq, dayKey));
-      counts[k] = { done: visList.filter((i) => i.checked).length, total: visList.length };
+      const coreList = k === "leave" ? visList : visList.filter((i) => !isExtraOrSpecialItem(i));
+      counts[k] = { done: coreList.filter((i) => i.checked).length, total: coreList.length };
+    }
+    const inlineExtras = [];
+    for (const k of ["morning", "midday", "evening"]) {
+      for (const it of (itemsCopy[k] || [])) {
+        if (isExtraOrSpecialItem(it) && (!it.freq || isFreqScheduledForDateKey(it.freq, dayKey))) {
+          inlineExtras.push(it);
+        }
+      }
     }
     const specialsCopy = Array.isArray(srcSpecials) ? srcSpecials.map((s) => ({ ...s })) : [];
     const dayExtras = specialsCopy.filter((s) => s.fromTodo || s.freq === "today_only" || isFreqScheduledForDateKey(s.freq, dayKey));
-    counts.extras = { done: dayExtras.filter((s) => s.checked).length, total: dayExtras.length };
+    const seenExtraIds = new Set();
+    const allDayExtras = [...inlineExtras, ...dayExtras].filter((ex) => {
+      if (!ex) return false;
+      const eid = String(ex.id || "");
+      if (eid && seenExtraIds.has(eid)) return false;
+      if (eid) seenExtraIds.add(eid);
+      return true;
+    });
+    counts.extras = { done: allDayExtras.filter((s) => s.checked).length, total: allDayExtras.length };
     hist[dayKey] = {
       dateKey: dayKey,
       savedAt: new Date().toISOString(),

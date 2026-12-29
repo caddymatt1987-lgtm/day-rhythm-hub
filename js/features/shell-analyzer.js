@@ -114,6 +114,7 @@ const SCREEN_SHELL_META = {
   analyzer:  { mark: "◔", title: "Budget Analyzer",   hint: "Tap any slice or legend pill for category breakdown" },
   runner:    { mark: "🕊️", title: "Matt & Annie Run",  hint: "Tap canvas or Space to jump • Tag the dove for +25" },
   hobbies:   { mark: "🧭", title: "Side Quests",       hint: "10 categories • 3-Bucket Project Workspaces & Live Sync" },
+  laverne:   { mark: "🚗", title: "LaVerne",           hint: "1997 Cadillac DeVille • 9 Build Wings & Garage Codec" },
   garage:    { mark: "📟", title: "GARAGE CODEC",      hint: "LaVerne Diagnostics • Synced w/ Procurement" }
 };
 
@@ -377,6 +378,22 @@ document.querySelectorAll("[data-qj-target]").forEach((btn) => {
     showScreen(target, true);
   });
 });
+document.querySelectorAll("[data-qj-action]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const action = btn.dataset.qjAction;
+    setQuickJumpOpen(false);
+    if (action === "splitpay") {
+      if (typeof openSplitPayModal === "function") openSplitPayModal();
+    } else if (action === "procurement") {
+      showScreen("budget", true);
+      if (typeof setBudgetSubView === "function") setBudgetSubView("procurement");
+    }
+  });
+});
+const qjNewsFocusEl = document.getElementById("qjNewsFocusLink");
+if (qjNewsFocusEl && typeof NEWS_FOCUS_URL === "string" && NEWS_FOCUS_URL.trim()) {
+  qjNewsFocusEl.href = NEWS_FOCUS_URL.trim();
+}
 
 // === v4.3.0 BUDGET ANALYZER (Floating 3D Pie Chart + Codex Leader Lines) ===
 const BA_CATEGORIES = [
@@ -385,6 +402,7 @@ const BA_CATEGORIES = [
   { key: "pets",         label: "Pets & Health",        short: "Pets",       top: "#2dd4bf", topHi: "#5eead4", side: "#115e59", glow: "rgba(45, 212, 191, 0.48)", border: "rgba(94, 234, 212, 0.70)", text: "#99f6e4" },
   { key: "subs_bills",   label: "Bills & Subs",         short: "Bills/Subs", top: "#58c4e8", topHi: "#7dd3fc", side: "#1b6380", glow: "rgba(125, 211, 252, 0.48)", border: "rgba(125, 211, 252, 0.70)", text: "#bae6fd" },
   { key: "savings",      label: "Savings & Goals",      short: "Savings",    top: "#22c55e", topHi: "#4ade80", side: "#166534", glow: "rgba(52, 211, 153, 0.52)", border: "rgba(74, 222, 128, 0.76)", text: "#bbf7d0" },
+  { key: "split_pay",    label: "Split-to-Pay / Pay Later", short: "Split-Pay", top: "#a855f7", topHi: "#c084fc", side: "#581c87", glow: "rgba(168, 85, 247, 0.50)", border: "rgba(192, 132, 252, 0.74)", text: "#e9d5ff" },
   { key: "personal",     label: "Personal & Flex",      short: "Personal",   top: "#f472b6", topHi: "#fda4af", side: "#831843", glow: "rgba(253, 164, 175, 0.46)", border: "rgba(253, 164, 175, 0.68)", text: "#fecdd3" }
 ];
 
@@ -396,6 +414,7 @@ function classifyBudgetAnalyzerBill(item) {
   const note = String((item && item.note) || "").toLowerCase();
   const cat = String((item && item.cat) || "").toLowerCase();
   const combined = name + " " + note;
+  if ((item && item.isSplitPay) || /\b(afterpay|sezzlecash|split-to-pay|split pay|pay in 4)\b/.test(combined)) return "split_pay";
   if (/\b(savings|reserve|set-aside|giving|service|wrap)\b/.test(combined) || cat === "savings") return "savings";
   if (/\b(progressive|auto insurance|car|oil|tire|brake|radiator|laverne|cadillac|engine|tint|strut)\b/.test(combined) || cat === "car") return "auto";
   if (/\b(annie|pebbles|rocko|poppy|dozer|vca|vet|doctor|meds|adrenal|pet|aquarium|fish)\b/.test(combined) || cat === "pets_health") return "pets";
@@ -586,6 +605,8 @@ function renderBudgetAnalyzer() {
     emp.textContent = "No bills found for this view";
     svg.appendChild(emp);
     legendEl.innerHTML = "";
+    const detailWrapEmpty = document.getElementById("baDetailListWrap");
+    if (detailWrapEmpty) detailWrapEmpty.innerHTML = "";
     return;
   }
 
@@ -787,7 +808,8 @@ function renderBudgetAnalyzer() {
     tCat.setAttribute("font-size", "10.5");
     tCat.setAttribute("font-weight", "800");
     tCat.setAttribute("letter-spacing", "0.04em");
-    tCat.textContent = selG.sl.meta.label.toUpperCase();
+    const _svgCatLbl = selG.sl.meta.label.length > 20 ? selG.sl.meta.short : selG.sl.meta.label;
+    tCat.textContent = _svgCatLbl.toUpperCase();
     callG.appendChild(tCat);
 
     const tVal = document.createElementNS(NS, "text");
@@ -840,6 +862,8 @@ function renderBudgetAnalyzer() {
     legendEl.appendChild(pill);
   });
 
+  renderBudgetAnalyzerDetailList(data);
+
   if (typeof renderBudgetAnalyzerHobbyRollup === "function") {
     renderBudgetAnalyzerHobbyRollup(data);
   }
@@ -870,3 +894,111 @@ function renderBudgetAnalyzer() {
     });
   }
 })();
+
+
+function renderBudgetAnalyzerDetailList(data) {
+  const wrap = document.getElementById("baDetailListWrap");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  if (!data || !Array.isArray(data.slices) || !data.slices.length) return;
+
+  const visibleSlices = baSelectedKey
+    ? data.slices.filter((sl) => sl.key === baSelectedKey)
+    : data.slices;
+
+  const topBar = document.createElement("div");
+  topBar.className = "ba-detail-topbar";
+  const topTitle = document.createElement("span");
+  topTitle.className = "ba-detail-topbar-title";
+  topTitle.textContent = baSelectedKey
+    ? ("Detailed Breakdown • " + (visibleSlices[0] ? visibleSlices[0].meta.label : "Category"))
+    : "Detailed Category Breakdown";
+  topBar.appendChild(topTitle);
+
+  if (baSelectedKey) {
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "ba-detail-reset-btn";
+    resetBtn.textContent = "Show All Categories";
+    resetBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      baSelectedKey = null;
+      renderBudgetAnalyzer();
+    });
+    topBar.appendChild(resetBtn);
+  }
+  wrap.appendChild(topBar);
+
+  visibleSlices.forEach((sl) => {
+    const sec = document.createElement("section");
+    sec.className = "ba-detail-section" + (baSelectedKey === sl.key ? " is-focused" : "");
+    sec.style.setProperty("--ba-accent", sl.meta.top);
+    sec.style.setProperty("--ba-border", sl.meta.border);
+    sec.style.setProperty("--ba-text", sl.meta.text);
+
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "ba-detail-sec-head";
+    head.title = "Tap to focus or show all categories";
+    head.addEventListener("click", () => {
+      baSelectedKey = (baSelectedKey === sl.key) ? null : sl.key;
+      renderBudgetAnalyzer();
+    });
+
+    const headLeft = document.createElement("div");
+    headLeft.className = "ba-detail-sec-left";
+    const dot = document.createElement("span");
+    dot.className = "ba-detail-sec-dot";
+    dot.setAttribute("aria-hidden", "true");
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "ba-detail-sec-name";
+    nameSpan.textContent = sl.meta.label;
+    const cntSpan = document.createElement("span");
+    cntSpan.className = "ba-detail-sec-cnt";
+    cntSpan.textContent = sl.bills.length + (sl.bills.length === 1 ? " item" : " items") + " • " + sl.pct.toFixed(1) + "%";
+    headLeft.append(dot, nameSpan, cntSpan);
+
+    const headAmt = document.createElement("span");
+    headAmt.className = "ba-detail-sec-amt";
+    headAmt.textContent = "$" + sl.total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    head.append(headLeft, headAmt);
+    sec.appendChild(head);
+
+    const ul = document.createElement("ul");
+    ul.className = "ba-detail-items";
+
+    (sl.bills || []).forEach((b) => {
+      const li = document.createElement("li");
+      li.className = "ba-detail-item";
+
+      const bullet = document.createElement("span");
+      bullet.className = "ba-detail-bullet";
+      bullet.setAttribute("aria-hidden", "true");
+      bullet.textContent = "•";
+
+      const itemBody = document.createElement("div");
+      itemBody.className = "ba-detail-item-body";
+      const itemName = document.createElement("span");
+      itemName.className = "ba-detail-item-name";
+      itemName.textContent = String(b.name || "Untitled item");
+      itemBody.appendChild(itemName);
+      if (b.due) {
+        const itemDue = document.createElement("span");
+        itemDue.className = "ba-detail-item-due";
+        itemDue.textContent = String(b.due);
+        itemBody.appendChild(itemDue);
+      }
+
+      const itemAmt = document.createElement("span");
+      itemAmt.className = "ba-detail-item-amt";
+      itemAmt.textContent = "$" + Number(b.amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      li.append(bullet, itemBody, itemAmt);
+      ul.appendChild(li);
+    });
+
+    sec.appendChild(ul);
+    wrap.appendChild(sec);
+  });
+}
