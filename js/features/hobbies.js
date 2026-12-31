@@ -15,6 +15,7 @@ const HOBBY_CATEGORIES = [
   { key: "music",       emoji: "🎵", label: "Music",       procCat: "personal" },
   { key: "social",      emoji: "💬", label: "Social",      procCat: "personal" },
   { key: "personal",    emoji: "✨", label: "Personal",    procCat: "personal" },
+  { key: "monster",     emoji: "⚡", label: "Monster",     procCat: "personal" },
   { key: "laverne",     emoji: "🚗", label: "LaVerne",     procCat: "car" }
 ];
 const QUEST_BUCKETS = [
@@ -41,6 +42,7 @@ function defaultHobbiesState() {
     seededSideQuestsPersonalV1: true,
     migratedCalligraphyLightboxV1: true,
     migratedSideQuestsWorkspaceV2: true,
+    migratedMonsterTrackerV4615: true,
     projects: [
       {
         id: "hp_care_bags",
@@ -160,6 +162,16 @@ function defaultHobbiesState() {
           { id: "hi_per1", bucket: "supplies", emoji: "✨", title: "Cologne",       amount: 0, checked: false, status: "idea", procurementId: null, todoId: null },
           { id: "hi_per2", bucket: "supplies", emoji: "🧢", title: "Ravens beanie", amount: 0, checked: false, status: "idea", procurementId: null, todoId: null }
         ]
+      },
+      {
+        id: "hp_monster_collection",
+        cat: "monster",
+        title: "Monster Energy Collection Hunt",
+        linkedStore: "Walmart",
+        items: [
+          { id: "hi_mn_1", bucket: "steps", emoji: "⚡", title: "Merge existing Monster cans into Have / Hunting list", amount: 0, checked: false, status: "idea", procurementId: null, todoId: null },
+          { id: "hi_mn_2", bucket: "supplies", emoji: "🛒", title: "Hunt new Monster Energy flavors at Walmart", amount: 0, checked: false, status: "idea", procurementId: null, todoId: null }
+        ]
       }
     ]
   };
@@ -241,12 +253,21 @@ function loadHobbiesState() {
       p.migratedSideQuestsWorkspaceV2 = true;
       mutated = true;
     }
+    if (!p.migratedMonsterTrackerV4615) {
+      const defMn = def.projects.find((dp) => dp.id === "hp_monster_collection");
+      if (defMn && !p.projects.some((ep) => ep.id === "hp_monster_collection")) {
+        p.projects.push(JSON.parse(JSON.stringify(defMn)));
+      }
+      p.migratedMonsterTrackerV4615 = true;
+      mutated = true;
+    }
     const next = {
       activeCat: HOBBY_CATEGORIES.some((c) => c.key === p.activeCat) ? p.activeCat : "giving",
       migratedSideQuestsV1: true,
       seededSideQuestsPersonalV1: true,
       migratedCalligraphyLightboxV1: true,
       migratedSideQuestsWorkspaceV2: true,
+      migratedMonsterTrackerV4615: true,
       projects: p.projects
     };
     if (mutated) {
@@ -926,52 +947,41 @@ function renderHobbiesScreen() {
     window.__ensureV420SideQuestProjects();
   }
   if (hobbiesState.activeCat === "laverne") {
-    // v4.6.4: Embed the 9 custom-banner LaVerne build category tabs directly under Hobbies -> LaVerne
+    // v4.6.9: All LaVerne side-quest items migrated into the 9 swipeable wing cards (redundant bottom section removed)
+    if (typeof window.migrateLaVerneSideQuestsV469 === "function") {
+      window.migrateLaVerneSideQuestsV469();
+    }
     if (typeof window.renderLaVerneWingInto === "function") {
       const lavHost = document.createElement("div");
       lavHost.className = "hobbies-laverne-wing-host";
       body.appendChild(lavHost);
       window.renderLaVerneWingInto(lavHost);
     }
-    const dividerLbl = document.createElement("div");
-    dividerLbl.className = "lav-sq-divider-lbl";
-    dividerLbl.textContent = "🧭 LaVerne Side Quest Projects";
-    body.appendChild(dividerLbl);
-    if (hobbiesState.activeLaverneSub !== "mechanical" && hobbiesState.activeLaverneSub !== "bodywork") {
-      hobbiesState.activeLaverneSub = "mechanical";
+    return;
+  }
+  if (hobbiesState.activeCat === "monster") {
+    if (typeof window.renderMonsterTrackerInto === "function") {
+      const mnHost = document.createElement("div");
+      mnHost.className = "hobbies-monster-host";
+      body.appendChild(mnHost);
+      window.renderMonsterTrackerInto(mnHost);
     }
-    const subBar = document.createElement("div");
-    subBar.className = "laverne-sub-bar";
-    const mkSubBtn = (key, label) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      const act = hobbiesState.activeLaverneSub === key;
-      b.className = "laverne-sub-btn" + (act ? " is-active" : "");
-      b.setAttribute("aria-pressed", String(act));
-      b.textContent = label;
-      b.addEventListener("click", () => {
-        hobbiesState.activeLaverneSub = key;
-        openAddHobbyProjId = null;
-        editingHobbyItemId = null;
-        saveHobbiesState();
-        renderHobbiesScreen();
-      });
-      return b;
-    };
-    const codecBtn = document.createElement("button");
-    codecBtn.type = "button";
-    codecBtn.className = "laverne-codec-jump-btn";
-    codecBtn.textContent = "📟 Codec →";
-    codecBtn.title = "Open GARAGE CODEC (untouched standalone view)";
-    codecBtn.addEventListener("click", () => {
-      if (typeof showScreen === "function") showScreen("garage", false);
+  }
+  if (hobbiesState.activeCat === "personal" && typeof window.getMonsterTrackerStats === "function") {
+    const ms = window.getMonsterTrackerStats();
+    const sc = document.createElement("button");
+    sc.type = "button";
+    sc.className = "mn-personal-shortcut";
+    sc.innerHTML =
+      '<span class="mn-ps-left"><strong>⚡ Monster Energy Collection Tracker</strong>' +
+      '<small>' + ms.have + ' Have • ' + ms.hunting + ' Hunting • Linked to Walmart</small></span>' +
+      '<span class="mn-ps-go">Open →</span>';
+    sc.addEventListener("click", () => {
+      hobbiesState.activeCat = "monster";
+      saveHobbiesState();
+      renderHobbiesScreen();
     });
-    subBar.append(
-      mkSubBtn("mechanical", "🔧 Mechanical"),
-      mkSubBtn("bodywork", "🎨 Bodywork"),
-      codecBtn
-    );
-    body.appendChild(subBar);
+    body.appendChild(sc);
   }
 
   const _tIso = (typeof getTodayISO === "function") ? getTodayISO() : "";
@@ -1211,7 +1221,7 @@ function renderHobbiesScreen() {
         badge.type = "button";
         badge.className = "hobby-status-badge is-clickable " + (item.checked ? "is-owned" : "is-budgeted");
         badge.textContent = item.checked ? "Purchased ✓" : "In Budget ↗";
-        badge.title = "Jump to Budget → Procurement";
+        badge.title = "Jump to Store Trips";
         badge.addEventListener("click", (ev) => {
           ev.stopPropagation();
           if (typeof showScreen === "function") showScreen("budget", false);

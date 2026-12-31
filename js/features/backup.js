@@ -209,7 +209,7 @@ function renderRecycleBinModal() {
   if (!items.length) {
     const empty = document.createElement("div");
     empty.className = "rb-empty-state";
-    empty.innerHTML = '<div class="rb-empty-ico">✨</div><div class="rb-empty-title">Recycle Bin is empty</div><div class="rb-empty-sub">Deleted items from To-Do, Budget, Side Quests, Wishlist, Procurement &amp; Daily Rhythm stay here for 60 days so you can restore them anytime.</div>';
+    empty.innerHTML = '<div class="rb-empty-ico">✨</div><div class="rb-empty-title">Recycle Bin is empty</div><div class="rb-empty-sub">Deleted items from To-Do, Budget, Side Quests, Wishlist, Store Trips &amp; Daily Rhythm stay here for 60 days so you can restore them anytime.</div>';
     listEl.appendChild(empty);
     return;
   }
@@ -454,7 +454,7 @@ function createItemNoteButton(noteKey, itemTitle) {
 
     el.addEventListener("touchstart", (ev) => {
       if (!ev.touches || ev.touches.length !== 1) { cancelled = true; return; }
-      if (ev.target && ev.target.closest && ev.target.closest("#todoWeekBar")) {
+      if (ev.target && ev.target.closest && ev.target.closest("#todoWeekBar, .store-runs-overview, .sr-overview-rail, [data-no-view-swipe], #storeListDrawerModal")) {
         cancelled = true;
         return;
       }
@@ -1191,14 +1191,13 @@ function createItemNoteButton(noteKey, itemTitle) {
     lines.push("Exported: " + now.toLocaleString());
     lines.push("========================================================");
 
-    // 1. Daily Rhythm (Morning / Midday / Evening / Pet Care)
+    // 1. Daily Rhythm (Morning / Evening / Pet Care)
     lines.push("");
     lines.push("--- DAILY RHYTHM ---");
     try {
       const itemsObj = (typeof state !== "undefined" && state && state.items) ? state.items : {};
       const blocks = [
         ["Morning", itemsObj.morning],
-        ["Midday", itemsObj.midday],
         ["Evening / Bedtime", itemsObj.evening]
       ];
       blocks.forEach(([label, arr]) => {
@@ -1299,13 +1298,19 @@ function createItemNoteButton(noteKey, itemTitle) {
     lines.push("");
     lines.push("--- ROUTINE & MEDS CHECKLIST NAMES ---");
     try {
-      const meds = safeParseJSON(window.localStorage.getItem("day_rhythm_meds_v1"), null);
+      const mnCol = safeParseJSON(window.localStorage.getItem("day_rhythm_monster_collection_v1"), null);
+    if (mnCol && Array.isArray(mnCol.flavors)) {
+      const mnHave = mnCol.flavors.filter((f) => f && f.status === "have").length;
+      const mnHunt = mnCol.flavors.length - mnHave;
+      lines.push("Monster Collection: " + mnHave + " Have / " + mnHunt + " Hunting (" + mnCol.flavors.length + " total)");
+    }
+    const meds = safeParseJSON(window.localStorage.getItem("day_rhythm_meds_v1"), null);
       if (Array.isArray(meds) && meds.length) {
         meds.forEach((m) => {
           if (m && m.name) lines.push("  - " + String(m.name).trim() + (m.schedule ? (" (" + m.schedule + ")") : ""));
         });
       } else {
-        lines.push("  - Standard morning / midday / night routine items tracked in Daily Rhythm above");
+        lines.push("  - Standard morning / night routine items tracked in Daily Rhythm above");
       }
     } catch (e) {
       lines.push("  - Standard routine items tracked above");

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-version" content="4.6.8" />
+  <meta name="app-version" content="4.6.29" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -11,11 +11,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Great+Vibes&family=Pinyon+Script&family=Michroma&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/themes.css?v=4.6.8" />
-  <link rel="stylesheet" href="css/base.css?v=4.6.8" />
-  <link rel="stylesheet" href="css/views-core.css?v=4.6.8" />
-  <link rel="stylesheet" href="css/views-extended.css?v=4.6.8" />
-  <link rel="stylesheet" href="css/overrides.css?v=4.6.8" />
+  <link rel="stylesheet" href="css/themes.css?v=4.6.29" />
+  <link rel="stylesheet" href="css/base.css?v=4.6.29" />
+  <link rel="stylesheet" href="css/views-core.css?v=4.6.29" />
+  <link rel="stylesheet" href="css/views-extended.css?v=4.6.29" />
+  <link rel="stylesheet" href="css/overrides.css?v=4.6.29" />
 </head>
 <body>
   <div class="screen-bg-stack" aria-hidden="true">
@@ -189,7 +189,6 @@
         <!-- COMPARTMENT 2: Embedded Header Banner -->
         <div class="banner-frame">
           <img id="banner-morning" class="banner-img active" src="assets/images/banner-morning.webp" alt="Morning sunrise over misty rolling hills" />
-          <img id="banner-midday" class="banner-img" src="assets/images/banner-midday.webp" alt="Midday dreamy clockwork and clouds" />
           <img id="banner-evening" class="banner-img" src="assets/images/banner-evening.webp" alt="Evening starry Texas Hill Country sky with crescent moon" />
           <img id="banner-leave" class="banner-img" src="assets/images/banner-leave.webp" alt="Sunlit stone doorway before you leave" />
           <div class="banner-scrim" aria-hidden="true"></div>
@@ -206,22 +205,17 @@
         <nav class="tab-switcher" role="tablist" aria-label="Day parts">
           <button type="button" class="tab-btn active" role="tab" id="tab-morning" data-tab="morning" aria-selected="true">
             <span class="tab-main"><span class="tab-emoji">⚡</span><span>Morning</span></span>
-            <span class="tab-count" id="count-morning">0/8</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" id="tab-midday" data-tab="midday" aria-selected="false">
-            <span class="tab-main"><span class="tab-emoji">🕰️</span><span>Midday</span></span>
-            <span class="tab-count" id="count-midday">0/3</span>
+            <span class="tab-count" id="count-morning">0/19</span>
           </button>
           <button type="button" class="tab-btn" role="tab" id="tab-evening" data-tab="evening" aria-selected="false">
             <span class="tab-main"><span class="tab-emoji">🌗</span><span>Evening</span></span>
-            <span class="tab-count" id="count-evening">0/8</span>
+            <span class="tab-count" id="count-evening">0/19</span>
           </button>
         </nav>
 
         <!-- COMPARTMENT 4: 1940s Mechanical Selector Needle Track -->
         <div class="needle-track" id="needleTrack" aria-hidden="true">
           <div class="needle-tick t1"></div>
-          <div class="needle-tick t2"></div>
           <div class="needle-tick t3"></div>
           <div class="needle-rail-slot"></div>
           <svg class="mech-needle" id="mechNeedle" viewBox="0 0 18 20" xmlns="http://www.w3.org/2000/svg">
@@ -412,41 +406,92 @@
             <span class="todo-add-trigger-chev" id="todoDockChev">▾</span>
           </button>
           <div class="todo-add-overlay-panel" id="todoDockExtras">
-            <form class="todo-compact-row" id="todoAddForm" autocomplete="off">
-              <input type="text" class="add-input" id="todoAddInput" placeholder="Add a new To-Do item..." maxlength="150" aria-label="Add a To-Do item" />
-              <input type="number" class="add-input todo-trip-amt hidden" id="todoTripAddAmt" placeholder="$0.00" inputmode="decimal" step="0.01" min="0" aria-label="Optional item price in dollars" />
-              <button type="submit" class="add-btn">+ Add</button>
+            <div class="todo-add-mode-bar" role="tablist" aria-label="New item type">
+              <button type="button" class="todo-add-mode-btn is-active" id="todoModeTaskBtn" role="tab" aria-selected="true">✓ Task</button>
+              <button type="button" class="todo-add-mode-btn" id="todoModeStoreBtn" role="tab" aria-selected="false">🛒 Store Run</button>
               <button type="button" class="todo-dock-done-btn" id="todoDockDoneBtn" title="Close add bar">Done</button>
+            </div>
+
+            <form class="todo-compact-row" id="todoAddForm" autocomplete="off">
+              <input type="text" class="add-input" id="todoAddInput" placeholder="Add a new To-Do task..." maxlength="150" aria-label="Add a To-Do item" />
+              <input type="number" class="add-input todo-trip-amt hidden" id="todoTripAddAmt" placeholder="$0.00" inputmode="decimal" step="0.01" min="0" aria-label="Optional item price in dollars" />
+              <button type="submit" class="add-btn" id="todoAddSubmitBtn">+ Add</button>
             </form>
-            <div class="todo-trip-row">
-              <select id="todoAddTripSel" class="todo-trip-sel" aria-label="Store (optional)">
-                <option value="">🏪 Store: None (Regular Task)</option>
-              </select>
+
+            <!-- TASK MODE: Clean Task Category & Zone only (zero store names) -->
+            <div class="todo-task-meta-row" id="todoTaskMetaRow">
               <select id="todoZoneSelect" class="todo-zone-sel" aria-label="Task zone">
-                <option value="">Auto Zone</option>
+                <option value="">📍 Auto Zone</option>
                 <option value="home">🏠 Home</option>
-                <option value="phone_pc">💻 Phone / PC</option>
+                <option value="phone_pc">💻 Phone / Computer</option>
                 <option value="work">💼 Work</option>
                 <option value="out">🚗 Out &amp; About</option>
                 <option value="garage">🔧 Garage / Car</option>
               </select>
+              <select id="todoTaskCatSelect" class="todo-zone-sel" aria-label="Task category">
+                <option value="">🏷️ Category (optional)</option>
+                <option value="personal">✨ Personal</option>
+                <option value="pets">🐾 Pets</option>
+                <option value="home">🏠 Home</option>
+                <option value="work">💼 Work</option>
+                <option value="health">❤️ Health</option>
+                <option value="faith">📖 Faith</option>
+                <option value="garage">🔧 Garage / Car</option>
+              </select>
               <div id="todoStoreDetectBar" class="todo-store-detect hidden">
                 <span id="todoStoreDetectLbl"></span>
-                <button type="button" id="todoStoreDetectBtn" class="todo-store-detect-btn">Use Store</button>
+                <button type="button" id="todoStoreDetectBtn" class="todo-store-detect-btn">Switch to Store Run</button>
               </div>
             </div>
-            <div class="todo-custom-store-row hidden" id="todoCustomStoreRow">
-              <input type="text" class="add-input" id="todoCustomStoreInput" placeholder="Type new store name..." maxlength="48" aria-label="Custom store name" />
-              <button type="button" class="todo-custom-store-save" id="todoCustomStoreSaveBtn">Save Store</button>
-            </div>
-            <div class="todo-dock-trip-preview hidden" id="todoDockTripPreview" aria-live="polite">
-              <div class="todo-dock-trip-prev-head">
-                <span class="todo-dock-trip-prev-title" id="todoDockTripPrevTitle">Pending items</span>
-                <span class="todo-dock-trip-prev-total" id="todoDockTripPrevTotal"></span>
+
+            <!-- STORE RUN MODE: Actual stores only + clean Create New Store (Name + Accent Color) -->
+            <div class="todo-store-meta-wrap hidden" id="todoStoreMetaRow">
+              <div class="todo-store-picker-row">
+                <span class="todo-store-logo-prev" id="todoStoreLogoPreview" aria-hidden="true">🏪</span>
+                <select id="todoAddTripSel" class="todo-trip-sel" aria-label="Select store">
+                  <option value="">🏪 Choose a store…</option>
+                </select>
+                <button type="button" class="todo-create-store-btn" id="todoCreateStoreToggleBtn" aria-expanded="false">+ New Store</button>
               </div>
-              <ul class="todo-dock-trip-prev-list" id="todoDockTripPrevList"></ul>
+              <div class="todo-store-plan-row" id="todoStorePlanRow">
+                <button type="button" class="todo-store-plan-pill is-uncounted" id="todoStorePlanToggle" aria-pressed="false" title="Toggle whether this item counts against your paycheck total">○ Uncounted / As-Needed</button>
+                <span class="todo-store-ssot-hint">Syncs to Persistent Store Drawer</span>
+              </div>
+              <div class="todo-custom-store-row hidden" id="todoCustomStoreRow">
+                <div class="todo-custom-store-head">Create New Store</div>
+                <div class="todo-custom-store-fields">
+                  <input type="text" class="add-input" id="todoCustomStoreInput" placeholder="Store name (e.g. Trader Joe's)..." maxlength="48" aria-label="New store name" />
+                  <label class="todo-custom-color-lbl" title="Optional brand accent color">
+                    <span>Accent</span>
+                    <input type="color" id="todoCustomStoreColor" value="#38bdf8" aria-label="Store brand accent color" />
+                  </label>
+                </div>
+                <div class="todo-custom-swatches" id="todoCustomStoreSwatches" role="group" aria-label="Brand color presets">
+                  <button type="button" class="todo-swatch-btn is-selected" data-color="#38bdf8" style="--sw:#38bdf8" aria-label="Sky Blue"></button>
+                  <button type="button" class="todo-swatch-btn" data-color="#22c55e" style="--sw:#22c55e" aria-label="Emerald"></button>
+                  <button type="button" class="todo-swatch-btn" data-color="#ef4444" style="--sw:#ef4444" aria-label="Crimson"></button>
+                  <button type="button" class="todo-swatch-btn" data-color="#f97316" style="--sw:#f97316" aria-label="Orange"></button>
+                  <button type="button" class="todo-swatch-btn" data-color="#a855f7" style="--sw:#a855f7" aria-label="Violet"></button>
+                  <button type="button" class="todo-swatch-btn" data-color="#f472b6" style="--sw:#f472b6" aria-label="Pink"></button>
+                  <button type="button" class="todo-swatch-btn" data-color="#14b8a6" style="--sw:#14b8a6" aria-label="Teal"></button>
+                  <button type="button" class="todo-swatch-btn" data-color="#e8c05c" style="--sw:#e8c05c" aria-label="Gold"></button>
+                </div>
+                <div class="todo-custom-store-acts">
+                  <button type="button" class="todo-custom-store-save" id="todoCustomStoreSaveBtn">✓ Save Store</button>
+                  <button type="button" class="todo-custom-store-cancel" id="todoCustomStoreCancelBtn">Cancel</button>
+                </div>
+              </div>
+              <div class="todo-dock-trip-preview hidden" id="todoDockTripPreview" aria-live="polite">
+                <div class="todo-dock-trip-prev-head">
+                  <span class="todo-dock-trip-prev-title" id="todoDockTripPrevTitle">Store items</span>
+                  <span class="todo-dock-trip-prev-total" id="todoDockTripPrevTotal"></span>
+                  <button type="button" class="todo-dock-open-drawer-btn" id="todoDockOpenDrawerBtn">Open Drawer →</button>
+                </div>
+                <ul class="todo-dock-trip-prev-list" id="todoDockTripPrevList"></ul>
+              </div>
             </div>
-            <div class="freq-selector" id="todoCatSelector" role="group" aria-label="To-Do category"></div>
+
+            <div class="freq-selector" id="todoCatSelector" role="group" aria-label="Schedule target day"></div>
           </div>
         </div>
 
@@ -468,6 +513,8 @@
           </div>
         </div>
 
+        <div class="store-runs-overview" id="todoStoreRunsBar" aria-label="Persistent Store Runs"></div>
+
         <div class="todo-zone-bar" id="todoZoneBar" role="tablist" aria-label="Filter To-Do by zone">
           <button type="button" class="todo-zone-pill is-active" data-zone-filter="all">All Zones</button>
           <button type="button" class="todo-zone-pill" data-zone-filter="home">🏠 Home</button>
@@ -478,6 +525,7 @@
         </div>
 
         <div class="checklist-compartment">
+          <div class="todo-store-summaries hidden" id="todoStoreSummaries" aria-label="Active Store Trips"></div>
           <ul class="checklist" id="todoList" aria-live="polite"></ul>
 
 
@@ -506,10 +554,10 @@
            =================================================================== -->
       <section class="screen-panel sub-card" id="screen-budget" aria-label="Budget & Shopping Planner">
 
-        <!-- Integrated Paychecks vs Procurement vs Shopping / Wishlist Toggle -->
+        <!-- Integrated Paychecks vs Store Trips vs Shopping / Wishlist Toggle -->
         <div class="budget-mode-bar" role="tablist" aria-label="Budget views">
           <button type="button" class="budget-mode-btn active" id="budgetModePaychecks" data-budget-mode="paychecks">💵 Paychecks</button>
-          <button type="button" class="budget-mode-btn" id="budgetModeProcurement" data-budget-mode="procurement">📦 Procurement <span class="special-badge" id="procurementCountBadge">0</span></button>
+          <button type="button" class="budget-mode-btn" id="budgetModeProcurement" data-budget-mode="store_trips">🛒 Store Trips <span class="special-badge" id="procurementCountBadge">0</span></button>
           <button type="button" class="budget-mode-btn" id="budgetModeWishlist" data-budget-mode="wishlist">🛍️ Wishlist <span class="special-badge" id="wishlistCountBadge">0</span></button>
         </div>
 
@@ -679,6 +727,7 @@
                   <span class="pc-uni-sep" aria-hidden="true">•</span>
                   <span class="pc-uni-sup-item">Out <strong id="pcBillsVal">$0.00</strong> <span class="pc-uni-pct" id="pcBillsMiniPill">(0%)</span></span>
                 </div>
+                <div class="pc-uni-bucket-row hidden" id="pcBucketBreakdownRow" aria-label="Paycheck bucket breakdown"></div>
                 <div class="pc-uni-dd-row hidden" id="paycheckSplitNote"></div>
               </div>
 
@@ -743,66 +792,59 @@
             </div>
           </div>
 
+          <div class="store-runs-overview" id="budgetStoreRunsBar" aria-label="Persistent Store Runs"></div>
+
+          <div class="budget-bucket-tabs" id="budgetBucketTabsBar" role="tablist" aria-label="Paycheck expense buckets" data-no-view-swipe="1">
+            <button type="button" class="budget-bucket-tab is-active" id="budgetBucketTabCore" data-bucket="core" role="tab" aria-selected="true">
+              <span class="bbt-top"><span class="bbt-lbl">Core</span><span class="bbt-cnt" id="bbtCntCore">0</span></span>
+              <span class="bbt-amt" id="bbtAmtCore">$0</span>
+            </button>
+            <button type="button" class="budget-bucket-tab" id="budgetBucketTabAdditional" data-bucket="additional" role="tab" aria-selected="false">
+              <span class="bbt-top"><span class="bbt-lbl">Add'l</span><span class="bbt-cnt" id="bbtCntAdditional">0</span></span>
+              <span class="bbt-amt" id="bbtAmtAdditional">$0</span>
+            </button>
+            <button type="button" class="budget-bucket-tab" id="budgetBucketTabUnplanned" data-bucket="unplanned" role="tab" aria-selected="false">
+              <span class="bbt-top"><span class="bbt-lbl">Unplanned</span><span class="bbt-cnt" id="bbtCntUnplanned">0</span></span>
+              <span class="bbt-amt" id="bbtAmtUnplanned">$0</span>
+            </button>
+          </div>
+
           <div id="budgetExpensesContainer"></div>
 
-          <form class="budget-add-form" id="budgetAddForm" autocomplete="off">
-            <input type="text" name="name" id="budgetAddName" placeholder="New bill / expense..." maxlength="100" required />
-            <input type="number" name="amount" id="budgetAddAmt" step="0.01" min="0" placeholder="$ Amt" />
-            <input type="date" name="due" id="budgetAddDue" class="budget-date-picker" aria-label="Due date" title="Pick due date" />
-            <select name="paycheck" id="budgetAddAssign" aria-label="Assign to paycheck"></select>
-            <button type="submit" class="add-btn">+ Add Bill</button>
-          </form>
+          <div class="budget-add-unified-wrap" id="budgetAddUnifiedWrap">
+            <div class="budget-add-mode-bar" id="budgetAddModeToggle" role="tablist" aria-label="Add expense type">
+              <button type="button" class="budget-add-mode-btn is-active" id="budgetAddModeBillBtn" role="tab" aria-selected="true">📄 Bill / Recurring</button>
+              <button type="button" class="budget-add-mode-btn" id="budgetAddModeStoreBtn" role="tab" aria-selected="false">🏪 Store Run / One-Off</button>
+            </div>
+            <form class="budget-add-form" id="budgetAddForm" autocomplete="off">
+              <select name="bucket" id="budgetAddBucket" aria-label="Expense bucket">
+                <option value="core">🔒 Core Bill</option>
+                <option value="additional">📌 Additional Bill</option>
+                <option value="unplanned">⚡ Unplanned</option>
+              </select>
+              <input type="text" name="name" id="budgetAddName" placeholder="New bill / expense..." maxlength="100" required />
+              <input type="number" name="amount" id="budgetAddAmt" step="0.01" min="0" placeholder="$ Amt" />
+              <input type="date" name="due" id="budgetAddDue" class="budget-date-picker" aria-label="Due date" title="Pick due date" />
+              <input type="text" name="note" id="budgetAddNote" placeholder="Store / reason (optional)" maxlength="80" />
+              <select name="paycheck" id="budgetAddAssign" aria-label="Assign to paycheck"></select>
+              <button type="submit" class="add-btn" id="budgetAddSubmitBtn">+ Add Bill</button>
+            </form>
+            <form class="budget-add-form budget-store-add-form hidden" id="budgetStoreAddForm" autocomplete="off">
+              <select id="budgetStoreAddSelect" aria-label="Store"></select>
+              <input type="text" id="budgetStoreAddName" placeholder="Item to grab..." maxlength="100" required />
+              <input type="number" id="budgetStoreAddAmt" step="0.01" min="0" placeholder="$ Opt" />
+              <button type="button" class="sr-plan-toggle-pill is-planned" id="budgetStoreAddPlanBtn" title="Toggle Planned (counts against check) vs Uncounted">✓ Planned</button>
+              <select id="budgetStoreAddPaycheck" aria-label="Optional paycheck"></select>
+              <button type="submit" class="add-btn">+ Add to Store</button>
+            </form>
+          </div>
         </div>
 
         <!-- SHOPPING / WISHLIST SUB-VIEW -->
 
-        <!-- PROCUREMENT SUB-VIEW (Single Source of Truth synced with To-Do & Paychecks) -->
-        <div id="budgetProcurementView" class="hidden">
-          <div class="proc-summary-grid" aria-label="Procurement tier totals">
-            <div class="proc-kpi is-now" data-proc-jump="right_now">
-              <span class="proc-kpi-lbl">Right Now</span>
-              <span class="proc-kpi-amt" id="procTotalNow">$0.00</span>
-              <span class="proc-kpi-cnt" id="procCountNow">0 open • Synced to To-Do</span>
-            </div>
-            <div class="proc-kpi is-soon" data-proc-jump="soon">
-              <span class="proc-kpi-lbl">Soon</span>
-              <span class="proc-kpi-amt" id="procTotalSoon">$0.00</span>
-              <span class="proc-kpi-cnt" id="procCountSoon">0 open • Synced to To-Do</span>
-            </div>
-            <div class="proc-kpi is-pending" data-proc-jump="pending">
-              <span class="proc-kpi-lbl">Pending</span>
-              <span class="proc-kpi-amt" id="procTotalPending">$0.00</span>
-              <span class="proc-kpi-cnt" id="procCountPending">0 open • Budget only</span>
-            </div>
-          </div>
-
-          <form class="proc-add-card" id="procAddForm" autocomplete="off">
-            <div class="proc-add-row">
-              <input type="text" class="add-input" id="procAddTitle" placeholder="Quick-add errand, grocery, or buy..." maxlength="140" aria-label="Procurement item title" />
-              <input type="number" class="add-input" id="procAddAmount" placeholder="$ Est." min="0" step="0.01" aria-label="Estimated dollar amount" />
-            </div>
-            <div class="proc-add-row">
-              <select id="procAddTier" aria-label="Urgency tier">
-                <option value="right_now">🔥 Right Now (Errands / Groceries)</option>
-                <option value="soon">⏳ Soon (Next 1–2 Checks)</option>
-                <option value="pending">📋 Pending (Bigger Planned Buy)</option>
-              </select>
-              <select id="procAddStore" aria-label="Store"><option value="">🏪 Store (optional)</option></select>
-              <select id="procAddCategory" aria-label="Category">
-                <option value="annie">Annie</option>
-                <option value="personal">Personal / Discretionary</option>
-                <option value="work">Work</option>
-                <option value="non_negotiable">Non-Negotiable</option>
-                <option value="car">Car &amp; Maintenance</option>
-                <option value="pets_health">Pets &amp; Health</option>
-                <option value="bills">Bills &amp; Subscriptions</option>
-                <option value="savings">Savings &amp; Goals</option>
-              </select>
-              <button type="submit" class="add-btn">+ Add Item</button>
-            </div>
-          </form>
-
-          <div id="procTiersContainer"></div>
+        <!-- STORE TRIPS SUB-VIEW (Dedicated Store Trips + Pinned Miscellaneous + Paycheck Sync) -->
+        <div id="budgetProcurementView" class="hidden" aria-label="Store Trips">
+          <div class="st-view-wrap" id="storeTripsRoot"></div>
         </div>
 
         <div id="budgetWishlistView" class="hidden">
@@ -1006,7 +1048,8 @@
             <div class="ba-stage-hint" id="baStageHint">Tap any slice or legend pill to inspect</div>
           </div>
 
-          <div class="ba-legend-wrap" id="baLegendWrap" aria-label="Spending category legend"></div>
+          <div class="ba-buffer-card" id="baUnplannedBufferCard" aria-label="Unplanned Buffer Target"></div>
+      <div class="ba-legend-wrap" id="baLegendWrap" aria-label="Spending category legend"></div>
           <div class="ba-detail-wrap" id="baDetailListWrap" aria-label="Detailed category spending breakdown"></div>
           <div class="ba-hobby-rollup-card" id="baHobbyRollupWrap" aria-label="Per-project hobby spend rollup"></div>
         </div>
@@ -1119,7 +1162,7 @@
         <div class="hobbies-body" id="hobbiesBody"></div>
         <div class="gild-divider" aria-hidden="true"></div>
         <footer class="card-footer">
-          <span class="footer-hint">Move to Budget syncs live with Procurement &amp; To-Do • Saves on device</span>
+          <span class="footer-hint">Move to Budget syncs live with Store Trips &amp; To-Do • Saves on device</span>
         </footer>
       </section>
 
@@ -1242,7 +1285,7 @@
               <option value="todo:saturday">To-Do: Sat</option>
               <option value="todo:soon">To-Do: Soon</option>
               <option value="todo:pending">To-Do: Pending</option>
-              <option value="procurement">Budget → Procurement</option>
+              <option value="procurement">Store Trips → Miscellaneous</option>
               <option value="sidequests">Side Quests</option>
               <option value="garage">GARAGE CODEC</option>
             </select>
@@ -1261,7 +1304,7 @@
           <button type="button" class="qj-nav-item" data-qj-target="budget"><span class="qj-nav-emoji">⚖️</span><span>Budget &amp; Bills</span><span class="qj-pulse-badge hidden" id="qjBadgeBudget" title="Rolled-over unpaid bills">0</span></button>
           <button type="button" class="qj-nav-item" data-qj-target="analyzer"><span class="qj-nav-emoji">◔</span><span>Budget Analyzer</span></button>
           <button type="button" class="qj-nav-item" data-qj-action="splitpay"><span class="qj-nav-emoji">💳</span><span>Split-to-Pay / Loans</span></button>
-          <button type="button" class="qj-nav-item" data-qj-action="procurement"><span class="qj-nav-emoji">🛒</span><span>Shopping Trips</span></button>
+          <button type="button" class="qj-nav-item" data-qj-action="procurement"><span class="qj-nav-emoji">🛒</span><span>Store Trips</span></button>
 
           <div class="qj-section-label">Hobbies &amp; Garage</div>
           <button type="button" class="qj-nav-item" data-qj-target="hobbies"><span class="qj-nav-emoji">🧭</span><span>Hobbies / Side Quests</span></button>
@@ -1271,7 +1314,7 @@
           <button type="button" class="qj-nav-item" data-qj-target="reference"><span class="qj-nav-emoji">📚</span><span>Reference</span></button>
 
           <div class="qj-section-label">Apps &amp; Tools</div>
-          <a class="qj-nav-item qj-ext-link" id="qjNewsFocusLink" href="https://caddymatt1987-lgtm.github.io/news-focus/?v=1.0.0" target="_blank" rel="noopener"><span class="qj-nav-emoji">📰</span><span>News Focus</span><span class="qj-ext-pill" aria-hidden="true">↗</span></a>
+          <a class="qj-nav-item qj-ext-link" id="qjNewsFocusLink" href="./news-focus/index.html" target="_blank" rel="noopener"><span class="qj-nav-emoji">📰</span><span>News Focus</span><span class="qj-ext-pill" aria-hidden="true">↗</span></a>
           <a class="qj-nav-item qj-ext-link" id="qjAskGeminiLink" href="https://gemini.google.com/app" target="_blank" rel="noopener"><span class="qj-nav-emoji">✨</span><span>Ask Gemini</span><span class="qj-ext-pill" aria-hidden="true">↗</span></a>
           <button type="button" class="qj-nav-item qj-recycle-nav-btn" id="qjRecycleBinBtn"><span class="qj-nav-emoji">🗑️</span><span>Recycle Bin</span><span class="qj-recycle-badge" id="qjRecycleBinBadge" style="display:none;">0</span></button>
         </nav>
@@ -1296,7 +1339,7 @@
             <span id="motionLabel" class="motion-label-text">Motion On</span>
           </button>
           <div class="qj-version-row" id="qjVersionRow">
-            <span class="qj-version-tag" id="qjVersionTag">v4.6.8</span>
+            <span class="qj-version-tag" id="qjVersionTag">v4.6.29</span>
             <button type="button" class="qj-hard-reload-btn" id="qjHardReloadBtn" title="Fetch newest version from GitHub Pages (keeps all saved data)" aria-label="Reload newest version">↻</button>
           </div>
         </div>
@@ -1492,7 +1535,7 @@
       </div>
 
       <!-- Shared Vertical Gauge Zone: EXACT same screen coordinates across Gas, Food & Giving -->
-      <div class="bgauge-stage" id="bgaugeStage" role="slider" tabindex="0" aria-label="Adjust dollar amount" aria-valuemin="0" aria-valuemax="50" aria-valuenow="50">
+      <div class="bgauge-stage" id="bgaugeStage" role="slider" tabindex="0" aria-label="Track remaining of budgeted amount" aria-valuemin="0" aria-valuemax="50" aria-valuenow="50">
         <div class="bgauge-scale" id="bgaugeScale" aria-hidden="true"></div>
 
         <div class="bgauge-column" id="bgaugeColumn">
@@ -1589,11 +1632,15 @@
 
       <!-- Minimal Floating Bottom-Right Precision & Save Controls -->
       <div class="bgauge-float-actions">
+        <label class="bgauge-spent-field" for="bgaugeSpentInput">
+          <span class="bgauge-spent-lbl">Spent $</span>
+          <input type="number" class="bgauge-spent-input" id="bgaugeSpentInput" min="0" step="1" inputmode="decimal" value="0" aria-label="Amount spent" />
+        </label>
         <div class="bgauge-float-nudges">
           <button type="button" class="bgauge-nudge-btn" data-nudge="-1">-$1</button>
           <button type="button" class="bgauge-nudge-btn" data-nudge="1">+$1</button>
         </div>
-        <button type="button" class="bgauge-btn-apply" id="bgaugeApplyBtn">Save $50</button>
+        <button type="button" class="bgauge-btn-apply" id="bgaugeApplyBtn">Save $0 spent</button>
       </div>
     </div>
   </div>
@@ -1744,24 +1791,70 @@
     </div>
   </div>
 
-  <script src="js/core/config.js?v=4.6.8"></script>
-  <script src="js/core/state.js?v=4.6.8"></script>
-  <script src="js/core/router.js?v=4.6.8"></script>
-  <script src="js/features/todo.js?v=4.6.8"></script>
-  <script src="js/features/budget.js?v=4.6.8"></script>
-  <script src="js/features/splitpay.js?v=4.6.8"></script>
-  <script src="js/features/wishlist-ref.js?v=4.6.8"></script>
-  <script src="js/features/sports.js?v=4.6.8"></script>
-  <script src="js/features/daily.js?v=4.6.8"></script>
-  <script src="js/features/scripture.js?v=4.6.8"></script>
-  <script src="js/features/shell-analyzer.js?v=4.6.8"></script>
-  <script src="js/features/minigame.js?v=4.6.8"></script>
-  <script src="js/features/garage-codec.js?v=4.6.8"></script>
-  <script src="js/features/hobbies.js?v=4.6.8"></script>
-  <script src="js/features/pills.js?v=4.6.8"></script>
-  <script src="js/features/backup.js?v=4.6.8"></script>
-  <script src="js/features/sports-live.js?v=4.6.8"></script>
-  <script src="js/features/laverne.js?v=4.6.8"></script>
-  <script src="js/app.js?v=4.6.8"></script>
+
+  <!-- Persistent Store Drawer (v4.6.13 — Single Source of Truth synced across Budget & To-Do) -->
+  <div class="sr-drawer-backdrop hidden" id="storeListDrawerModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="srDrawerTitle">
+    <div class="sr-drawer-sheet">
+      <div class="sr-drawer-head">
+        <div class="sr-drawer-head-left">
+          <span class="sr-drawer-logo" id="srDrawerLogo"></span>
+          <div class="sr-drawer-title-col">
+            <h3 class="sr-drawer-title" id="srDrawerTitle">Store Run</h3>
+            <div class="sr-drawer-totals-row">
+              <span class="sr-drawer-tot-pill is-planned">Planned: <strong id="srDrawerPlannedTotal">$0 (0)</strong></span>
+              <span class="sr-drawer-tot-pill is-uncounted">Uncounted: <strong id="srDrawerUncountedTotal">$0 (0)</strong></span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="sr-drawer-close" id="srDrawerCloseBtn" aria-label="Close store drawer">✕</button>
+      </div>
+      <div class="sr-drawer-controls">
+        <label class="sr-ctrl-field">
+          <span class="sr-ctrl-lbl">Paycheck</span>
+          <select id="srDrawerPaycheckSel" class="sr-ctrl-in" aria-label="Assign store run to paycheck"></select>
+        </label>
+        <label class="sr-ctrl-field">
+          <span class="sr-ctrl-lbl">Trip Date</span>
+          <input type="date" id="srDrawerTripDate" class="sr-ctrl-in budget-date-picker" aria-label="Optional shopping trip date" />
+        </label>
+      </div>
+      <form class="sr-drawer-add-form" id="srDrawerAddForm" autocomplete="off">
+        <input type="text" id="srDrawerAddTitle" class="sr-add-in" placeholder="Add item..." maxlength="100" required />
+        <input type="number" id="srDrawerAddAmt" class="sr-add-amt" step="0.01" min="0" placeholder="$" />
+        <button type="button" class="sr-plan-toggle-pill is-planned" id="srDrawerAddPlannedBtn" title="Toggle Planned vs Uncounted">✓ Planned</button>
+        <button type="submit" class="sr-add-submit">+ Add</button>
+      </form>
+      <div class="sr-drawer-scroll">
+        <div class="sr-section-lbl">Planned (Counts Against Paycheck)</div>
+        <ul class="sr-items-list" id="srDrawerItemsList"></ul>
+        <div class="sr-uncounted-tray hidden" id="srDrawerUncountedTray">
+          <div class="sr-section-lbl is-uncounted">Uncounted / As-Needed (Not Counted in Net)</div>
+          <ul class="sr-items-list" id="srDrawerUncountedList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core/config.js?v=4.6.29"></script>
+  <script src="js/core/state.js?v=4.6.29"></script>
+  <script src="js/core/router.js?v=4.6.29"></script>
+  <script src="js/features/todo.js?v=4.6.29"></script>
+  <script src="js/features/budget.js?v=4.6.29"></script>
+  <script src="js/features/splitpay.js?v=4.6.29"></script>
+  <script src="js/features/store-lists.js?v=4.6.29"></script>
+  <script src="js/features/wishlist-ref.js?v=4.6.29"></script>
+  <script src="js/features/sports.js?v=4.6.29"></script>
+  <script src="js/features/daily.js?v=4.6.29"></script>
+  <script src="js/features/scripture.js?v=4.6.29"></script>
+  <script src="js/features/shell-analyzer.js?v=4.6.29"></script>
+  <script src="js/features/minigame.js?v=4.6.29"></script>
+  <script src="js/features/garage-codec.js?v=4.6.29"></script>
+  <script src="js/features/hobbies.js?v=4.6.29"></script>
+  <script src="js/features/monster-tracker.js?v=4.6.29"></script>
+  <script src="js/features/pills.js?v=4.6.29"></script>
+  <script src="js/features/backup.js?v=4.6.29"></script>
+  <script src="js/features/sports-live.js?v=4.6.29"></script>
+  <script src="js/features/laverne.js?v=4.6.29"></script>
+  <script src="js/app.js?v=4.6.29"></script>
 </body>
 </html>

@@ -226,27 +226,16 @@ if (qjQuickAddForm && qjQuickAddInput && qjQuickAddTarget) {
         setQuickJumpOpen(false);
         showScreen("todo", true);
       });
-    } else if (target === "procurement") {
-      procurementState.items.unshift({
-        id: "proc_qa_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-        emoji,
-        title: text,
-        amount: 0,
-        category: "personal",
-        tier: "soon",
-        assignedPaycheckId: null,
-        status: "open",
-        notes: "Quick-captured",
-        showInTodo: false
-      });
-      saveProcurementState();
-      if (typeof renderProcurementView === "function") renderProcurementView();
-      renderBudgetScreen();
+    } else if (target === "procurement" || target === "store_trips") {
+      if (typeof window.addStoreListItem === "function") {
+        window.addStoreListItem("Miscellaneous", { title: text, amount: 0, planned: false });
+      }
+      if (typeof window.renderStoreTripsView === "function") window.renderStoreTripsView();
       syncQuickJumpBadges();
-      showActionToast('Added "' + text + '" → Budget Procurement', "View Procurement →", () => {
+      showActionToast('Added "' + text + '" → Store Trips (Miscellaneous)', "View Store Trips →", () => {
         setQuickJumpOpen(false);
         showScreen("budget", true);
-        if (typeof setBudgetSubView === "function") setBudgetSubView("procurement");
+        if (typeof switchBudgetMode === "function") switchBudgetMode("store_trips");
       });
     } else if (target === "sidequests") {
       if (typeof hobbiesState !== "undefined" && hobbiesState && Array.isArray(hobbiesState.projects)) {
@@ -384,15 +373,24 @@ document.querySelectorAll("[data-qj-action]").forEach((btn) => {
     setQuickJumpOpen(false);
     if (action === "splitpay") {
       if (typeof openSplitPayModal === "function") openSplitPayModal();
-    } else if (action === "procurement") {
+    } else if (action === "procurement" || action === "store_trips") {
       showScreen("budget", true);
-      if (typeof setBudgetSubView === "function") setBudgetSubView("procurement");
+      if (typeof switchBudgetMode === "function") switchBudgetMode("store_trips");
     }
   });
 });
 const qjNewsFocusEl = document.getElementById("qjNewsFocusLink");
 if (qjNewsFocusEl && typeof NEWS_FOCUS_URL === "string" && NEWS_FOCUS_URL.trim()) {
   qjNewsFocusEl.href = NEWS_FOCUS_URL.trim();
+}
+if (qjNewsFocusEl) {
+  qjNewsFocusEl.addEventListener("click", (ev) => {
+    if (typeof window.__openEmbeddedNewsFocus === "function") {
+      ev.preventDefault();
+      setQuickJumpOpen(false);
+      window.__openEmbeddedNewsFocus();
+    }
+  });
 }
 
 // === v4.3.0 BUDGET ANALYZER (Floating 3D Pie Chart + Codex Leader Lines) ===
@@ -403,7 +401,9 @@ const BA_CATEGORIES = [
   { key: "subs_bills",   label: "Bills & Subs",         short: "Bills/Subs", top: "#58c4e8", topHi: "#7dd3fc", side: "#1b6380", glow: "rgba(125, 211, 252, 0.48)", border: "rgba(125, 211, 252, 0.70)", text: "#bae6fd" },
   { key: "savings",      label: "Savings & Goals",      short: "Savings",    top: "#22c55e", topHi: "#4ade80", side: "#166534", glow: "rgba(52, 211, 153, 0.52)", border: "rgba(74, 222, 128, 0.76)", text: "#bbf7d0" },
   { key: "split_pay",    label: "Split-to-Pay / Pay Later", short: "Split-Pay", top: "#a855f7", topHi: "#c084fc", side: "#581c87", glow: "rgba(168, 85, 247, 0.50)", border: "rgba(192, 132, 252, 0.74)", text: "#e9d5ff" },
-  { key: "personal",     label: "Personal & Flex",      short: "Personal",   top: "#f472b6", topHi: "#fda4af", side: "#831843", glow: "rgba(253, 164, 175, 0.46)", border: "rgba(253, 164, 175, 0.68)", text: "#fecdd3" }
+  { key: "additional_bills", label: "Additional Bills",   short: "Add'l Bills", top: "#fb923c", topHi: "#fdba74", side: "#9a3412", glow: "rgba(251, 146, 60, 0.50)",  border: "rgba(253, 186, 116, 0.74)", text: "#ffedd5" },
+  { key: "unplanned_spend",  label: "Unplanned Expenses", short: "Unplanned",   top: "#f43f5e", topHi: "#fb7185", side: "#881337", glow: "rgba(244, 63, 94, 0.52)",   border: "rgba(251, 113, 133, 0.76)", text: "#ffe4e6" },
+  { key: "personal",         label: "Personal & Flex",    short: "Personal",    top: "#f472b6", topHi: "#fda4af", side: "#831843", glow: "rgba(253, 164, 175, 0.46)", border: "rgba(253, 164, 175, 0.68)", text: "#fecdd3" }
 ];
 
 let baScope = "check"; // "check" | "monthly"
@@ -414,11 +414,14 @@ function classifyBudgetAnalyzerBill(item) {
   const note = String((item && item.note) || "").toLowerCase();
   const cat = String((item && item.cat) || "").toLowerCase();
   const combined = name + " " + note;
+  const expBucket = (item && item.expenseBucket) ? String(item.expenseBucket) : "";
+  if (expBucket === "unplanned") return "unplanned_spend";
   if ((item && item.isSplitPay) || /\b(afterpay|sezzlecash|split-to-pay|split pay|pay in 4)\b/.test(combined)) return "split_pay";
   if (/\b(savings|reserve|set-aside|giving|service|wrap)\b/.test(combined) || cat === "savings") return "savings";
+  if (expBucket === "additional") return "additional_bills";
   if (/\b(progressive|auto insurance|car|oil|tire|brake|radiator|laverne|cadillac|engine|tint|strut)\b/.test(combined) || cat === "car") return "auto";
   if (/\b(annie|pebbles|rocko|poppy|dozer|vca|vet|doctor|meds|adrenal|pet|aquarium|fish)\b/.test(combined) || cat === "pets_health") return "pets";
-  if (/\b(rent|food|gas|groceries|piss|court|legal|ticket|fine|electric|water|utility|utilities)\b/.test(combined)) return "housing_must";
+  if (/\b(rent|food|gas|groceries|court|legal|ticket|fine|electric|water|utility|utilities)\b/.test(combined)) return "housing_must";
   if (/\b(public storage|storage|straight talk|phone|spotify|gemini|faithgpt|sezzle|prime|amazon|subscription|netflix|hulu|icloud|youtube|membership|monthly bill)\b/.test(combined) || (item && item.isSub) || cat === "bills") return "subs_bills";
   if (cat === "non_negotiable") return "housing_must";
   return "personal";
@@ -463,7 +466,7 @@ function gatherBudgetAnalyzerBills() {
   const activePc = (typeof getActivePaycheck === "function") ? getActivePaycheck() : null;
   const pcId = activePc ? activePc.id : (budgetState && budgetState.activePaycheckId);
   const list = (budgetState && Array.isArray(budgetState.expenses))
-    ? budgetState.expenses.filter((ex) => ex && ex.paycheckId === pcId && !ex.isCredit && (Number(ex.amount) || 0) > 0)
+    ? budgetState.expenses.filter((ex) => ex && ex.paycheckId === pcId && !ex.isCredit && !ex.held && !(ex.paid && ex.paidPriorCheck) && (Number(ex.amount) || 0) > 0)
     : [];
   const label = activePc ? (activePc.name + " Check") : "Active Paycheck";
   return { title: label, bills: list };
@@ -862,6 +865,7 @@ function renderBudgetAnalyzer() {
     legendEl.appendChild(pill);
   });
 
+  renderUnplannedBufferTargetCard();
   renderBudgetAnalyzerDetailList(data);
 
   if (typeof renderBudgetAnalyzerHobbyRollup === "function") {
@@ -1001,4 +1005,50 @@ function renderBudgetAnalyzerDetailList(data) {
     sec.appendChild(ul);
     wrap.appendChild(sec);
   });
+}
+
+
+function computeUnplannedBufferTarget(expenses) {
+  const list = Array.isArray(expenses) ? expenses : [];
+  const byCheck = Object.create(null);
+  let totalUnplanned = 0;
+  let itemCount = 0;
+  list.forEach((ex) => {
+    if (!ex || ex.isCredit || ex.held) return;
+    const bk = (typeof window.getExpenseBucket === "function") ? window.getExpenseBucket(ex) : ex.expenseBucket;
+    if (bk !== "unplanned") return;
+    const amt = Number(ex.amount) || 0;
+    if (amt <= 0) return;
+    const pcKey = ex.paycheckId || "__unassigned__";
+    byCheck[pcKey] = (byCheck[pcKey] || 0) + amt;
+    totalUnplanned += amt;
+    itemCount += 1;
+  });
+  const trackedChecks = Object.keys(byCheck).length;
+  const rollingAvg = trackedChecks > 0 ? (totalUnplanned / trackedChecks) : 0;
+  return {
+    rollingAvg: Math.round(rollingAvg * 100) / 100,
+    totalUnplanned: Math.round(totalUnplanned * 100) / 100,
+    trackedChecks,
+    itemCount
+  };
+}
+window.computeUnplannedBufferTarget = computeUnplannedBufferTarget;
+
+function renderUnplannedBufferTargetCard() {
+  const host = document.getElementById("baUnplannedBufferCard");
+  if (!host) return;
+  const exList = (typeof budgetState !== "undefined" && budgetState && Array.isArray(budgetState.expenses)) ? budgetState.expenses : [];
+  const stats = computeUnplannedBufferTarget(exList);
+  const avgStr = "$" + stats.rollingAvg.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const totStr = "$" + stats.totalUnplanned.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const subText = stats.trackedChecks > 0
+    ? ("Rolling avg across " + stats.trackedChecks + " paycheck" + (stats.trackedChecks === 1 ? "" : "s") + " • " + stats.itemCount + " item" + (stats.itemCount === 1 ? "" : "s") + " (" + totStr + " total)")
+    : "No unplanned spend logged yet — tag surprise expenses in Unplanned to calibrate your savings buffer.";
+  host.innerHTML =
+    '<div class="ba-buf-head">' +
+      '<span class="ba-buf-title">⚡ Unplanned Buffer Target</span>' +
+      '<span class="ba-buf-val">' + avgStr + '<span class="ba-buf-unit"> / check</span></span>' +
+    '</div>' +
+    '<div class="ba-buf-sub">' + subText + '</div>';
 }

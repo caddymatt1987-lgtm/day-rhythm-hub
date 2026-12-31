@@ -55,8 +55,9 @@ function loadTodoState() {
       /\b(vacuum\s*cleaner|carpet\s*shampooer)\b/i.test(String(it.text || ""));
     let mappedItems = p.items
       .filter((it) => !isVacOrShamp(it) && !movedToSideQuestsCats.has(String(it.cat || "")) && !isCarCodecItem(it))
-      .map((it) => ({
+      .map((it, idx) => ({
         id: String(it.id || "td_" + Date.now()),
+        order: Number.isFinite(Number(it.order)) ? Number(it.order) : idx,
         emoji: String(it.emoji || "✨"),
         text: String(it.text || "").trim(),
         cat: TODO_CATEGORIES.some((c) => c.key === it.cat) ? it.cat : "pending",
@@ -70,7 +71,7 @@ function loadTodoState() {
         billDueDay: Number(it.billDueDay) || 0,
         billNote: it.billNote ? String(it.billNote) : "",
         billCat: it.billCat ? String(it.billCat) : "",
-        rhythmBlock: ["morning", "midday", "evening", "extras"].includes(it.rhythmBlock) ? it.rhythmBlock : "",
+        rhythmBlock: ["morning", "evening", "extras"].includes(it.rhythmBlock) ? it.rhythmBlock : "",
         assignedDay: TODO_DAY_KEYS.includes(it.assignedDay) ? it.assignedDay : "",
         assignedDateLabel: it.assignedDateLabel ? String(it.assignedDateLabel) : "",
         isShoppingTrip: Boolean(it.isShoppingTrip),
@@ -629,7 +630,6 @@ function assignTodoToDay(todoId, targetVal) {
 
 const RHYTHM_BLOCK_LABELS = {
   morning: "Morning",
-  midday: "Midday",
   evening: "Bedtime",
   extras: "Extras"
 };
@@ -644,7 +644,7 @@ function syncDailyRhythmMirrorViews() {
 
 window.__getMirroredTodoItems = function(blockKey) {
   if (!blockKey || !todoState || !Array.isArray(todoState.items)) return [];
-  const isMainBlock = (blockKey === "morning" || blockKey === "midday" || blockKey === "evening");
+  const isMainBlock = (blockKey === "morning" || blockKey === "evening");
   return todoState.items
     .filter((it) => {
       if (!it || it.skipped || it.rhythmHidden) return false;
@@ -702,7 +702,7 @@ window.__unlinkMirroredTodo = function(todoIdOrMirrorId) {
 function linkTodoToRhythmBlock(todoId, blockKey) {
   const item = todoState.items.find((i) => i.id === todoId);
   if (!item) return;
-  const valid = ["morning", "midday", "evening", "extras"].includes(blockKey) ? blockKey : "";
+  const valid = ["morning", "evening", "extras"].includes(blockKey) ? blockKey : "";
   item.rhythmBlock = valid;
   saveTodoState();
   if (valid === "extras" && state) {
@@ -944,9 +944,150 @@ function updateTodoPetSubCountForLi(rowLi) {
   if (sub) sub.textContent = done + "/" + tot;
 }
 
-function buildTodoTaskLi(item, onCountRefresh) {
+// === v4.6.19: MANUAL TO-DO REORDERING (DRAG HANDLE + UP/DOWN ARROWS, NO FORCED CATEGORY SORT) ===
+function normalizeTodoManualOrder() {
+  if (typeof todoState === "undefined" || !todoState || !Array.isArray(todoState.items)) return;
+  todoState.items.forEach((it, idx) => {
+    if (it && typeof it === "object") it.order = idx;
+  });
+}
+
+function moveTodoItemByDelta(itemId, delta, sectionIds) {
+  if (!itemId || !delta || !Array.isArray(sectionIds) || sectionIds.length < 2) return false;
+  if (typeof todoState === "undefined" || !todoState || !Array.isArray(todoState.items)) return false;
+  const idStr = String(itemId);
+  const pos = sectionIds.indexOf(idStr);
+  const targetPos = pos + delta;
+  if (pos < 0 || targetPos < 0 || targetPos >= sectionIds.length) return false;
+  const siblingId = sectionIds[targetPos];
+  const idxA = todoState.items.findIndex((x) => x && String(x.id) === idStr);
+  const idxB = todoState.items.findIndex((x) => x && String(x.id) === siblingId);
+  if (idxA < 0 || idxB < 0 || idxA === idxB) return false;
+  const tmp = todoState.items[idxA];
+  todoState.items[idxA] = todoState.items[idxB];
+  todoState.items[idxB] = tmp;
+  normalizeTodoManualOrder();
+  saveTodoState();
+  renderTodoList();
+  return true;
+}
+window.moveTodoItemByDelta = moveTodoItemByDelta;
+
+function reorderTodoItemRelative(draggedId, targetId, insertAfter) {
+  if (!draggedId || !targetId || String(draggedId) === String(targetId)) return false;
+  if (typeof todoState === "undefined" || !todoState || !Array.isArray(todoState.items)) return false;
+  const dStr = String(draggedId);
+  const tStr = String(targetId);
+  const fromIdx = todoState.items.findIndex((x) => x && String(x.id) === dStr);
+  if (fromIdx < 0) return false;
+  const [moved] = todoState.items.splice(fromIdx, 1);
+  let toIdx = todoState.items.findIndex((x) => x && String(x.id) === tStr);
+  if (toIdx < 0) {
+    todoState.items.splice(fromIdx, 0, moved);
+    return false;
+  }
+  if (insertAfter) toIdx += 1;
+  todoState.items.splice(toIdx, 0, moved);
+  normalizeTodoManualOrder();
+  saveTodoState();
+  renderTodoList();
+  return true;
+}
+window.reorderTodoItemRelative = reorderTodoItemRelative;
+
+function bindTodoDragHandle(handleBtn, li, item, sectionKey, containerEl) {
+  if (!handleBtn || !li || !item) return;
+  let dragging = false;
+  let activePointerId = null;
+  let lastTargetLi = null;
+  let lastInsertAfter = false;
+
+  const clearDropMarkers = () => {
+    if (!containerEl) return;
+    containerEl.querySelectorAll(".is-drop-before, .is-drop-after").forEach((el) => {
+      el.classList.remove("is-drop-before", "is-drop-after");
+    });
+  };
+
+  handleBtn.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+
+  handleBtn.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== undefined && ev.button !== 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    dragging = true;
+    activePointerId = ev.pointerId;
+    lastTargetLi = null;
+    lastInsertAfter = false;
+    li.classList.add("is-dragging");
+    if (handleBtn.setPointerCapture && activePointerId !== undefined) {
+      try { handleBtn.setPointerCapture(activePointerId); } catch (e) {}
+    }
+  });
+
+  handleBtn.addEventListener("pointermove", (ev) => {
+    if (!dragging || (activePointerId !== null && ev.pointerId !== activePointerId)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    clearDropMarkers();
+    if (!containerEl) return;
+    const siblings = Array.from(containerEl.querySelectorAll('li.check-item[data-todo-section="' + sectionKey + '"]'));
+    let best = null;
+    let bestAfter = false;
+    let bestDist = Infinity;
+    for (const sib of siblings) {
+      if (sib === li) continue;
+      const rect = sib.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      const dist = Math.abs(ev.clientY - mid);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = sib;
+        bestAfter = ev.clientY > mid;
+      }
+    }
+    if (best) {
+      best.classList.add(bestAfter ? "is-drop-after" : "is-drop-before");
+      lastTargetLi = best;
+      lastInsertAfter = bestAfter;
+    }
+  });
+
+  const finishDrag = (ev) => {
+    if (!dragging) return;
+    if (ev) {
+      ev.stopPropagation();
+      if (handleBtn.releasePointerCapture && activePointerId !== null) {
+        try { handleBtn.releasePointerCapture(activePointerId); } catch (e) {}
+      }
+    }
+    dragging = false;
+    activePointerId = null;
+    li.classList.remove("is-dragging");
+    clearDropMarkers();
+    if (lastTargetLi && lastTargetLi.dataset.todoId) {
+      reorderTodoItemRelative(item.id, lastTargetLi.dataset.todoId, lastInsertAfter);
+    }
+    lastTargetLi = null;
+  };
+
+  handleBtn.addEventListener("pointerup", finishDrag);
+  handleBtn.addEventListener("pointercancel", (ev) => {
+    lastTargetLi = null;
+    finishDrag(ev);
+  });
+}
+
+function buildTodoTaskLi(item, onCountRefresh, reorderCtx) {
   const li = document.createElement("li");
   li.className = "check-item" + (item.checked ? " checked" : "") + (item.skipped ? " skipped" : "");
+  li.dataset.todoId = String(item.id || "");
+  if (reorderCtx && reorderCtx.sectionKey) {
+    li.dataset.todoSection = String(reorderCtx.sectionKey);
+  }
 
   if (editingTodoId === item.id) {
     const editRow = document.createElement("div");
@@ -1261,7 +1402,49 @@ function buildTodoTaskLi(item, onCountRefresh) {
     if (tdNoteBtn3) actions.append(addDaySel, tdNoteBtn3, editBtn, delBtn);
     else actions.append(addDaySel, editBtn, delBtn);
   }
-  li.append(box, emojiWrap, mainWrap, actions);
+  if (reorderCtx && Array.isArray(reorderCtx.sectionIds) && reorderCtx.sectionIds.length > 1) {
+    const dragBtn = document.createElement("button");
+    dragBtn.type = "button";
+    dragBtn.className = "todo-drag-handle";
+    dragBtn.textContent = "⋮⋮";
+    dragBtn.title = "Drag to reorder";
+    dragBtn.setAttribute("aria-label", "Drag to reorder " + (item.text || "task"));
+    bindTodoDragHandle(dragBtn, li, item, reorderCtx.sectionKey, reorderCtx.containerEl);
+
+    const arrowWrap = document.createElement("span");
+    arrowWrap.className = "todo-reorder-arrows";
+    const upBtn = document.createElement("button");
+    upBtn.type = "button";
+    upBtn.className = "todo-move-btn";
+    upBtn.textContent = "↑";
+    upBtn.title = "Move up";
+    upBtn.setAttribute("aria-label", "Move " + (item.text || "task") + " up");
+    upBtn.disabled = reorderCtx.index <= 0;
+    upBtn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      moveTodoItemByDelta(item.id, -1, reorderCtx.sectionIds);
+    });
+
+    const downBtn = document.createElement("button");
+    downBtn.type = "button";
+    downBtn.className = "todo-move-btn";
+    downBtn.textContent = "↓";
+    downBtn.title = "Move down";
+    downBtn.setAttribute("aria-label", "Move " + (item.text || "task") + " down");
+    downBtn.disabled = reorderCtx.index >= reorderCtx.sectionIds.length - 1;
+    downBtn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      moveTodoItemByDelta(item.id, 1, reorderCtx.sectionIds);
+    });
+
+    arrowWrap.append(upBtn, downBtn);
+    actions.insertBefore(arrowWrap, editBtn);
+    li.append(dragBtn, box, emojiWrap, mainWrap, actions);
+  } else {
+    li.append(box, emojiWrap, mainWrap, actions);
+  }
 
   if (typeof bindLongPressSkip === "function") {
     bindLongPressSkip(li, () => {
@@ -1318,7 +1501,68 @@ function buildTodoTaskLi(item, onCountRefresh) {
   return li;
 }
 
+// === v4.6.23: Expandable Completed Drawer State (per sectionKey, collapsed by default) ===
+const todoCompletedOpenSections = new Set();
+function appendTodoCompletedDrawer(containerEl, completedItems, sectionKey, isTodaySec) {
+  if (!containerEl || !Array.isArray(completedItems) || !completedItems.length) return;
+  const isOpen = todoCompletedOpenSections.has(sectionKey);
+  const toggleLi = document.createElement("li");
+  toggleLi.className = "todo-completed-toggle-li" + (isOpen ? " is-open" : "") + (isTodaySec ? " is-today-row" : "");
+  toggleLi.dataset.completedKey = sectionKey;
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "todo-completed-toggle" + (isOpen ? " is-open" : "");
+  toggleBtn.setAttribute("aria-expanded", String(isOpen));
+  toggleBtn.innerHTML =
+    '<span class="todo-completed-chev" aria-hidden="true">▸</span>' +
+    '<span class="todo-completed-label">Completed (' + completedItems.length + ')</span>';
+  toggleLi.appendChild(toggleBtn);
+  containerEl.appendChild(toggleLi);
+
+  const drawerRows = [];
+  const compIds = completedItems.map((it) => String(it.id));
+  completedItems.forEach((item, idx) => {
+    const rowLi = buildTodoTaskLi(item, () => renderTodoList(), {
+      sectionKey: sectionKey + "_done",
+      sectionIds: compIds,
+      index: idx,
+      containerEl: containerEl
+    });
+    rowLi.classList.add("is-completed-drawer-item");
+    if (isTodaySec) rowLi.classList.add("is-today-row");
+    if (!isOpen) rowLi.classList.add("hidden");
+    rowLi.dataset.completedParentKey = sectionKey;
+    containerEl.appendChild(rowLi);
+    drawerRows.push(rowLi);
+    if (item.isShoppingTrip && item.tripStore) {
+      const beforeLen = containerEl.children.length;
+      appendTodoTripSubItems(containerEl, item, isTodaySec);
+      for (let k = beforeLen; k < containerEl.children.length; k++) {
+        const subLi = containerEl.children[k];
+        subLi.classList.add("is-completed-drawer-item");
+        if (!isOpen) subLi.classList.add("hidden");
+        subLi.dataset.completedParentKey = sectionKey;
+        drawerRows.push(subLi);
+      }
+    }
+  });
+
+  toggleBtn.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const nowOpen = !todoCompletedOpenSections.has(sectionKey);
+    if (nowOpen) todoCompletedOpenSections.add(sectionKey);
+    else todoCompletedOpenSections.delete(sectionKey);
+    toggleLi.classList.toggle("is-open", nowOpen);
+    toggleBtn.classList.toggle("is-open", nowOpen);
+    toggleBtn.setAttribute("aria-expanded", String(nowOpen));
+    drawerRows.forEach((r) => r.classList.toggle("hidden", !nowOpen));
+  });
+}
+
 function renderTodoList() {
+  if (typeof window.renderStoreRunsBars === "function") window.renderStoreRunsBars();
+  if (typeof window.renderTodoStoreSummaryCards === "function") window.renderTodoStoreSummaryCards();
   runTodoPastDayRollover();
   renderTodoWeekBar();
   if (typeof syncQuickJumpBadges === "function") syncQuickJumpBadges();
@@ -1368,12 +1612,22 @@ function renderTodoList() {
     if (activeProc.length && typeof renderProcurementSectionInTodo === "function") {
       renderProcurementSectionInTodo(pendingListEl, activeProc, { hideHeader: true });
     }
-    activeTodos.forEach((item) => {
-      pendingListEl.appendChild(buildTodoTaskLi(item, () => renderTodoList()));
+    const traySectionKey = "tray_" + activeTodoTrayTab;
+    const trayOpenTodos = activeTodos.filter((it) => !it.checked);
+    const trayDoneTodos = activeTodos.filter((it) => Boolean(it.checked));
+    const traySectionIds = trayOpenTodos.map((it) => String(it.id));
+    trayOpenTodos.forEach((item, idx) => {
+      pendingListEl.appendChild(buildTodoTaskLi(item, () => renderTodoList(), {
+        sectionKey: traySectionKey,
+        sectionIds: traySectionIds,
+        index: idx,
+        containerEl: pendingListEl
+      }));
       if (item.isShoppingTrip && item.tripStore) {
         appendTodoTripSubItems(pendingListEl, item, false);
       }
     });
+    appendTodoCompletedDrawer(pendingListEl, trayDoneTodos, traySectionKey, false);
     if (!activeProc.length && !activeTodos.length) {
       const emp = document.createElement("li");
       emp.className = "todo-pending-empty";
@@ -1441,50 +1695,24 @@ function renderTodoList() {
       todoListEl.appendChild(emp);
       return;
     }
-    const nonPetTodoItems = [];
-    const petTodoMap = new Map();
-    groupItems.forEach((item) => {
-      const pg = (typeof inferPetCareGroup === "function") ? inferPetCareGroup(item) : null;
-      if (pg) {
-        if (!petTodoMap.has(pg)) petTodoMap.set(pg, []);
-        petTodoMap.get(pg).push(item);
-      } else {
-        nonPetTodoItems.push(item);
-      }
-    });
-    const appendTodoRow = (item, nestedPet) => {
-      const rowLi = buildTodoTaskLi(item, () => {
-        const subEl = gh.querySelector(".group-sub");
-        if (subEl) {
-          const matchFn = (x) => (isWd && dMeta ? x.dueDate === dMeta.iso : x.cat === g.key);
-          const nowDone = todoState.items.filter((x) => matchFn(x) && x.checked).length;
-          const nowTot = todoState.items.filter(matchFn).length;
-          subEl.textContent = nowDone + "/" + nowTot;
-        }
+    const daySectionKey = "day_" + (dMeta ? dMeta.iso : g.key);
+    const dayOpenItems = groupItems.filter((it) => !it.checked);
+    const dayDoneItems = groupItems.filter((it) => Boolean(it.checked));
+    const daySectionIds = dayOpenItems.map((it) => String(it.id));
+    dayOpenItems.forEach((item, idx) => {
+      const rowLi = buildTodoTaskLi(item, () => renderTodoList(), {
+        sectionKey: daySectionKey,
+        sectionIds: daySectionIds,
+        index: idx,
+        containerEl: todoListEl
       });
       if (isTodaySec) rowLi.classList.add("is-today-row");
-      if (nestedPet) rowLi.classList.add("is-pet-nested");
       todoListEl.appendChild(rowLi);
       if (item.isShoppingTrip && item.tripStore) {
         appendTodoTripSubItems(todoListEl, item, isTodaySec);
       }
-    };
-    nonPetTodoItems.forEach((item) => appendTodoRow(item, false));
-    if (petTodoMap.size > 0 && typeof PET_CARE_GROUPS !== "undefined") {
-      PET_CARE_GROUPS.forEach((pgDef) => {
-        const pList = petTodoMap.get(pgDef.key);
-        if (!pList || !pList.length) return;
-        const psh = document.createElement("li");
-        psh.className = "pet-sub-header is-todo-pet-sub" + (isTodaySec ? " is-today-row" : "");
-        psh.dataset.petGroup = pgDef.key;
-        const pDone = pList.filter((i) => i.checked).length;
-        psh.innerHTML =
-          '<span class="pet-sub-title">' + pgDef.label + '</span>' +
-          '<span class="pet-sub-count">' + pDone + "/" + pList.length + '</span>';
-        todoListEl.appendChild(psh);
-        pList.forEach((item) => appendTodoRow(item, true));
-      });
-    }
+    });
+    appendTodoCompletedDrawer(todoListEl, dayDoneItems, daySectionKey, isTodaySec);
   });
 
   // Sparse Upcoming Dates (> endOfNextWeekISO .. +4 months) — ONLY dates with scheduled tasks or Important Dates
@@ -1536,13 +1764,24 @@ function renderTodoList() {
         impLi.innerHTML = '<span>' + (im.emoji || "⭐") + ' <strong>' + im.label + '</strong></span><span class="todo-sparse-imp-tag">Important Date</span>';
         todoListEl.appendChild(impLi);
       });
-      bucket.tasks.forEach((item) => {
-        const rowLi = buildTodoTaskLi(item, () => renderTodoList());
+      const sparseKey = "sparse_" + iso;
+      const sparseVisible = bucket.tasks.filter((it) => _matchZoneMain(it));
+      const sparseOpen = sparseVisible.filter((it) => !it.checked);
+      const sparseDone = sparseVisible.filter((it) => Boolean(it.checked));
+      const sparseIds = sparseOpen.map((it) => String(it.id));
+      sparseOpen.forEach((item, idx) => {
+        const rowLi = buildTodoTaskLi(item, () => renderTodoList(), {
+          sectionKey: sparseKey,
+          sectionIds: sparseIds,
+          index: idx,
+          containerEl: todoListEl
+        });
         todoListEl.appendChild(rowLi);
         if (item.isShoppingTrip && item.tripStore) {
           appendTodoTripSubItems(todoListEl, item, false);
         }
       });
+      appendTodoCompletedDrawer(todoListEl, sparseDone, sparseKey, false);
     });
   }
 }
@@ -1609,17 +1848,30 @@ if (todoIsProcCheck && todoProcFields) {
   });
 }
 
+let todoAddDialogMode = "task"; // "task" | "store"
+let todoStoreRunPlanned = false;
+
 todoAddForm.addEventListener("submit", (ev) => {
   ev.preventDefault();
   const tripSelEl = document.getElementById("todoAddTripSel");
   const cStoreIn = document.getElementById("todoCustomStoreInput");
-  let chosenStore = tripSelEl ? tripSelEl.value : "";
-  if (chosenStore === "__custom__") {
-    chosenStore = (cStoreIn && cStoreIn.value.trim()) ? addCustomStore(cStoreIn.value.trim()) : "";
+  const cStoreColor = document.getElementById("todoCustomStoreColor");
+  let chosenStore = (todoAddDialogMode === "store" && tripSelEl) ? tripSelEl.value : "";
+  if (todoAddDialogMode === "store" && chosenStore === "__custom__") {
+    chosenStore = (cStoreIn && cStoreIn.value.trim()) ? addCustomStore(cStoreIn.value.trim(), cStoreColor ? cStoreColor.value : "") : "";
     if (cStoreIn) cStoreIn.value = "";
-    if (chosenStore) { refreshAllStoreDropdowns(); if (tripSelEl) tripSelEl.value = chosenStore; }
+    if (chosenStore) {
+      refreshAllStoreDropdowns();
+      if (tripSelEl) tripSelEl.value = chosenStore;
+      if (typeof window.renderStoreRunsBars === "function") window.renderStoreRunsBars();
+    }
   }
   const text = todoAddInput.value.trim();
+  if (todoAddDialogMode === "store" && !chosenStore) {
+    if (tripSelEl) tripSelEl.focus();
+    if (typeof showActionToast === "function") showActionToast("Pick a store or tap + New Store first", null, null);
+    return;
+  }
   if (!text && !chosenStore) {
     todoAddInput.focus();
     return;
@@ -1695,19 +1947,18 @@ todoAddForm.addEventListener("submit", (ev) => {
     const hasItemText = Boolean(text && text.toLowerCase() !== chosenStore.toLowerCase());
     const tripAmtEl = document.getElementById("todoTripAddAmt");
     const tripItemAmt = (tripAmtEl && typeof parseShopTripAmt === "function") ? parseShopTripAmt(tripAmtEl.value) : Math.max(0, parseFloat(tripAmtEl ? tripAmtEl.value : "") || 0);
-    if (hasItemText && typeof addProcurementItem === "function") {
+    const isPlannedRun = Boolean(todoStoreRunPlanned || tripItemAmt > 0);
+    if (hasItemText && typeof window.addStoreListItem === "function") {
       const curPc = typeof getCurrentPaycheckForTrip === "function" ? getCurrentPaycheckForTrip(finalDue || chosenStore) : null;
-      addProcurementItem({
+      window.addStoreListItem(chosenStore, {
         title: text,
         amount: tripItemAmt,
-        tier: curPc ? "assigned" : "right_now",
-        category: "personal",
-        store: chosenStore,
-        assignedPaycheckId: curPc ? curPc.id : null,
-        showInTodo: false
+        planned: isPlannedRun,
+        paycheckId: curPc ? curPc.id : undefined,
+        tripDate: finalDue || undefined
       });
-      if (typeof syncAllProcurementViews === "function") syncAllProcurementViews();
-      if (typeof renderBudgetScreen === "function") renderBudgetScreen();
+    } else if (typeof window.openStoreListDrawer === "function" && !hasItemText) {
+      if (typeof window.renderStoreRunsBars === "function") window.renderStoreRunsBars();
     }
     if (typeof window.__renderTodoDockTripPreview === "function") window.__renderTodoDockTripPreview(chosenStore);
     saveTodoState();
@@ -1721,7 +1972,7 @@ todoAddForm.addEventListener("submit", (ev) => {
     if (typeof showActionToast === "function") {
       showActionToast(
         hasItemText
-          ? ('Added "' + text + '" to 🛒 ' + chosenStore + ' (' + toastLabel + ')')
+          ? ('Added "' + text + '" to 🛒 ' + chosenStore + (isPlannedRun ? ' (Planned)' : ' (Uncounted)'))
           : ('Scheduled 🛒 ' + chosenStore + ' Trip → ' + toastLabel),
         null, null
       );
@@ -1729,11 +1980,17 @@ todoAddForm.addEventListener("submit", (ev) => {
     return;
   }
 
+  const taskCatSel = document.getElementById("todoTaskCatSelect");
+  const pickedTaskCat = taskCatSel ? taskCatSel.value : "";
+  const zoneSelEl = document.getElementById("todoZoneSelect");
+  const pickedZone = zoneSelEl ? zoneSelEl.value : "";
   todoState.items.push({
     id: "td_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
     emoji,
     text,
     cat: finalCat,
+    taskCat: pickedTaskCat || undefined,
+    zone: pickedZone || undefined,
     dueDate: finalDue,
     assignedDay: finalAssignedDay,
     assignedDateLabel: finalBadge,
@@ -1765,7 +2022,8 @@ todoClearDoneBtn.addEventListener("click", () => {
 
 // === SHOPPING TRIP <-> PROCUREMENT <-> CURRENT PAYCHECK SSOT ===
 const CUSTOM_STORES_KEY = "day_rhythm_custom_stores_v1";
-const DEFAULT_STORES = ["Walmart", "H-E-B", "AutoZone", "O'Reilly Auto Parts", "Harbor Freight", "Home Depot", "Dollar Tree", "Circle K", "QuikTrip (QT)", "7-Eleven", "Shell", "PetSmart", "Petco", "Pet's Plus", "Vape City", "Christian Assistance Ministry (CAM)", "Citi Trends", "Amazon / Online"];
+const CUSTOM_STORE_COLORS_KEY = "day_rhythm_custom_store_colors_v1";
+const DEFAULT_STORES = ["Walmart", "H-E-B", "AutoZone", "O'Reilly Auto Parts", "Harbor Freight", "Home Depot", "Dollar Tree", "Circle K", "QuikTrip (QT)", "7-Eleven", "Shell", "PetSmart", "Petco", "Pet's Plus", "VCA Animal Hospital", "Alien Smoke and Vape", "Vape City", "Christian Assistance Ministry (CAM)", "Citi Trends", "Amazon / Online"];
 let activeShopTripStore = "";
 let shopTripSessionIds = new Set();
 let shopTripDraftItems = [];
@@ -1791,6 +2049,54 @@ function loadCustomStores() {
     return Array.isArray(arr) ? arr.map((s) => String(s || "").trim()).filter(Boolean) : [];
   } catch (e) { return []; }
 }
+(function migrateDefaultStoresV4612() {
+  try {
+    if (window.localStorage.getItem("day_rhythm_stores_mig_v4612")) return;
+    const raw = window.localStorage.getItem(CUSTOM_STORES_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        const defLower = new Set(DEFAULT_STORES.map((s) => s.toLowerCase()));
+        const cleaned = arr
+          .map((s) => String(s || "").trim())
+          .filter((s) => s && !defLower.has(s.toLowerCase()));
+        window.localStorage.setItem(CUSTOM_STORES_KEY, JSON.stringify(cleaned));
+      }
+    }
+    window.localStorage.setItem("day_rhythm_stores_mig_v4612", "1");
+  } catch (e) {}
+})();
+(function migrateDefaultStoresV4617() {
+  try {
+    if (window.localStorage.getItem("day_rhythm_stores_mig_v4617")) return;
+    const raw = window.localStorage.getItem(CUSTOM_STORES_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        const defLower = new Set(DEFAULT_STORES.map((s) => s.toLowerCase()));
+        const cleaned = arr
+          .map((s) => String(s || "").trim())
+          .filter((s) => s && !defLower.has(s.toLowerCase()));
+        window.localStorage.setItem(CUSTOM_STORES_KEY, JSON.stringify(cleaned));
+      }
+    }
+    window.localStorage.setItem("day_rhythm_stores_mig_v4617", "1");
+  } catch (e) {}
+})();
+function loadCustomStoreColors() {
+  try {
+    const obj = JSON.parse(window.localStorage.getItem(CUSTOM_STORE_COLORS_KEY) || "{}");
+    return (obj && typeof obj === "object") ? obj : {};
+  } catch (e) { return {}; }
+}
+function setCustomStoreColor(storeName, hexColor) {
+  const k = String(storeName || "").trim().toLowerCase();
+  const c = String(hexColor || "").trim();
+  if (!k || !/^#[0-9a-f]{6}$/i.test(c)) return;
+  const map = loadCustomStoreColors();
+  map[k] = c;
+  try { window.localStorage.setItem(CUSTOM_STORE_COLORS_KEY, JSON.stringify(map)); } catch (e) {}
+}
 function getAllStores() {
   const seen = new Set();
   const out = [];
@@ -1800,14 +2106,18 @@ function getAllStores() {
   });
   return out;
 }
-function addCustomStore(rawName) {
+function addCustomStore(rawName, accentHex) {
   const clean = String(rawName || "").trim().slice(0, 48);
   if (!clean) return "";
   const existing = getAllStores().find((s) => s.toLowerCase() === clean.toLowerCase());
-  if (existing) return existing;
+  if (existing) {
+    if (accentHex) setCustomStoreColor(existing, accentHex);
+    return existing;
+  }
   const cur = loadCustomStores();
   cur.push(clean);
   try { window.localStorage.setItem(CUSTOM_STORES_KEY, JSON.stringify(cur)); } catch (e) {}
+  if (accentHex) setCustomStoreColor(clean, accentHex);
   return clean;
 }
 function promptCustomStore() {
@@ -1835,7 +2145,7 @@ function populateStoreSelect(sel, selectedVal, placeholder) {
 }
 function refreshAllStoreDropdowns() {
   const tripSel = document.getElementById("todoAddTripSel");
-  if (tripSel) populateStoreSelect(tripSel, tripSel.value && tripSel.value !== "__custom__" ? tripSel.value : "", "🏪 Store: None (Regular Task)");
+  if (tripSel) populateStoreSelect(tripSel, tripSel.value && tripSel.value !== "__custom__" ? tripSel.value : "", "🏪 Choose a store…");
   const procStoreSel = document.getElementById("procAddStore");
   if (procStoreSel) populateStoreSelect(procStoreSel, procStoreSel.value === "__custom__" ? "" : procStoreSel.value, "🏪 Store (optional)");
 }
@@ -1850,6 +2160,7 @@ function detectStoreFromText(text) {
     [/\b(qt|quik\s?trip|quick\s?trip)\b/, "QuikTrip (QT)"],
     [/\b(7-?11|7-?eleven|seven\s?eleven)\b/, "7-Eleven"],
     [/\bpet'?s\s?plus\b/, "Pet's Plus"],
+    [/\bvca(\s+animal(\s+hospital)?)?\b/, "VCA Animal Hospital"],
     [/\b(cam|christian\s+assistance)\b/, "Christian Assistance Ministry (CAM)"]
   ];
   for (const [rx, name] of aliases) { if (rx.test(t)) return name; }
@@ -2095,6 +2406,18 @@ let shopTripStoreMetaMap = {
     cardBg: "linear-gradient(135deg, rgba(12, 96, 90, 0.34), rgba(13, 20, 26, 0.94))",
     text: "#ccfbf1"
   },
+  "vca animal hospital": {
+    icon: "🐾", logo: "assets/logos/vca.svg",
+    color: "#0ea5e9", accent: "#2dd4bf", bg: "rgba(14, 165, 233, 0.24)",
+    cardBg: "linear-gradient(135deg, rgba(12, 92, 134, 0.36), rgba(13, 20, 28, 0.94))",
+    text: "#e0f2fe"
+  },
+  "alien smoke and vape": {
+    icon: "👽", logo: "assets/logos/alien-smoke-and-vape.svg",
+    color: "#4ade80", accent: "#22c55e", bg: "rgba(34, 197, 94, 0.22)",
+    cardBg: "linear-gradient(135deg, rgba(16, 108, 54, 0.36), rgba(10, 20, 16, 0.94))",
+    text: "#dcfce7"
+  },
   "vape city": {
     icon: "💨", logo: "assets/logos/vape-city.svg",
     color: "#c084fc", accent: "#22d3ee", bg: "rgba(147, 51, 234, 0.24)",
@@ -2148,34 +2471,53 @@ let shopTripStoreMetaMap = {
     color: "#ef4444", accent: "#fca5a5", bg: "rgba(204, 0, 0, 0.22)",
     cardBg: "linear-gradient(135deg, rgba(142, 16, 24, 0.34), rgba(20, 14, 22, 0.94))",
     text: "#fee2e2"
+  },
+  "miscellaneous": {
+    icon: "🎒", logo: "assets/logos/miscellaneous.svg",
+    color: "#e8c05c", accent: "#f8dfa0", bg: "rgba(232, 192, 92, 0.20)",
+    cardBg: "linear-gradient(135deg, rgba(120, 92, 26, 0.34), rgba(16, 18, 28, 0.95))",
+    text: "#fef3c7"
   }
 };
 function getShopStoreMeta(storeName) {
   const k = String(storeName || "").trim().toLowerCase();
   if (shopTripStoreMetaMap[k]) return shopTripStoreMetaMap[k];
-  if (/^h-?e-?b/.test(k)) return shopTripStoreMetaMap["h-e-b"];
-  if (/walmart/.test(k)) return shopTripStoreMetaMap["walmart"];
-  if (/amazon/.test(k)) return shopTripStoreMetaMap["amazon / online"];
-  if (/o'?reilly/.test(k)) return shopTripStoreMetaMap["o'reilly auto parts"];
-  if (/auto\s?zone/.test(k)) return shopTripStoreMetaMap["autozone"];
-  if (/harbor\s*freight/.test(k)) return shopTripStoreMetaMap["harbor freight"];
-  if (/home\s*depot/.test(k)) return shopTripStoreMetaMap["home depot"];
-  if (/dollar\s*tree/.test(k)) return shopTripStoreMetaMap["dollar tree"];
-  if (/circle\s*k/.test(k)) return shopTripStoreMetaMap["circle k"];
-  if (/(quik\s*trip|quick\s*trip|qt)/.test(k)) return shopTripStoreMetaMap["quiktrip (qt)"];
-  if (/(7-?11|7-?eleven|seven\s*eleven)/.test(k)) return shopTripStoreMetaMap["7-eleven"];
-  if (/shell/.test(k)) return shopTripStoreMetaMap["shell"];
-  if (/petsmart/.test(k)) return shopTripStoreMetaMap["petsmart"];
-  if (/petco/.test(k)) return shopTripStoreMetaMap["petco"];
-  if (/pet'?s\s*plus/.test(k)) return shopTripStoreMetaMap["pet's plus"];
-  if (/vape\s*city/.test(k)) return shopTripStoreMetaMap["vape city"];
-  if (/(cam|christian\s+assistance)/.test(k)) return shopTripStoreMetaMap["christian assistance ministry (cam)"];
-  if (/citi\s*trends/.test(k)) return shopTripStoreMetaMap["citi trends"];
-  if (/target/.test(k)) return shopTripStoreMetaMap["target"];
-  if (/lowe'?s/.test(k)) return shopTripStoreMetaMap["lowe's"];
-  if (/costco/.test(k)) return shopTripStoreMetaMap["costco"];
-  if (/walgreens/.test(k)) return shopTripStoreMetaMap["walgreens"];
-  if (/cvs/.test(k)) return shopTripStoreMetaMap["cvs"];
+  if (/^h-?e-?b\b/.test(k)) return shopTripStoreMetaMap["h-e-b"];
+  if (/\bwalmart\b/.test(k)) return shopTripStoreMetaMap["walmart"];
+  if (/\bamazon\b/.test(k)) return shopTripStoreMetaMap["amazon / online"];
+  if (/\bo'?reilly\b/.test(k)) return shopTripStoreMetaMap["o'reilly auto parts"];
+  if (/\bauto\s?zone\b/.test(k)) return shopTripStoreMetaMap["autozone"];
+  if (/\bharbor\s*freight\b/.test(k)) return shopTripStoreMetaMap["harbor freight"];
+  if (/\bhome\s*depot\b/.test(k)) return shopTripStoreMetaMap["home depot"];
+  if (/\bdollar\s*tree\b/.test(k)) return shopTripStoreMetaMap["dollar tree"];
+  if (/\bcircle\s*k\b/.test(k)) return shopTripStoreMetaMap["circle k"];
+  if (/\b(quik\s*trip|quick\s*trip|qt)\b/.test(k)) return shopTripStoreMetaMap["quiktrip (qt)"];
+  if (/\b(7-?11|7-?eleven|seven\s*eleven)\b/.test(k)) return shopTripStoreMetaMap["7-eleven"];
+  if (/\bshell\b/.test(k)) return shopTripStoreMetaMap["shell"];
+  if (/\bpetsmart\b/.test(k)) return shopTripStoreMetaMap["petsmart"];
+  if (/\bpetco\b/.test(k)) return shopTripStoreMetaMap["petco"];
+  if (/\bpet'?s\s*plus\b/.test(k)) return shopTripStoreMetaMap["pet's plus"];
+  if (/\bvca(\s+animal(\s+hospital)?)?\b/.test(k)) return shopTripStoreMetaMap["vca animal hospital"];
+  if (/\balien\s*smoke(\s*(and|&)\s*vape)?\b/.test(k)) return shopTripStoreMetaMap["alien smoke and vape"];
+  if (/\bvape\s*city\b/.test(k)) return shopTripStoreMetaMap["vape city"];
+  if (/\b(cam|christian\s+assistance)\b/.test(k)) return shopTripStoreMetaMap["christian assistance ministry (cam)"];
+  if (/\bciti\s*trends\b/.test(k)) return shopTripStoreMetaMap["citi trends"];
+  if (/\btarget\b/.test(k)) return shopTripStoreMetaMap["target"];
+  if (/\blowe'?s\b/.test(k)) return shopTripStoreMetaMap["lowe's"];
+  if (/\bcostco\b/.test(k)) return shopTripStoreMetaMap["costco"];
+  if (/\bwalgreens\b/.test(k)) return shopTripStoreMetaMap["walgreens"];
+  if (/\bcvs\b/.test(k)) return shopTripStoreMetaMap["cvs"];
+  if (/^misc(ellaneous)?\b/.test(k)) return shopTripStoreMetaMap["miscellaneous"];
+  const customColors = loadCustomStoreColors();
+  const cHex = customColors[k];
+  if (cHex) {
+    return {
+      icon: "🏪", logo: "", color: cHex, accent: cHex,
+      bg: "color-mix(in srgb, " + cHex + " 22%, transparent)",
+      cardBg: "linear-gradient(135deg, color-mix(in srgb, " + cHex + " 32%, rgba(12, 16, 28, 0.94)), rgba(14, 18, 30, 0.95))",
+      text: "#f8fafc"
+    };
+  }
   return {
     icon: "🏪", logo: "", color: "#e8c05c", accent: "#f8dfa0",
     bg: "rgba(232, 192, 92, 0.18)",
@@ -2246,6 +2588,10 @@ function syncShopTripEditBarUI() {
 function openShopTripOverlay(storeName, opts) {
   const cleanStore = String(storeName || "").trim();
   if (!cleanStore) return;
+  if (typeof window.openStoreListDrawer === "function") {
+    window.openStoreListDrawer(cleanStore);
+    return;
+  }
   const ov = document.getElementById("shopTripOverlay");
   const wantEdit = Boolean(opts && opts.openEditBar);
   activeShopTripTodoId = (opts && opts.tripTodoId) ? String(opts.tripTodoId) : "";
@@ -2622,25 +2968,117 @@ function renderShopTripOverlay() {
 (function bindShopTripUI() {
   refreshAllStoreDropdowns();
   const tripSel = document.getElementById("todoAddTripSel");
+  const modeTaskBtn = document.getElementById("todoModeTaskBtn");
+  const modeStoreBtn = document.getElementById("todoModeStoreBtn");
+  const taskMetaRow = document.getElementById("todoTaskMetaRow");
+  const storeMetaRow = document.getElementById("todoStoreMetaRow");
+  const createToggleBtn = document.getElementById("todoCreateStoreToggleBtn");
+  const cCancelBtn = document.getElementById("todoCustomStoreCancelBtn");
+  const cColorInp = document.getElementById("todoCustomStoreColor");
+  const planToggleBtn = document.getElementById("todoStorePlanToggle");
+  const openDrawerBtn = document.getElementById("todoDockOpenDrawerBtn");
+  const logoPrevEl = document.getElementById("todoStoreLogoPreview");
+
+  const setTodoAddMode = (mode) => {
+    todoAddDialogMode = mode === "store" ? "store" : "task";
+    const isStore = todoAddDialogMode === "store";
+    if (modeTaskBtn) {
+      modeTaskBtn.classList.toggle("is-active", !isStore);
+      modeTaskBtn.setAttribute("aria-selected", String(!isStore));
+    }
+    if (modeStoreBtn) {
+      modeStoreBtn.classList.toggle("is-active", isStore);
+      modeStoreBtn.setAttribute("aria-selected", String(isStore));
+    }
+    if (taskMetaRow) taskMetaRow.classList.toggle("hidden", isStore);
+    if (storeMetaRow) storeMetaRow.classList.toggle("hidden", !isStore);
+    syncUnifiedStoreUI();
+  };
+  window.setTodoAddMode = setTodoAddMode;
+
   const syncUnifiedStoreUI = () => {
-    const v = tripSel ? tripSel.value : "";
+    const isStore = todoAddDialogMode === "store";
+    const v = (isStore && tripSel) ? tripSel.value : "";
     const cRow = document.getElementById("todoCustomStoreRow");
     const cIn = document.getElementById("todoCustomStoreInput");
     const amtIn = document.getElementById("todoTripAddAmt");
-    const hasStore = Boolean(v && v !== "__custom__");
-    if (cRow) cRow.classList.toggle("hidden", v !== "__custom__");
+    const hasStore = Boolean(isStore && v && v !== "__custom__");
+    const showCreate = Boolean(isStore && v === "__custom__");
+    if (cRow) cRow.classList.toggle("hidden", !showCreate);
+    if (createToggleBtn) createToggleBtn.setAttribute("aria-expanded", String(showCreate));
     if (amtIn) {
-      amtIn.classList.toggle("hidden", !hasStore);
-      if (!hasStore) amtIn.value = "";
+      amtIn.classList.toggle("hidden", !isStore);
+      if (!isStore) amtIn.value = "";
+    }
+    if (logoPrevEl) {
+      logoPrevEl.innerHTML = "";
+      if (hasStore) {
+        const sm = getShopStoreMeta(v);
+        if (sm && sm.logo && typeof window.buildFixedLogoBox === "function") {
+          logoPrevEl.appendChild(window.buildFixedLogoBox(sm, v, 26));
+        } else {
+          logoPrevEl.textContent = (sm && sm.icon) || "🏪";
+        }
+      } else {
+        logoPrevEl.textContent = "🏪";
+      }
     }
     if (todoAddInput) {
-      todoAddInput.placeholder = hasStore
-        ? ("Item for " + v + " (optional)...")
-        : "Add a new To-Do item...";
+      todoAddInput.placeholder = isStore
+        ? (hasStore ? ("Item for " + v + " (optional)...") : "Pick a store below, then type an item...")
+        : "Add a new To-Do task...";
     }
     if (typeof renderTodoDockTripPreview === "function") renderTodoDockTripPreview(hasStore ? v : "");
-    if (v === "__custom__" && cIn) setTimeout(() => { try { cIn.focus(); } catch (e) {} }, 20);
+    if (showCreate && cIn) setTimeout(() => { try { cIn.focus(); } catch (e) {} }, 20);
   };
+
+  if (modeTaskBtn) modeTaskBtn.addEventListener("click", (ev) => { ev.stopPropagation(); setTodoAddMode("task"); });
+  if (modeStoreBtn) modeStoreBtn.addEventListener("click", (ev) => { ev.stopPropagation(); setTodoAddMode("store"); });
+  if (createToggleBtn) {
+    createToggleBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (!tripSel) return;
+      tripSel.value = (tripSel.value === "__custom__") ? "" : "__custom__";
+      syncUnifiedStoreUI();
+    });
+  }
+  if (cCancelBtn) {
+    cCancelBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (tripSel && tripSel.value === "__custom__") tripSel.value = "";
+      syncUnifiedStoreUI();
+    });
+  }
+  if (planToggleBtn) {
+    planToggleBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      todoStoreRunPlanned = !todoStoreRunPlanned;
+      planToggleBtn.classList.toggle("is-planned", todoStoreRunPlanned);
+      planToggleBtn.classList.toggle("is-uncounted", !todoStoreRunPlanned);
+      planToggleBtn.setAttribute("aria-pressed", String(todoStoreRunPlanned));
+      planToggleBtn.textContent = todoStoreRunPlanned ? "✓ Planned (Counted)" : "○ Uncounted / As-Needed";
+    });
+  }
+  if (openDrawerBtn) {
+    openDrawerBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const st = tripSel ? tripSel.value : "";
+      if (st && st !== "__custom__" && typeof window.openStoreListDrawer === "function") {
+        window.openStoreListDrawer(st);
+      }
+    });
+  }
+  const swatchBar = document.getElementById("todoCustomStoreSwatches");
+  if (swatchBar && cColorInp) {
+    swatchBar.querySelectorAll(".todo-swatch-btn").forEach((sw) => {
+      sw.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const col = sw.dataset.color || "#38bdf8";
+        cColorInp.value = col;
+        swatchBar.querySelectorAll(".todo-swatch-btn").forEach((b) => b.classList.toggle("is-selected", b === sw));
+      });
+    });
+  }
   function renderTodoDockTripPreview(storeName) {
     const box = document.getElementById("todoDockTripPreview");
     const titleEl = document.getElementById("todoDockTripPrevTitle");
@@ -2723,12 +3161,14 @@ function renderShopTripOverlay() {
   const cInput = document.getElementById("todoCustomStoreInput");
   const commitInlineCustomStore = () => {
     if (!cInput) return "";
-    const added = addCustomStore(cInput.value);
+    const added = addCustomStore(cInput.value, cColorInp ? cColorInp.value : "");
     if (!added) return "";
     cInput.value = "";
     refreshAllStoreDropdowns();
     if (tripSel) tripSel.value = added;
+    if (typeof window.renderStoreRunsBars === "function") window.renderStoreRunsBars();
     syncUnifiedStoreUI();
+    if (typeof showActionToast === "function") showActionToast('Created store "' + added + '"', null, null);
     return added;
   };
   if (cSaveBtn) cSaveBtn.addEventListener("click", (ev) => { ev.stopPropagation(); commitInlineCustomStore(); });
@@ -2765,6 +3205,7 @@ function renderShopTripOverlay() {
       ev.stopPropagation();
       if (!detectedStore) return;
       const st = detectedStore;
+      setTodoAddMode("store");
       if (tripSel) tripSel.value = st;
       if (todoAddInput.value.trim().toLowerCase() === st.toLowerCase()) todoAddInput.value = "";
       detectBar.classList.add("hidden");
@@ -3239,6 +3680,7 @@ const TODO_ZONES = [
   { key: "garage",   label: "🔧 Garage / Car" }
 ];
 let activeTodoZoneFilter = "all";
+window.getActiveTodoZoneFilter = function () { return activeTodoZoneFilter; };
 
 function inferTodoZone(item) {
   const s = String((item && item.text) || "").toLowerCase();

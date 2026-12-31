@@ -372,7 +372,7 @@ function sendGarageNodeToBudget(node) {
   const live = getGarageNodeLive(node);
   const existing = getLinkedProcForGarageNode(node);
   if (existing) {
-    showActionToast('"' + node.shortLabel + '" is already in Budget → Procurement', "View Procurement →", () => {
+    showActionToast('"' + node.shortLabel + '" is already in Store Trips', "View Store Trips →", () => {
       showScreen("budget", true);
       if (typeof setBudgetSubView === "function") setBudgetSubView("procurement");
     });

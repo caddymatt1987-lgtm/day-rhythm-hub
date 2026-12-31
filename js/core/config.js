@@ -1,8 +1,8 @@
-/* Day Rhythm Hub v4.6.8 — Core Configuration, Version & Storage Keys */
+/* Day Rhythm Hub v4.6.14 — Core Configuration, Version & Storage Keys */
 "use strict";
 
-const APP_VERSION = "4.6.8";
-const NEWS_FOCUS_URL = "https://caddymatt1987-lgtm.github.io/news-focus/?v=1.0.0";
+const APP_VERSION = "4.6.29";
+const NEWS_FOCUS_URL = "./news-focus/index.html";
 
 function isExtraOrSpecialItem(item) {
   if (!item) return false;
@@ -27,14 +27,6 @@ const TAB_META = {
     completeText: "Morning Charge-Up Complete ✨",
     placeholder: "Add a morning task..."
   },
-  midday: {
-    name: "Midday",
-    emoji: "🕰️",
-    subLabel: "Midday check-in • Work & days off",
-    progressTitle: "Midday Check-In",
-    completeText: "Midday Check-In Complete ✨",
-    placeholder: "Add a midday task..."
-  },
   evening: {
     name: "Evening",
     emoji: "🌗",
@@ -54,9 +46,8 @@ const TAB_META = {
 };
 
 const NEEDLE_POS = {
-  morning: 16.6667,
-  midday: 50,
-  evening: 83.3333
+  morning: 25,
+  evening: 75
 };
 
 const FREQ_LABELS = {
@@ -104,21 +95,18 @@ function getLeaveBgDataUri(mode) {
 
 const TAB_CATEGORIES = {
   morning: [
-    { key: "start_faith", label: "Start & Faith" },
-    { key: "pets", label: "Pets" },
-    { key: "kitchen_prep", label: "Kitchen & Prep" },
-    { key: "custom", label: "From Calendar" }
-  ],
-  midday: [
-    { key: "quick_reset", label: "Quick Reset" },
-    { key: "custom", label: "From Calendar" }
+    { key: "personal", label: "✨ Personal & Meds" },
+    { key: "faith", label: "📖 Faith & Study" },
+    { key: "pets", label: "🐾 Pets" },
+    { key: "home", label: "🏠 Home & Kitchen" },
+    { key: "custom", label: "📅 From Calendar" }
   ],
   evening: [
-    { key: "reset", label: "Reset" },
-    { key: "pets", label: "Pets" },
-    { key: "unwind", label: "Unwind" },
-    { key: "bedtime", label: "Bedtime" },
-    { key: "custom", label: "From Calendar" }
+    { key: "home", label: "🏠 Home & Reset" },
+    { key: "pets", label: "🐾 Pets" },
+    { key: "faith", label: "📖 Faith & Study" },
+    { key: "personal", label: "✨ Personal & Bedtime" },
+    { key: "custom", label: "📅 From Calendar" }
   ]
 };
 
@@ -132,16 +120,15 @@ const EXTRAS_CATEGORIES = [
 ];
 
 const BUILTIN_CAT_MAP = {
-  m1: "start_faith", m2: "start_faith", m3: "start_faith",
+  m1: "personal", m2: "personal", m3: "faith",
   m4: "pets", m5: "pets",
-  m6: "kitchen_prep", m7: "kitchen_prep", m8: "kitchen_prep",
-  d1_v3: "quick_reset", d2_v3: "quick_reset", d3_v3: "quick_reset",
-  e1: "reset", e2: "reset",
+  m6: "home", m7: "home", m8: "personal",
+  e1: "home", e2: "home",
   e3: "pets", e4: "pets",
-  e5: "unwind", e6: "unwind",
-  e7: "bedtime", e8: "bedtime",
+  e5: "personal", e6: "faith",
+  e7: "personal", e8: "personal", e9_whitening_nw: "personal",
   s_mwf1: "pets", s_mwf2: "pets", s_mf1: "pets",
-  s_sat1: "pets", s_sat3: "pets", s_sat4: "pets", s_sat2: "pets", s_sun1: "pets",
+  s_sat1: "pets", s_sat3: "pets", s_sat4: "pets", s_sat2: "pets", s_sat5: "pets", s_sat6: "pets", s_sun1: "pets",
   s_sun3: "self_home", s_sun4: "self_home", s_sun7: "self_home",
   s_sun6: "car",
   s_mwf3: "faith_family", s_sun2: "faith_family", s_sun5: "faith_family"
@@ -149,53 +136,48 @@ const BUILTIN_CAT_MAP = {
 
 const DEFAULT_ITEMS = {
   morning: [
-    { id: "m1", emoji: "⚡", text: "Wake up & caffeine", checked: false, custom: false, cat: "start_faith" },
-    { id: "m2_a_dena", emoji: "💊", text: "Denamarin (Liver)", checked: false, custom: false, cat: "start_faith", medGroup: "morning_annie", medKey: "annie_denamarin" },
-    { id: "m2_a_dasu", emoji: "💊", text: "Dasuquin (Joints)", checked: false, custom: false, cat: "start_faith", medGroup: "morning_annie", medKey: "annie_dasuquin" },
-    { id: "m2_a_lig", emoji: "💊", text: "Lignan and Melatonin", checked: false, custom: false, cat: "start_faith", medGroup: "morning_annie", medKey: "annie_lignans" },
-    { id: "m2_a_cbd", emoji: "💧", text: "CBD Oil", checked: false, custom: false, cat: "start_faith", medGroup: "morning_annie", medKey: "annie_cbd" },
-    { id: "m2_a_gaba", emoji: "💊", text: "Gabapentin (Nerves)", checked: false, custom: false, cat: "start_faith", medGroup: "morning_annie", medKey: "annie_gabapentin" },
-    { id: "m2_m_olme", emoji: "💊", text: "Olmesartan", checked: false, custom: false, cat: "start_faith", medGroup: "morning_me", medKey: "me_olmesartan", outOfStock: true },
-    { id: "m2_m_fina", emoji: "💊", text: "Finasteride", checked: false, custom: false, cat: "start_faith", medGroup: "morning_me", medKey: "me_finasteride" },
-    { id: "m2_m_busp", emoji: "💊", text: "Buspar", checked: false, custom: false, cat: "start_faith", medGroup: "morning_me", medKey: "me_buspar" },
-    { id: "m2_m_hair", emoji: "🧴", text: "Hair Tonic", checked: false, custom: false, cat: "start_faith", medGroup: "morning_me", medKey: "me_hair_tonic" },
-    { id: "m3", emoji: "📖", text: "Scripture (Bible Plan, prayer, notes)", checked: false, custom: false, cat: "start_faith" },
+    { id: "m1", emoji: "⚡", text: "Wake up & caffeine", checked: false, custom: false, cat: "personal" },
+    { id: "m2_a_dena", emoji: "💊", text: "Denamarin (Liver)", checked: false, custom: false, cat: "personal", medGroup: "morning_annie", medKey: "annie_denamarin" },
+    { id: "m2_a_dasu", emoji: "💊", text: "Dasuquin (Joints)", checked: false, custom: false, cat: "personal", medGroup: "morning_annie", medKey: "annie_dasuquin" },
+    { id: "m2_a_lig", emoji: "💊", text: "Lignan and Melatonin", checked: false, custom: false, cat: "personal", medGroup: "morning_annie", medKey: "annie_lignans" },
+    { id: "m2_a_cbd", emoji: "💧", text: "CBD Oil", checked: false, custom: false, cat: "personal", medGroup: "morning_annie", medKey: "annie_cbd" },
+    { id: "m2_a_gaba", emoji: "💊", text: "Gabapentin (Nerves)", checked: false, custom: false, cat: "personal", medGroup: "morning_annie", medKey: "annie_gabapentin" },
+    { id: "m2_m_olme", emoji: "💊", text: "Olmesartan", checked: false, custom: false, cat: "personal", medGroup: "morning_me", medKey: "me_olmesartan", outOfStock: true },
+    { id: "m2_m_fina", emoji: "💊", text: "Finasteride", checked: false, custom: false, cat: "personal", medGroup: "morning_me", medKey: "me_finasteride" },
+    { id: "m2_m_busp", emoji: "💊", text: "Buspar", checked: false, custom: false, cat: "personal", medGroup: "morning_me", medKey: "me_buspar" },
+    { id: "m2_m_hair", emoji: "🧴", text: "Hair Tonic", checked: false, custom: false, cat: "personal", medGroup: "morning_me", medKey: "me_hair_tonic" },
+    { id: "m3", emoji: "📖", text: "Scripture (Bible Plan, prayer, notes)", checked: false, custom: false, cat: "faith" },
     { id: "m4", emoji: "🍽️", text: "Feed Annie & Pebbles", checked: false, custom: false, cat: "pets", petGroup: "annie_pebbles" },
     { id: "m5", emoji: "🐾", text: "Walk Annie", checked: false, custom: false, cat: "pets", petGroup: "annie_pebbles" },
     { id: "m4_aquatic", emoji: "🐠", text: "Feed fish / aquatic tank", checked: false, custom: false, cat: "pets", petGroup: "aquatic" },
     { id: "m4_toads_water", emoji: "💧", text: "Change water", checked: false, custom: false, cat: "pets", petGroup: "toads" },
     { id: "m4_toads", emoji: "🦗", text: "Feed Poppy & Dozer", checked: false, custom: false, cat: "pets", petGroup: "toads", freq: "mf" },
     { id: "m4_rocko_mist", emoji: "💦", text: "Mist enclosure", checked: false, custom: false, cat: "pets", petGroup: "rocko" },
-    { id: "m6", emoji: "🍳", text: "Cook breakfast & lunch", checked: false, custom: false, cat: "kitchen_prep" },
-    { id: "m7", emoji: "✨", text: "Clean up area", checked: false, custom: false, cat: "kitchen_prep" },
-    { id: "m8", emoji: "🫧", text: "Sink: teeth, contacts, hair, beard", checked: false, custom: false, cat: "kitchen_prep" }
-  ],
-  midday: [
-    { id: "d1_v3", emoji: "💊", text: "Take Buspar", checked: false, custom: false, cat: "quick_reset" },
-    { id: "d2_v3", emoji: "💬", text: "Check messages", checked: false, custom: false, cat: "quick_reset" },
-    { id: "d3_v3", emoji: "🪥", text: "Brush teeth", checked: false, custom: false, cat: "quick_reset" }
+    { id: "m6", emoji: "🍳", text: "Cook breakfast & lunch", checked: false, custom: false, cat: "home" },
+    { id: "m7", emoji: "✨", text: "Clean up area", checked: false, custom: false, cat: "home" },
+    { id: "m8", emoji: "🫧", text: "Sink: teeth, contacts, hair, beard", checked: false, custom: false, cat: "personal" }
   ],
   evening: [
-    { id: "e1", emoji: "🏠", text: "Bring inside what belongs", checked: false, custom: false, cat: "reset" },
-    { id: "e2", emoji: "🧹", text: "Clean up room & dishes", checked: false, custom: false, cat: "reset" },
+    { id: "e1", emoji: "🏠", text: "Bring inside what belongs", checked: false, custom: false, cat: "home" },
+    { id: "e2", emoji: "🧹", text: "Clean up room & dishes", checked: false, custom: false, cat: "home" },
     { id: "e3", emoji: "🍽️", text: "Feed Annie & Pebbles", checked: false, custom: false, cat: "pets", petGroup: "annie_pebbles" },
     { id: "e4", emoji: "🐕", text: "Walk Annie", checked: false, custom: false, cat: "pets", petGroup: "annie_pebbles" },
     { id: "e3_aquatic", emoji: "🐠", text: "Feed fish / aquatic tank", checked: false, custom: false, cat: "pets", petGroup: "aquatic" },
     { id: "e3_rocko", emoji: "🦎", text: "Feed Rocko", checked: false, custom: false, cat: "pets", petGroup: "rocko", freq: "mwfsun" },
-    { id: "e5", emoji: "🎨", text: "Hobby (car, calligraphy, gaming, music, or news)", checked: false, custom: false, cat: "unwind" },
-    { id: "e6", emoji: "🕯️", text: "Scripture (quick read)", checked: false, custom: false, cat: "unwind" },
-    { id: "e7", emoji: "🌙", text: "Sink: teeth, contacts, hair, beard", checked: false, custom: false, cat: "bedtime" },
-    { id: "e9_whitening_nw", emoji: "😁", text: "Teeth whitening strips (Next Week: Dec 27 – Jan 3)", checked: false, custom: false, cat: "bedtime" },
-    { id: "e8_a_vetm", emoji: "💊", text: "Vetmedin (Heart)", checked: false, custom: false, cat: "bedtime", medGroup: "night_annie", medKey: "annie_vetmedin" },
-    { id: "e8_a_urso", emoji: "💊", text: "Ursodiol (Gallbladder)", checked: false, custom: false, cat: "bedtime", medGroup: "night_annie", medKey: "annie_ursodiol" },
-    { id: "e8_a_lig", emoji: "💊", text: "Lignans and Melatonin", checked: false, custom: false, cat: "bedtime", medGroup: "night_annie", medKey: "annie_lignans" },
-    { id: "e8_a_gaba", emoji: "💊", text: "Gabapentin", checked: false, custom: false, cat: "bedtime", medGroup: "night_annie", medKey: "annie_gabapentin" },
-    { id: "e8_a_cbd", emoji: "💧", text: "CBD Oil", checked: false, custom: false, cat: "bedtime", medGroup: "night_annie", medKey: "annie_cbd" },
-    { id: "e8_m_meto", emoji: "💊", text: "Metoprolol", checked: false, custom: false, cat: "bedtime", medGroup: "night_me", medKey: "me_metoprolol", outOfStock: true },
-    { id: "e8_m_sert", emoji: "💊", text: "Sertraline", checked: false, custom: false, cat: "bedtime", medGroup: "night_me", medKey: "me_sertraline" },
-    { id: "e8_m_busp", emoji: "💊", text: "Buspar", checked: false, custom: false, cat: "bedtime", medGroup: "night_me", medKey: "me_buspar" },
-    { id: "e8_m_omep", emoji: "💊", text: "Omeprazole", checked: false, custom: false, cat: "bedtime", medGroup: "night_me", medKey: "me_omeprazole" },
-    { id: "e8_m_hair", emoji: "🧴", text: "Hair Tonic", checked: false, custom: false, cat: "bedtime", medGroup: "night_me", medKey: "me_hair_tonic" }
+    { id: "e5", emoji: "🎨", text: "Hobby (car, calligraphy, gaming, music, or news)", checked: false, custom: false, cat: "personal" },
+    { id: "e6", emoji: "🕯️", text: "Scripture (quick read)", checked: false, custom: false, cat: "faith" },
+    { id: "e7", emoji: "🌙", text: "Sink: teeth, contacts, hair, beard", checked: false, custom: false, cat: "personal" },
+    { id: "e9_whitening_nw", emoji: "😁", text: "Teeth whitening strips (Next Week: Dec 27 – Jan 3)", checked: false, custom: false, cat: "personal" },
+    { id: "e8_a_vetm", emoji: "💊", text: "Vetmedin (Heart)", checked: false, custom: false, cat: "personal", medGroup: "night_annie", medKey: "annie_vetmedin" },
+    { id: "e8_a_urso", emoji: "💊", text: "Ursodiol (Gallbladder)", checked: false, custom: false, cat: "personal", medGroup: "night_annie", medKey: "annie_ursodiol" },
+    { id: "e8_a_lig", emoji: "💊", text: "Lignans and Melatonin", checked: false, custom: false, cat: "personal", medGroup: "night_annie", medKey: "annie_lignans" },
+    { id: "e8_a_gaba", emoji: "💊", text: "Gabapentin", checked: false, custom: false, cat: "personal", medGroup: "night_annie", medKey: "annie_gabapentin" },
+    { id: "e8_a_cbd", emoji: "💧", text: "CBD Oil", checked: false, custom: false, cat: "personal", medGroup: "night_annie", medKey: "annie_cbd" },
+    { id: "e8_m_meto", emoji: "💊", text: "Metoprolol", checked: false, custom: false, cat: "personal", medGroup: "night_me", medKey: "me_metoprolol", outOfStock: true },
+    { id: "e8_m_sert", emoji: "💊", text: "Sertraline", checked: false, custom: false, cat: "personal", medGroup: "night_me", medKey: "me_sertraline" },
+    { id: "e8_m_busp", emoji: "💊", text: "Buspar", checked: false, custom: false, cat: "personal", medGroup: "night_me", medKey: "me_buspar" },
+    { id: "e8_m_omep", emoji: "💊", text: "Omeprazole", checked: false, custom: false, cat: "personal", medGroup: "night_me", medKey: "me_omeprazole" },
+    { id: "e8_m_hair", emoji: "🧴", text: "Hair Tonic", checked: false, custom: false, cat: "personal", medGroup: "night_me", medKey: "me_hair_tonic" }
   ],
   leave: [
     { id: "l3", emoji: "🪥", text: "Brush teeth", checked: false, custom: false, group: "actions" },
@@ -244,7 +226,9 @@ const DEFAULT_SPECIALS = [
   { id: "s_sat1", emoji: "🚗", text: "Annie road trip", checked: false, custom: false, freq: "sat", cat: "pets" },
   { id: "s_sat3", emoji: "✂️", text: "Trim Annie's nails", checked: false, custom: false, freq: "sat", cat: "pets" },
   { id: "s_sat4", emoji: "💊", text: "Refill Annie's med container & check med supply", checked: false, custom: false, freq: "sat", cat: "pets" },
-  { id: "s_sat2", emoji: "🛁", text: "Annie bath", checked: false, custom: false, freq: "sat_biweekly", cat: "pets" },
+  { id: "s_sat2", emoji: "🛁", text: "Annie bath", checked: false, custom: false, freq: "sat", cat: "pets" },
+  { id: "s_sat5", emoji: "💧", text: "Change water for Rocko", checked: false, custom: false, freq: "sat", cat: "pets" },
+  { id: "s_sat6", emoji: "🐸", text: "Change water for the toads", checked: false, custom: false, freq: "sat", cat: "pets" },
   { id: "s_sun1", emoji: "🐠", text: "Aquarium water change 50%", checked: false, custom: false, freq: "sun", cat: "pets" },
   // Self & Home
   { id: "s_sun3", emoji: "🧺", text: "Laundry", checked: false, custom: false, freq: "sun", cat: "self_home" },
@@ -410,7 +394,7 @@ function saveHistorySnapshot(dayKey, srcItems, srcSpecials) {
   if (!dayKey || !srcItems) return;
   try {
     const hist = loadHistoryMap();
-    const tabs = ["morning", "midday", "evening", "leave"];
+    const tabs = ["morning", "evening", "leave"];
     const itemsCopy = {};
     const counts = {};
     for (const k of tabs) {
@@ -421,7 +405,7 @@ function saveHistorySnapshot(dayKey, srcItems, srcSpecials) {
       counts[k] = { done: coreList.filter((i) => i.checked).length, total: coreList.length };
     }
     const inlineExtras = [];
-    for (const k of ["morning", "midday", "evening"]) {
+    for (const k of ["morning", "evening"]) {
       for (const it of (itemsCopy[k] || [])) {
         if (isExtraOrSpecialItem(it) && (!it.freq || isFreqScheduledForDateKey(it.freq, dayKey))) {
           inlineExtras.push(it);
@@ -504,13 +488,13 @@ function cloneDefaults() {
     activeTab: "morning",
     leaveMode: "general",
     migratedLeaveSplitV1: true,
+    migratedSatWeeklyV4624: true,
     listView: "daily",
     inlineSpecialCollapsed: false,
     motionPaused: false,
     scheduleOverride: "auto",
     items: {
       morning: DEFAULT_ITEMS.morning.map((i) => ({ ...i })),
-      midday: DEFAULT_ITEMS.midday.map((i) => ({ ...i })),
       evening: DEFAULT_ITEMS.evening.map((i) => ({ ...i })),
       leave: DEFAULT_ITEMS.leave.map((i) => ({ ...i })),
       leave_work: DEFAULT_ITEMS.leave_work.map((i) => ({ ...i })),
@@ -530,7 +514,7 @@ function loadState() {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || !parsed.items) return fallback;
 
-    const validTabs = ["morning", "midday", "evening", "leave"];
+    const validTabs = ["morning", "evening", "leave"];
     const activeTab = validTabs.includes(parsed.activeTab) ? parsed.activeTab : "morning";
     const validViews = ["daily", "today-special", "all-scheduled"];
     const listView = validViews.includes(parsed.listView) ? parsed.listView : "daily";
@@ -562,34 +546,6 @@ function loadState() {
       } else {
         items[key] = fallback.items[key];
       }
-    }
-
-    if (Array.isArray(parsed.items.midday)) {
-      if ((parsed.schemaVersion || 1) < 3) {
-        const customMidday = parsed.items.midday
-          .filter((it) => it && it.custom && typeof it.id === "string" && typeof it.text === "string")
-          .map((it) => ({
-            id: it.id,
-            emoji: it.emoji || "✨",
-            text: it.text,
-            checked: Boolean(it.checked),
-            custom: true
-          }));
-        items.midday = DEFAULT_ITEMS.midday.map((i) => ({ ...i })).concat(customMidday);
-      } else {
-        items.midday = parsed.items.midday
-          .filter((it) => it && typeof it.id === "string" && typeof it.text === "string")
-          .map((it) => ({
-            id: it.id,
-            emoji: it.emoji || "✨",
-            text: it.text,
-            checked: Boolean(it.checked),
-            custom: Boolean(it.custom),
-            cat: BUILTIN_CAT_MAP[it.id] || (typeof it.cat === "string" && it.cat ? it.cat : "custom")
-          }));
-      }
-    } else {
-      items.midday = fallback.items.midday;
     }
 
     const leaveMode = ["general", "work", "leaving_work"].includes(parsed.leaveMode) ? parsed.leaveMode : "general";
@@ -673,9 +629,7 @@ function loadState() {
         }));
       if ((parsed.schemaVersion || 1) < 7) {
         for (const sp of specials) {
-          if (sp.id === "s_sat2") {
-            sp.freq = "sat_biweekly";
-          } else if (sp.id === "s_sat3") {
+          if (sp.id === "s_sat2" || sp.id === "s_sat3") {
             sp.freq = "sat";
           }
         }
@@ -690,6 +644,26 @@ function loadState() {
       specials = DEFAULT_SPECIALS.map((i) => ({ ...i })).concat(migratedSpecials);
     }
 
+    // v4.6.24: Ensure all 5 Saturday weekly pet items exist and use freq: "sat"
+    if (!parsed.migratedSatWeeklyV4624) {
+      const satWeeklyDefs = [
+        { id: "s_sat1", emoji: "🚗", text: "Annie road trip", freq: "sat", cat: "pets" },
+        { id: "s_sat3", emoji: "✂️", text: "Trim Annie's nails", freq: "sat", cat: "pets" },
+        { id: "s_sat2", emoji: "🛁", text: "Annie bath", freq: "sat", cat: "pets" },
+        { id: "s_sat5", emoji: "💧", text: "Change water for Rocko", freq: "sat", cat: "pets" },
+        { id: "s_sat6", emoji: "🐸", text: "Change water for the toads", freq: "sat", cat: "pets" }
+      ];
+      satWeeklyDefs.forEach((def) => {
+        const existing = specials.find((s) => s && s.id === def.id);
+        if (existing) {
+          existing.freq = "sat";
+          if (!existing.cat) existing.cat = def.cat;
+        } else {
+          specials.push({ ...def, checked: false, custom: false });
+        }
+      });
+    }
+
     const prevDate = typeof parsed.lastActiveDate === "string" ? parsed.lastActiveDate : null;
     if (prevDate && prevDate !== TODAY.dateKey) {
       saveHistorySnapshot(prevDate, items, specials);
@@ -702,7 +676,7 @@ function loadState() {
         }
         specials = existingToday.specials.map((sp) => ({ ...sp }));
       } else {
-        for (const k of ["morning", "midday", "evening", "leave", "leave_work", "leave_leaving_work"]) {
+        for (const k of ["morning", "evening", "leave", "leave_work", "leave_leaving_work"]) {
           for (const it of (items[k] || [])) {
             it.checked = false;
           }
@@ -721,6 +695,7 @@ function loadState() {
       activeTab,
       leaveMode,
       migratedLeaveSplitV1: true,
+      migratedSatWeeklyV4624: true,
       listView,
       inlineSpecialCollapsed,
       motionPaused,

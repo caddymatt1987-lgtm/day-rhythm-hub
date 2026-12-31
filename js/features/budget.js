@@ -34,9 +34,9 @@ function getBudgetCatMeta(catKey) {
 function makeBaseline(pcId, prefix) {
   return [
     { id: prefix + "_rent", emoji: "🏠", name: "Rent", amount: 310, due: "", note: "Biweekly", cat: "non_negotiable", paycheckId: pcId, paid: false },
-    { id: prefix + "_giv",  emoji: "💙", name: "Giving (Service)", amount: 80, due: "", note: "Per check", cat: "non_negotiable", paycheckId: pcId, paid: false },
-    { id: prefix + "_food", emoji: "🥩", name: "Food", amount: 50, due: "", note: "Per check", cat: "non_negotiable", paycheckId: pcId, paid: false },
-    { id: prefix + "_gas",  emoji: "⛽", name: "Gas", amount: 50, due: "", note: "Per check", cat: "non_negotiable", paycheckId: pcId, paid: false },
+    { id: prefix + "_giv",  emoji: "💙", name: "Giving (Service)", amount: 80, spent: 0, due: "", note: "Per check", cat: "non_negotiable", paycheckId: pcId, paid: false },
+    { id: prefix + "_food", emoji: "🥩", name: "Food", amount: 50, spent: 0, due: "", note: "Per check", cat: "non_negotiable", paycheckId: pcId, paid: false },
+    { id: prefix + "_gas",  emoji: "⛽", name: "Gas", amount: 50, spent: 0, due: "", note: "Per check", cat: "non_negotiable", paycheckId: pcId, paid: false },
     { id: prefix + "_sav",  emoji: "🤑", name: "Savings", amount: 50, due: "", note: "Per check", cat: "savings", paycheckId: pcId, paid: false }
   ];
 }
@@ -45,6 +45,8 @@ function defaultBudgetState() {
   return {
     activePaycheckId: "pc_dec18",
     migratedPendingBacklogV1: true,
+    migratedCalendarAlignV4625: true,
+    migratedAllocationSlidersV4626: true,
     paychecks: [
       { id: "pc_dec18", name: "Dec 18", payDate: "2026-12-18", rate: 18.09, hours: 80, otHours: 16.23, diff50: 11.30, diff25: 35.05, bonus: 169.47, taxPct: 15.7, deduct: 61.97, override: 1622.55, isActual: true },
       { id: "pc_jan1",  name: "Jan 1",  payDate: "2027-01-01", rate: 18.09, hours: 80, otHours: 16, diff50: 0, diff25: 0, bonus: 0, taxPct: 14.5, deduct: 61.97, override: "" },
@@ -57,10 +59,10 @@ function defaultBudgetState() {
     ],
     expenses: [
       // Dec 18 (Active — Food/Gas/Savings $50 each + Rent $310 + Gemini Pro $21.31 = $1,091.31)
-      { id: "d18_food", emoji: "🥩", name: "Food", amount: 50, due: "", note: "Per check", paycheckId: "pc_dec18", paid: false },
-      { id: "d18_gas", emoji: "⛽", name: "Gas", amount: 50, due: "", note: "Per check", paycheckId: "pc_dec18", paid: false },
+      { id: "d18_food", emoji: "🥩", name: "Food", amount: 50, spent: 0, due: "", note: "Per check", paycheckId: "pc_dec18", paid: false },
+      { id: "d18_gas", emoji: "⛽", name: "Gas", amount: 50, spent: 0, due: "", note: "Per check", paycheckId: "pc_dec18", paid: false },
       { id: "d18_sav", emoji: "🤑", name: "Savings", amount: 50, due: "", note: "Per check", paycheckId: "pc_dec18", paid: false },
-      { id: "d18_rent", emoji: "🏠", name: "Rent", amount: 310, due: "", note: "Biweekly", paycheckId: "pc_dec18", paid: false },
+      { id: "d18_rent", emoji: "🏠", name: "Rent", amount: 310, due: "Dec 18", dueDate: "2026-12-18", dueDay: 18, note: "Biweekly", cat: "non_negotiable", paycheckId: "pc_dec18", paid: false },
       { id: "d18_1", emoji: "🐾", name: "Annie's UT Adrenal Panel", amount: 550, due: "", note: "Veterinary care", paycheckId: "pc_dec18", paid: false },
       { id: "d18_2", emoji: "💚", name: "Doctor Refund", amount: 120, due: "", note: "Credit back", paycheckId: "pc_dec18", paid: false, isCredit: true },
       { id: "d18_3", emoji: "🎁", name: "Christmas Presents", amount: 90, due: "", note: "$25 Sezzle down payment • Mom, Jacob, Grandma, and Grandpa", paycheckId: "pc_dec18", paid: false },
@@ -69,42 +71,42 @@ function defaultBudgetState() {
       { id: "d18_7", emoji: "🎨", name: "Practice Vinyl", amount: 0, due: "", note: "Amount TBD", paycheckId: "pc_dec18", paid: false },
       { id: "d18_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "26th", note: "Google AI Pro 5 TB • PNC", dueDay: 26, paycheckId: "pc_dec18", paid: false },
 
-      // Jan 1, 2027 (NO Savings $50; Rent $310 + Dec 25 Progressive LATE + Sezzle $20 + FaithGPT $20 = $1,599.00)
-      { id: "j1_food", emoji: "🥩", name: "Food", amount: 50, due: "", note: "Per check", paycheckId: "pc_jan1", paid: false },
-      { id: "j1_gas", emoji: "⛽", name: "Gas", amount: 50, due: "", note: "Per check", paycheckId: "pc_jan1", paid: false },
-      { id: "j1_piss", emoji: "🧪", name: "Piss", amount: 17, due: "", note: "Core expense", paycheckId: "pc_jan1", paid: false },
-      { id: "j1_giv", emoji: "💙", name: "Giving (Service)", amount: 80, due: "", note: "Per check", cat: "non_negotiable", paycheckId: "pc_jan1", paid: false },
-      { id: "j1_rent", emoji: "🏠", name: "Rent", amount: 310, due: "", note: "Biweekly", paycheckId: "pc_jan1", paid: false },
-      { id: "j1_prog", emoji: "🚘", name: "Progressive", amount: 126, due: "Dec 25", note: "Auto insurance", dueDate: "2026-12-25", dueDay: 25, paycheckId: "pc_jan1", paid: false },
-      { id: "j1_stor", emoji: "📦", name: "Public Storage", amount: 42, due: "1st", note: "Monthly bill", dueDay: 1, paycheckId: "pc_jan1", paid: false },
-      { id: "j1_vca", emoji: "❤️", name: "VCA Care Club", amount: 84, due: "11th", note: "Pet wellness plan", dueDay: 11, paycheckId: "pc_jan1", paid: false },
-      { id: "j1_sez", emoji: "💳", name: "Sezzle Anywhere", amount: 20, due: "11th", note: "Subscription", dueDay: 11, paycheckId: "pc_jan1", paid: false },
-      { id: "j1_fgpt", emoji: "✝️", name: "FaithGPT", amount: 20, due: "1st", note: "Estimated date", dueDay: 1, paycheckId: "pc_jan1", paid: false },
-      { id: "j1_prime", emoji: "📦", name: "Amazon Prime", amount: 14, due: "9th", note: "Membership", dueDay: 9, paycheckId: "pc_jan1", paid: false },
-      { id: "j1_phone", emoji: "📱", name: "Straight Talk", amount: 45, due: "13th", note: "Phone plan", dueDay: 13, paycheckId: "pc_jan1", paid: false },
+      // Jan 1, 2027 (NO Savings $50; Rent $310 + Dec 25 Progressive PAID Dec 28 + Amazon Prime PAID Dec 30 + Sezzle $20; FaithGPT moved to Jan 16)
+      { id: "j1_food", emoji: "🥩", name: "Food", amount: 50, spent: 0, due: "", note: "Per check", cat: "non_negotiable", paycheckId: "pc_jan1", paid: false },
+      { id: "j1_gas", emoji: "⛽", name: "Gas", amount: 50, spent: 0, due: "", note: "Per check", cat: "non_negotiable", paycheckId: "pc_jan1", paid: false },
+      { id: "j1_piss", emoji: "🧪", name: "Piss", amount: 17, due: "", note: "As needed • Alien Smoke and Vape", cat: "personal", tripStore: "Alien Smoke and Vape", store: "Alien Smoke and Vape", isOneOff: true, paycheckId: "pc_jan1", paid: false },
+      { id: "j1_giv", emoji: "💙", name: "Giving (Service)", amount: 80, spent: 0, due: "", note: "Per check", cat: "non_negotiable", paycheckId: "pc_jan1", paid: false },
+      { id: "j1_rent", emoji: "🏠", name: "Rent", amount: 310, due: "Jan 1", dueDate: "2027-01-01", dueDay: 1, note: "Biweekly", cat: "non_negotiable", paycheckId: "pc_jan1", paid: false },
+      { id: "j1_prog", emoji: "🚘", name: "Progressive", amount: 126.91, due: "Dec 25", note: "Auto insurance • Paid Dec 28 (PNC ••4689)", dueDate: "2026-12-25", dueDay: 25, paycheckId: "pc_jan1", paid: true, paidPriorCheck: true, paidAt: "2026-12-28T18:00:00Z" },
+      { id: "j1_stor", emoji: "📦", name: "Public Storage", amount: 42, due: "Jan 1", note: "Monthly bill • Calendar: Jan 1", dueDate: "2027-01-01", dueDay: 1, cat: "bills", paycheckId: "pc_jan1", paid: false },
+      { id: "j1_vca", emoji: "❤️", name: "VCA Care Club", amount: 84, due: "Dec 29", note: "Pet wellness plan • Calendar: Dec 29", dueDate: "2026-12-29", dueDay: 29, cat: "bills", paycheckId: "pc_jan1", paid: false },
+      { id: "j1_sez", emoji: "💳", name: "Sezzle Anywhere", amount: 20, due: "Jan 11", note: "Subscription", dueDate: "2027-01-11", dueDay: 11, cat: "bills", paycheckId: "pc_jan1", paid: false },
+      { id: "j1_prime", emoji: "📦", name: "Amazon Prime", amount: 14, due: "Dec 30", note: "Membership • Paid Dec 30 (Cash App)", dueDate: "2026-12-30", dueDay: 30, cat: "bills", paycheckId: "pc_jan1", paid: true, paidPriorCheck: true, paidAt: "2026-12-30T13:00:00Z" },
+      { id: "j1_phone", emoji: "📱", name: "Straight Talk", amount: 45, due: "Jan 13", note: "Phone plan • Calendar: Jan 13", dueDate: "2027-01-13", dueDay: 13, cat: "bills", paycheckId: "pc_jan1", paid: false },
       { id: "j1_wrap", emoji: "✨", name: "Wrap — First Half", amount: 450, due: "", note: "Savings set-aside", paycheckId: "pc_jan1", paid: false },
       { id: "j1_bud", emoji: "🌿", name: "Bud", amount: 200, due: "", note: "Monthly", paycheckId: "pc_jan1", paid: false },
       { id: "j1_rack", emoji: "🚗", name: "Trunk Rack Down Payment", amount: 50, due: "", note: "Cadillac", paycheckId: "pc_jan1", paid: false },
       { id: "j1_annie", emoji: "🐾", name: "Annie's Heart Meds", amount: 100, due: "", note: "Initial refill (recurring starts Jan 15)", cat: "pets_health", paycheckId: "pc_jan1", paid: false },
 
-      // Jan 15, 2027 (Rent $310; Progressive moved to Jan 29; Gemini Pro $21.31 included = $1,401.31)
+      // Jan 15, 2027 (Rent $310; FaithGPT Jan 16 $20 + Spotify Jan 18 $14 + Gemini Pro Jan 26 $21.31)
       ...makeBaseline("pc_jan15", "j15"),
-      { id: "j15_spot", emoji: "🎵", name: "Spotify", amount: 14, due: "18th", note: "Subscription", dueDay: 18, cat: "bills", paycheckId: "pc_jan15", paid: false },
+      { id: "j15_fgpt", emoji: "✝️", name: "FaithGPT", amount: 20, due: "Jan 16", note: "Monthly subscription", dueDate: "2027-01-16", dueDay: 16, cat: "bills", expenseBucket: "core", paycheckId: "pc_jan15", paid: false },
+      { id: "j15_spot", emoji: "🎵", name: "Spotify", amount: 14, due: "Jan 18", note: "Subscription • Calendar: Jan 18", dueDate: "2027-01-18", dueDay: 18, cat: "bills", paycheckId: "pc_jan15", paid: false },
       { id: "j15_annie", emoji: "🐾", name: "Annie's Meds", amount: 100, due: "", note: "Monthly recurring • opposite Bud check", cat: "pets_health", paycheckId: "pc_jan15", paid: false },
-      { id: "j15_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "26th", note: "Google AI Pro 5 TB • PNC", dueDay: 26, paycheckId: "pc_jan15", paid: false },
+      { id: "j15_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "Jan 26", note: "Google AI Pro 5 TB ($19.99+tax) • First charge Jan 26 • PNC", dueDate: "2027-01-26", dueDay: 26, cat: "bills", paycheckId: "pc_jan15", paid: false },
       { id: "j15_amz", emoji: "📦", name: "Amazon", amount: 16, due: "24th", note: "Monthly bill", dueDay: 24, paycheckId: "pc_jan15", paid: false },
       { id: "j15_wrap2", emoji: "✨", name: "Wrap — Second Half", amount: 450, due: "", note: "Savings set-aside", paycheckId: "pc_jan15", paid: false },
       { id: "j15_oil", emoji: "🛢️", name: "Oil Change", amount: 80, due: "", note: "Maintenance", paycheckId: "pc_jan15", paid: false },
       { id: "j15_cam", emoji: "📹", name: "Rearview Mirror Camera", amount: 130, due: "", note: "Upgrade", paycheckId: "pc_jan15", paid: false },
       { id: "j15_eng", emoji: "🔧", name: "Engine & Cooling Parts", amount: 150, due: "", note: "Upper radiator hose, coolant tensioner, water pump belt, valve cover gasket, and torque strut mounts", paycheckId: "pc_jan15", paid: false },
 
-      // Jan 29, 2027 (Core $748 incl. Rent $310 + Jan 25 Progressive LATE + Sezzle $20 + FaithGPT $20; Planned $1,250 -> $1,998)
+      // Jan 29, 2027 (Core incl. Rent $310 + Jan 25 Progressive + Jan 29 VCA $84 + Sezzle $20 + Amazon Prime Jan 30; Planned $1,250)
       ...makeBaseline("pc_jan29", "j29"),
       { id: "j29_prog", emoji: "🚘", name: "Progressive", amount: 126, due: "Jan 25", note: "Auto insurance", dueDate: "2027-01-25", dueDay: 25, paycheckId: "pc_jan29", paid: false },
       { id: "j29_stor", emoji: "📦", name: "Public Storage", amount: 42, due: "1st", note: "Monthly bill", dueDay: 1, paycheckId: "pc_jan29", paid: false },
       { id: "j29_sez", emoji: "💳", name: "Sezzle Anywhere", amount: 20, due: "11th", note: "Subscription", dueDay: 11, paycheckId: "pc_jan29", paid: false },
-      { id: "j29_fgpt", emoji: "✝️", name: "FaithGPT", amount: 20, due: "1st", note: "Estimated date", dueDay: 1, paycheckId: "pc_jan29", paid: false },
-      { id: "j29_prime", emoji: "📦", name: "Amazon Prime", amount: 14, due: "9th", note: "Membership", dueDay: 9, paycheckId: "pc_jan29", paid: false },
+      { id: "j29_prime", emoji: "📦", name: "Amazon Prime", amount: 14, due: "Jan 30", dueDate: "2027-01-30", note: "Membership • Cash App", dueDay: 30, cat: "bills", paycheckId: "pc_jan29", paid: false },
+      { id: "j29_vca", emoji: "❤️", name: "VCA Care Club", amount: 84, due: "Jan 29", note: "Pet wellness plan • Calendar: Jan 29", dueDate: "2027-01-29", dueDay: 29, cat: "bills", paycheckId: "pc_jan29", paid: false },
       { id: "j29_pix", emoji: "📱", name: "Unlocked Pixel 7 Pro or Better + Case", amount: 250, due: "", note: "Planned • Sezzle Mobile", paycheckId: "pc_jan29", paid: false, isPlanned: true, held: false },
       { id: "j29_caps", emoji: "🛞", name: "4 Center Caps", amount: 350, due: "", note: "Planned", paycheckId: "pc_jan29", paid: false, isPlanned: true, held: false },
       { id: "j29_tint", emoji: "🕶️", name: "Windshield Tint Kit", amount: 50, due: "", note: "Planned • Windshield only", paycheckId: "pc_jan29", paid: false, isPlanned: true, held: false },
@@ -115,35 +117,37 @@ function defaultBudgetState() {
 
       // Feb 12 (Gemini Pro moved to Feb 26 check)
       ...makeBaseline("pc_feb12", "f12"),
-      { id: "f12_vca", emoji: "❤️", name: "VCA Care Club", amount: 84, due: "11th", note: "Monthly plan", dueDay: 11, cat: "bills", paycheckId: "pc_feb12", paid: false },
       { id: "f12_phone", emoji: "📱", name: "Straight Talk", amount: 45, due: "13th", note: "Phone plan", dueDay: 13, paycheckId: "pc_feb12", paid: false },
       { id: "f12_annie", emoji: "🐾", name: "Annie's Meds", amount: 100, due: "", note: "Monthly recurring • opposite Bud check", cat: "pets_health", paycheckId: "pc_feb12", paid: false },
+      { id: "f12_fgpt", emoji: "✝️", name: "FaithGPT", amount: 20, due: "Feb 16", dueDate: "2027-02-16", note: "Monthly subscription", dueDay: 16, cat: "bills", expenseBucket: "core", paycheckId: "pc_feb12", paid: false },
       { id: "f12_spot", emoji: "🎵", name: "Spotify", amount: 14, due: "18th", note: "Subscription", dueDay: 18, paycheckId: "pc_feb12", paid: false },
       { id: "f12_amz", emoji: "📦", name: "Amazon", amount: 16, due: "24th", note: "Monthly bill", dueDay: 24, paycheckId: "pc_feb12", paid: false },
       { id: "f12_car2", emoji: "🚗", name: "Second Car", amount: 0, due: "", note: "Amount TBD", paycheckId: "pc_feb12", paid: false },
 
-      // Feb 26 (includes Feb 25 Progressive LATE + Feb 26 Gemini Pro $21.31 + Sezzle $20 + FaithGPT $20)
+      // Feb 26 (includes Feb 25 Progressive + Feb 26 Gemini Pro $21.31 + Feb 28 VCA $84 + Sezzle $20 + Amazon Prime Feb 28)
       ...makeBaseline("pc_feb26", "f26"),
       { id: "f26_prog", emoji: "🚘", name: "Progressive", amount: 126, due: "Feb 25", note: "Auto insurance", dueDate: "2027-02-25", dueDay: 25, paycheckId: "pc_feb26", paid: false },
       { id: "f26_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "26th", note: "Google AI Pro 5 TB • PNC", dueDay: 26, paycheckId: "pc_feb26", paid: false },
       { id: "f26_stor", emoji: "📦", name: "Public Storage", amount: 42, due: "1st", note: "Monthly bill", dueDay: 1, paycheckId: "pc_feb26", paid: false },
       { id: "f26_sez", emoji: "💳", name: "Sezzle Anywhere", amount: 20, due: "11th", note: "Subscription", dueDay: 11, paycheckId: "pc_feb26", paid: false },
-      { id: "f26_fgpt", emoji: "✝️", name: "FaithGPT", amount: 20, due: "1st", note: "Est. date", dueDay: 1, paycheckId: "pc_feb26", paid: false },
-      { id: "f26_prime", emoji: "📦", name: "Amazon Prime", amount: 14, due: "9th", note: "Membership", dueDay: 9, paycheckId: "pc_feb26", paid: false },
+      { id: "f26_prime", emoji: "📦", name: "Amazon Prime", amount: 14, due: "Feb 28", dueDate: "2027-02-28", note: "Membership • Cash App (Feb 28)", dueDay: 30, cat: "bills", paycheckId: "pc_feb26", paid: false },
+      { id: "f26_vca", emoji: "❤️", name: "VCA Care Club", amount: 84, due: "Feb 28", note: "Pet wellness plan • Calendar: Feb 28 (clamped from 29th)", dueDate: "2027-02-28", dueDay: 29, cat: "bills", paycheckId: "pc_feb26", paid: false },
 
       // Mar 12 (Gemini Pro moved to Mar 26 check)
       ...makeBaseline("pc_mar12", "m12"),
-      { id: "m12_vca", emoji: "❤️", name: "VCA Care Club", amount: 84, due: "11th", note: "Monthly plan", dueDay: 11, cat: "bills", paycheckId: "pc_mar12", paid: false },
       { id: "m12_phone", emoji: "📱", name: "Straight Talk", amount: 45, due: "13th", note: "Phone plan", dueDay: 13, paycheckId: "pc_mar12", paid: false },
       { id: "m12_annie", emoji: "🐾", name: "Annie's Meds", amount: 100, due: "", note: "Monthly recurring • opposite Bud check", cat: "pets_health", paycheckId: "pc_mar12", paid: false },
+      { id: "m12_fgpt", emoji: "✝️", name: "FaithGPT", amount: 20, due: "Mar 16", dueDate: "2027-03-16", note: "Monthly subscription", dueDay: 16, cat: "bills", expenseBucket: "core", paycheckId: "pc_mar12", paid: false },
       { id: "m12_spot", emoji: "🎵", name: "Spotify", amount: 14, due: "18th", note: "Subscription", dueDay: 18, paycheckId: "pc_mar12", paid: false },
       { id: "m12_amz", emoji: "📦", name: "Amazon", amount: 16, due: "24th", note: "Monthly bill", dueDay: 24, paycheckId: "pc_mar12", paid: false },
 
-      // Mar 26 (covers Mar 26 Gemini Pro $21.31 + Apr 1 Public Storage + Apr 1 FaithGPT; Apr 9 check covers Apr 11 Sezzle)
+      // Mar 26 (covers Mar 25 Progressive $126 + Mar 26 Gemini Pro $21.31 + Mar 29 VCA $84 + Mar 30 Amazon Prime + Apr 1 Public Storage; Apr 9 check covers Apr 11 Sezzle + Apr 16 FaithGPT)
       ...makeBaseline("pc_mar26", "m26"),
       { id: "m26_gem", emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "26th", note: "Google AI Pro 5 TB • PNC", dueDay: 26, paycheckId: "pc_mar26", paid: false },
       { id: "m26_stor", emoji: "📦", name: "Public Storage", amount: 42, due: "1st", note: "Monthly bill", dueDay: 1, paycheckId: "pc_mar26", paid: false },
-      { id: "m26_fgpt", emoji: "✝️", name: "FaithGPT", amount: 20, due: "1st", note: "Est. date", dueDay: 1, paycheckId: "pc_mar26", paid: false }
+      { id: "m26_prog", emoji: "🚘", name: "Progressive", amount: 126, due: "Mar 25", note: "Auto insurance", dueDate: "2027-03-25", dueDay: 25, cat: "bills", paycheckId: "pc_mar26", paid: false },
+      { id: "m26_prime", emoji: "📦", name: "Amazon Prime", amount: 14, due: "Mar 30", dueDate: "2027-03-30", note: "Membership • Cash App", dueDay: 30, cat: "bills", paycheckId: "pc_mar26", paid: false },
+      { id: "m26_vca", emoji: "❤️", name: "VCA Care Club", amount: 84, due: "Mar 29", note: "Pet wellness plan • Calendar: Mar 29", dueDate: "2027-03-29", dueDay: 29, cat: "bills", paycheckId: "pc_mar26", paid: false }
     ]
   };
 }
@@ -332,7 +336,7 @@ window.__dayRhythmBudgetApi = {
     .filter((x) => !isNaN(x.dt.getTime()))
     .sort((a, b) => a.dt.getTime() - b.dt.getTime());
   const auditDefs = [
-    { key: "prime", rx: /amazon\s*prime|\bprime\b/i, emoji: "📦", name: "Amazon Prime", amount: 14, due: "9th", note: "Membership", dueDay: 9 },
+    { key: "prime", rx: /amazon\s*prime|\bprime\b/i, emoji: "📦", name: "Amazon Prime", amount: 14, due: "30th", note: "Membership • Cash App", dueDay: 30 },
     { key: "phone", rx: /straight\s*talk|\bphone\b/i, emoji: "📱", name: "Straight Talk", amount: 45, due: "13th", note: "Phone plan", dueDay: 13 }
   ];
   pcs.forEach((entry, idx) => {
@@ -433,6 +437,627 @@ window.__dayRhythmBudgetApi = {
   try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
 })();
 
+(function migrateAuditBaselineBillsV4610() {
+  if (!budgetState || !Array.isArray(budgetState.paychecks) || !Array.isArray(budgetState.expenses)) return;
+  if (budgetState.migratedAuditBaselineBillsV4610) return;
+
+  const monsShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  let mutated = false;
+
+  function shortDateLabel(iso) {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return "";
+    return (monsShort[parseInt(m[2], 10) - 1] || m[2]) + " " + parseInt(m[3], 10);
+  }
+
+  // 1) Guarantee Rent ($310) exists on every paycheck and is tagged non_negotiable with payday dueDate
+  budgetState.paychecks.forEach((pc) => {
+    if (!pc || !pc.id) return;
+    const existingRent = budgetState.expenses.find((ex) => ex && ex.paycheckId === pc.id && /\brent\b/i.test(String(ex.name || "")));
+    const pd = String(pc.payDate || "");
+    const pdLbl = shortDateLabel(pd);
+    const pdDay = /^\d{4}-\d{2}-(\d{2})$/.test(pd) ? parseInt(pd.slice(8, 10), 10) : null;
+    if (!existingRent) {
+      budgetState.expenses.unshift({
+        id: pc.id + "_rent_mig4610",
+        emoji: "🏠",
+        name: "Rent",
+        amount: 310,
+        due: pdLbl,
+        dueDate: pd || undefined,
+        dueDay: pdDay || undefined,
+        note: "Biweekly",
+        cat: "non_negotiable",
+        paycheckId: pc.id,
+        paid: false
+      });
+      mutated = true;
+    } else {
+      if (!existingRent.cat) { existingRent.cat = "non_negotiable"; mutated = true; }
+      if (!existingRent.dueDate && pd) { existingRent.dueDate = pd; mutated = true; }
+      if (!existingRent.due && pdLbl) { existingRent.due = pdLbl; mutated = true; }
+      if (!existingRent.dueDay && pdDay) { existingRent.dueDay = pdDay; mutated = true; }
+    }
+  });
+
+  // 2) Guarantee core baseline non-negotiables exist on every paycheck (do NOT force Savings onto Jan 1)
+  budgetState.paychecks.forEach((pc) => {
+    if (!pc || !pc.id) return;
+    const coreSpecs = [
+      { key: "food", rx: /^food\b/i, emoji: "🥩", name: "Food", amount: 50, note: "Per check", cat: "non_negotiable" },
+      { key: "gas",  rx: /^gas\b/i,  emoji: "⛽", name: "Gas",  amount: 50, note: "Per check", cat: "non_negotiable" }
+    ];
+    if (pc.id !== "pc_dec18") {
+      coreSpecs.push({ key: "giv", rx: /^(giving|christian giving)\b/i, emoji: "💙", name: "Giving (Service)", amount: 80, note: "Per check", cat: "non_negotiable" });
+    }
+    coreSpecs.forEach((cs) => {
+      const exists = budgetState.expenses.some((ex) => ex && ex.paycheckId === pc.id && cs.rx.test(String(ex.name || "").trim()));
+      if (!exists) {
+        budgetState.expenses.push({
+          id: pc.id + "_" + cs.key + "_mig4610",
+          emoji: cs.emoji,
+          name: cs.name,
+          amount: cs.amount,
+          due: "",
+          note: cs.note,
+          cat: cs.cat,
+          paycheckId: pc.id,
+          paid: false
+        });
+        mutated = true;
+      }
+    });
+  });
+
+  // 3) Reconcile Calendar-verified Jan 1 & Jan 15 bills (never overwrite user-edited amounts or paid states)
+  const verifiedBills = [
+    { pcId: "pc_jan1",  key: "prog",  rx: /progressive/i,     emoji: "🚘", name: "Progressive",     amount: 126,   due: "Dec 25", dueDate: "2026-12-25", dueDay: 25, note: "Auto insurance", cat: "bills" },
+    { pcId: "pc_jan1",  key: "vca",   rx: /vca/i,             emoji: "❤️", name: "VCA Care Club",   amount: 84,    due: "Dec 29", dueDate: "2026-12-29", dueDay: 29, note: "Pet wellness plan • Calendar: Dec 29", cat: "bills", syncDueIfLegacy: "11th" },
+    { pcId: "pc_jan1",  key: "stor",  rx: /public storage/i,  emoji: "📦", name: "Public Storage",  amount: 42,    due: "Jan 1",  dueDate: "2027-01-01", dueDay: 1,  note: "Monthly bill • Calendar: Jan 1", cat: "bills" },
+    { pcId: "pc_jan15", key: "fgpt",  rx: /faithgpt/i,        emoji: "✝️", name: "FaithGPT",        amount: 20,    due: "Jan 16", dueDate: "2027-01-16", dueDay: 16, note: "Monthly subscription", cat: "bills" },
+    { pcId: "pc_jan1",  key: "prime", rx: /amazon\s*prime/i, emoji: "📦", name: "Amazon Prime",    amount: 14,    due: "Dec 30", dueDate: "2026-12-30", dueDay: 30, note: "Membership • Paid Dec 30 (Cash App)", cat: "bills" },
+    { pcId: "pc_jan1",  key: "sez",   rx: /sezzle anywhere/i, emoji: "💳", name: "Sezzle Anywhere", amount: 20,    due: "Jan 11", dueDate: "2027-01-11", dueDay: 11, note: "Subscription", cat: "bills" },
+    { pcId: "pc_jan1",  key: "phone", rx: /straight talk|\bphone\b/i, emoji: "📱", name: "Straight Talk", amount: 45, due: "Jan 13", dueDate: "2027-01-13", dueDay: 13, note: "Phone plan • Calendar: Jan 13", cat: "bills" },
+    { pcId: "pc_jan15", key: "spot",  rx: /spotify/i,         emoji: "🎵", name: "Spotify",         amount: 14,    due: "Jan 18", dueDate: "2027-01-18", dueDay: 18, note: "Subscription • Calendar: Jan 18", cat: "bills" },
+    { pcId: "pc_jan15", key: "gem",   rx: /gemini pro|google ai pro/i, emoji: "✨", name: "Gemini Pro", amount: 21.31, due: "Jan 26", dueDate: "2027-01-26", dueDay: 26, note: "Google AI Pro 5 TB ($19.99+tax) • First charge Jan 26 • PNC", cat: "bills" }
+  ];
+
+  verifiedBills.forEach((vb) => {
+    if (!budgetState.paychecks.some((p) => p && p.id === vb.pcId)) return;
+    const match = budgetState.expenses.find((ex) => ex && ex.paycheckId === vb.pcId && vb.rx.test(String(ex.name || "")));
+    if (!match) {
+      budgetState.expenses.push({
+        id: vb.pcId + "_" + vb.key + "_mig4610",
+        emoji: vb.emoji,
+        name: vb.name,
+        amount: vb.amount,
+        due: vb.due,
+        dueDate: vb.dueDate,
+        dueDay: vb.dueDay,
+        note: vb.note,
+        cat: vb.cat,
+        paycheckId: vb.pcId,
+        paid: false
+      });
+      mutated = true;
+    } else if (!match.paid) {
+      if (vb.syncDueIfLegacy && String(match.due || "").trim() === vb.syncDueIfLegacy && !match.dueDate) {
+        match.due = vb.due;
+        match.dueDate = vb.dueDate;
+        match.dueDay = vb.dueDay;
+        if (vb.note && String(match.note || "").indexOf("Calendar:") === -1) match.note = vb.note;
+        mutated = true;
+      } else if (!match.dueDate && vb.dueDate) {
+        match.dueDate = vb.dueDate;
+        if (vb.due && /^\d+(st|nd|rd|th)$/i.test(String(match.due || "").trim())) match.due = vb.due;
+        mutated = true;
+      }
+      if (!match.cat && vb.cat) { match.cat = vb.cat; mutated = true; }
+    }
+  });
+
+  budgetState.migratedAuditBaselineBillsV4610 = true;
+  try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
+})();
+
+(function migratePissOneOffV4612() {
+  if (!budgetState || !Array.isArray(budgetState.expenses)) return;
+  if (budgetState.migratedPissOneOffV4612) return;
+  let mutated = false;
+  const pissItems = budgetState.expenses.filter((ex) => ex && /^piss$/i.test(String(ex.name || "").trim()));
+  if (pissItems.length) {
+    // Keep j1_piss or the earliest/paid entry; remove auto-propagated unpaid future duplicates
+    const keep = pissItems.find((ex) => ex.id === "j1_piss") || pissItems.find((ex) => ex.paid) || pissItems[0];
+    const removeIds = new Set();
+    pissItems.forEach((ex) => {
+      if (ex === keep) return;
+      if (!ex.paid && (/_piss$/i.test(String(ex.id || "")) || /^(core expense|per check)$/i.test(String(ex.note || "").trim()))) {
+        removeIds.add(ex.id);
+      }
+    });
+    if (removeIds.size > 0) {
+      budgetState.expenses = budgetState.expenses.filter((ex) => !removeIds.has(ex.id));
+      mutated = true;
+    }
+    budgetState.expenses.forEach((ex) => {
+      if (!ex || !/^piss$/i.test(String(ex.name || "").trim())) return;
+      ex.isOneOff = true;
+      ex.isRecurring = false;
+      ex.isBiweekly = false;
+      if (!ex.tripStore) ex.tripStore = "Alien Smoke and Vape";
+      if (!ex.store) ex.store = "Alien Smoke and Vape";
+      if (!ex.cat || ex.cat === "non_negotiable") ex.cat = "personal";
+      const curNote = String(ex.note || "").trim();
+      if (!curNote || /^(core expense|per check|biweekly)$/i.test(curNote)) {
+        ex.note = "As needed • Alien Smoke and Vape";
+      } else if (/per check|core expense/i.test(curNote)) {
+        ex.note = curNote.replace(/\b(per check|core expense)\b/ig, "As needed").replace(/\s*•\s*$/,"").trim();
+        if (!/alien smoke/i.test(ex.note)) ex.note = (ex.note ? ex.note + " • " : "") + "Alien Smoke and Vape";
+      } else if (!/alien smoke/i.test(curNote)) {
+        ex.note = curNote + " • Alien Smoke and Vape";
+      }
+      mutated = true;
+    });
+  }
+  budgetState.migratedPissOneOffV4612 = true;
+  try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
+})();
+
+(function migratePaymentsV4616() {
+  if (!budgetState || !Array.isArray(budgetState.expenses)) return;
+  if (budgetState.migratedPaymentsV4616) return;
+  const prog = budgetState.expenses.find((ex) =>
+    ex && (ex.id === "j1_prog" || (ex.paycheckId === "pc_jan1" && /progressive/i.test(String(ex.name || ""))))
+  );
+  if (prog && !prog.paid) {
+    prog.paid = true;
+    prog.paidPriorCheck = true;
+    prog.paidAt = "2026-12-28T18:00:00Z";
+    if (!prog.amount || Number(prog.amount) === 126) prog.amount = 126.91;
+    const curNote = String(prog.note || "").trim();
+    if (!/paid dec 28/i.test(curNote)) {
+      prog.note = curNote ? (curNote + " • Paid Dec 28 (PNC ••4689)") : "Auto insurance • Paid Dec 28 (PNC ••4689)";
+    }
+  }
+  budgetState.migratedPaymentsV4616 = true;
+  try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
+})();
+
+(function migrateAmazonPrimeV4620() {
+  if (!budgetState || !Array.isArray(budgetState.expenses)) return;
+  if (budgetState.migratedAmazonPrimeV4620) return;
+  const isPrime = (ex) => ex && /amazon\s*prime/i.test(String(ex.name || ""));
+
+  // Reconcile Jan 1 paycheck's Amazon Prime to Dec 30 (Paid via Cash App prior to check)
+  const j1Prime = budgetState.expenses.find((ex) => isPrime(ex) && (ex.id === "j1_prime" || ex.paycheckId === "pc_jan1"));
+  if (j1Prime) {
+    j1Prime.due = "Dec 30";
+    j1Prime.dueDate = "2026-12-30";
+    j1Prime.dueDay = 30;
+    j1Prime.paid = true;
+    j1Prime.paidPriorCheck = true;
+    if (!j1Prime.paidAt) j1Prime.paidAt = "2026-12-30T13:00:00Z";
+    j1Prime.cat = j1Prime.cat || "bills";
+    j1Prime.note = "Membership • Paid Dec 30 (Cash App)";
+  }
+
+  // Reconcile Jan 29 paycheck (covers Jan 30, 2027)
+  const j29Prime = budgetState.expenses.find((ex) => isPrime(ex) && (ex.id === "j29_prime" || ex.paycheckId === "pc_jan29"));
+  if (j29Prime && !j29Prime.paid) {
+    j29Prime.due = "Jan 30";
+    j29Prime.dueDate = "2027-01-30";
+    j29Prime.dueDay = 30;
+    j29Prime.cat = j29Prime.cat || "bills";
+    j29Prime.note = "Membership • Cash App";
+  }
+
+  // Reconcile Feb 26 paycheck (covers Feb 28, 2027)
+  const f26Prime = budgetState.expenses.find((ex) => isPrime(ex) && (ex.id === "f26_prime" || ex.paycheckId === "pc_feb26"));
+  if (f26Prime && !f26Prime.paid) {
+    f26Prime.due = "Feb 28";
+    f26Prime.dueDate = "2027-02-28";
+    f26Prime.dueDay = 30;
+    f26Prime.cat = f26Prime.cat || "bills";
+    f26Prime.note = "Membership • Cash App (Feb 28)";
+  }
+
+  // Ensure Mar 26 paycheck covers Mar 30, 2027
+  if (Array.isArray(budgetState.paychecks) && budgetState.paychecks.some((p) => p && p.id === "pc_mar26")) {
+    const m26Prime = budgetState.expenses.find((ex) => isPrime(ex) && (ex.id === "m26_prime" || ex.paycheckId === "pc_mar26"));
+    if (!m26Prime) {
+      budgetState.expenses.push({
+        id: "m26_prime",
+        emoji: "📦",
+        name: "Amazon Prime",
+        amount: 14,
+        due: "Mar 30",
+        dueDate: "2027-03-30",
+        dueDay: 30,
+        note: "Membership • Cash App",
+        cat: "bills",
+        paycheckId: "pc_mar26",
+        paid: false
+      });
+    } else if (!m26Prime.paid) {
+      m26Prime.due = "Mar 30";
+      m26Prime.dueDate = "2027-03-30";
+      m26Prime.dueDay = 30;
+      m26Prime.note = "Membership • Cash App";
+    }
+  }
+
+  // Drop stale unpaid 9th-of-month Amazon Prime entries on auto-rolled future checks so 30th mapping takes over
+  budgetState.expenses = budgetState.expenses.filter((ex) => {
+    if (!isPrime(ex)) return true;
+    if (ex.paid) return true;
+    if (String(ex.paycheckId || "").startsWith("pc_roll_") && Number(ex.dueDay) === 9) return false;
+    return true;
+  });
+
+  if (typeof setBillPaySource === "function") {
+    try { setBillPaySource("Amazon Prime", "Cash App"); } catch (e) {}
+  }
+
+  budgetState.migratedAmazonPrimeV4620 = true;
+  try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
+})();
+
+// === v4.6.21: THREE-TAB PAYCHECK EXPENSE BUCKETS (CORE / ADDITIONAL / UNPLANNED) ===
+const EXPENSE_BUCKET_META = {
+  core:       { key: "core",       short: "Core",      label: "Core Bills",       emptyMsg: "No core bills on this paycheck yet." },
+  additional: { key: "additional", short: "Add'l",     label: "Additional Bills", emptyMsg: "No additional bills on this paycheck yet." },
+  unplanned:  { key: "unplanned",  short: "Unplanned", label: "Unplanned",        emptyMsg: "No unplanned expenses on this paycheck — nice work staying on plan!" }
+};
+
+function getExpenseBucket(ex) {
+  if (!ex || typeof ex !== "object") return "core";
+  if (ex.expenseBucket === "core" || ex.expenseBucket === "additional" || ex.expenseBucket === "unplanned") {
+    return ex.expenseBucket;
+  }
+  if (typeof isOriginatingBill === "function" && isOriginatingBill(ex)) return "core";
+  return "additional";
+}
+window.getExpenseBucket = getExpenseBucket;
+
+function computePaycheckBucketStats(expenses, paycheckId) {
+  const stats = {
+    core:       { count: 0, total: 0, items: [] },
+    additional: { count: 0, total: 0, items: [] },
+    unplanned:  { count: 0, total: 0, items: [] }
+  };
+  const list = Array.isArray(expenses) ? expenses : [];
+  list.forEach((ex) => {
+    if (!ex) return;
+    if (paycheckId !== undefined && ex.paycheckId !== paycheckId) return;
+    const bk = getExpenseBucket(ex);
+    const slot = stats[bk] || stats.core;
+    slot.items.push(ex);
+    slot.count += 1;
+    if (!ex.held && !(ex.paid && ex.paidPriorCheck)) {
+      const amt = Number(ex.amount) || 0;
+      slot.total += ex.isCredit ? -amt : amt;
+    }
+  });
+  return stats;
+}
+window.computePaycheckBucketStats = computePaycheckBucketStats;
+
+function getActiveBudgetBucketTab() {
+  const cur = budgetState && budgetState.activeBucketTab;
+  if (cur === "core" || cur === "additional" || cur === "unplanned") return cur;
+  return "core";
+}
+
+function setActiveBudgetBucketTab(bucketKey) {
+  if (bucketKey !== "core" && bucketKey !== "additional" && bucketKey !== "unplanned") return;
+  if (!budgetState) return;
+  budgetState.activeBucketTab = bucketKey;
+  saveBudgetState();
+  const addBucketSel = document.getElementById("budgetAddBucket");
+  if (addBucketSel) addBucketSel.value = bucketKey;
+  renderBudgetScreen();
+}
+window.setActiveBudgetBucketTab = setActiveBudgetBucketTab;
+
+(function migrateExpenseBucketsV4621() {
+  if (!budgetState || !Array.isArray(budgetState.expenses)) return;
+  if (budgetState.migratedExpenseBucketsV4621) return;
+  budgetState.expenses.forEach((ex) => {
+    if (!ex || typeof ex !== "object") return;
+    if (ex.expenseBucket === "core" || ex.expenseBucket === "additional" || ex.expenseBucket === "unplanned") return;
+    ex.expenseBucket = getExpenseBucket(ex);
+  });
+  if (!budgetState.activeBucketTab) budgetState.activeBucketTab = "core";
+  budgetState.migratedExpenseBucketsV4621 = true;
+  try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
+})();
+
+// === v4.6.22: RECONCILE FAITHGPT TO 16TH OF EVERY MONTH ===
+(function migrateFaithGptV4622() {
+  if (!budgetState || !Array.isArray(budgetState.expenses)) return;
+  if (budgetState.migratedFaithGptV4622) return;
+
+  const isFaithGpt = (ex) => ex && (
+    /faith\s*gpt/i.test(String(ex.name || "")) ||
+    /(^|_)fgpt(_|$)/i.test(String(ex.id || ""))
+  );
+
+  // Preserve any custom user-edited FaithGPT amount if present
+  const existingUnpaid = budgetState.expenses.find((ex) => isFaithGpt(ex) && !ex.paid && Number(ex.amount) > 0);
+  const fgptAmount = existingUnpaid ? Number(existingUnpaid.amount) : 20;
+
+  // Remove stale unpaid 1st-of-month FaithGPT entries on wrong paychecks (never touch paid entries)
+  const staleCheckIds = new Set(["pc_jan1", "pc_jan29", "pc_feb26", "pc_mar26"]);
+  budgetState.expenses = budgetState.expenses.filter((ex) => {
+    if (!isFaithGpt(ex)) return true;
+    if (ex.paid) return true;
+    const pcId = String(ex.paycheckId || "");
+    if (staleCheckIds.has(pcId)) return false;
+    if (pcId.startsWith("pc_roll_") && (Number(ex.dueDay) === 1 || /^1st$/i.test(String(ex.due || "").trim()))) {
+      return false;
+    }
+    return true;
+  });
+
+  // Ensure covering mid-month paychecks (Jan 15, Feb 12, Mar 12) carry FaithGPT on the 16th
+  const coveringChecks = [
+    { pcId: "pc_jan15", id: "j15_fgpt", due: "Jan 16", dueDate: "2027-01-16" },
+    { pcId: "pc_feb12", id: "f12_fgpt", due: "Feb 16", dueDate: "2027-02-16" },
+    { pcId: "pc_mar12", id: "m12_fgpt", due: "Mar 16", dueDate: "2027-03-16" }
+  ];
+  const pcList = Array.isArray(budgetState.paychecks) ? budgetState.paychecks : [];
+  coveringChecks.forEach((cc) => {
+    if (!pcList.some((p) => p && p.id === cc.pcId)) return;
+    const match = budgetState.expenses.find((ex) => isFaithGpt(ex) && ex.paycheckId === cc.pcId);
+    if (!match) {
+      budgetState.expenses.push({
+        id: cc.id,
+        emoji: "✝️",
+        name: "FaithGPT",
+        amount: fgptAmount,
+        due: cc.due,
+        dueDate: cc.dueDate,
+        dueDay: 16,
+        note: "Monthly subscription",
+        cat: "bills",
+        expenseBucket: "core",
+        paycheckId: cc.pcId,
+        paid: false
+      });
+    } else if (!match.paid) {
+      match.due = cc.due;
+      match.dueDate = cc.dueDate;
+      match.dueDay = 16;
+      match.cat = match.cat || "bills";
+      match.expenseBucket = match.expenseBucket || "core";
+      if (!match.note || /est\.?\s*date|estimated/i.test(String(match.note))) {
+        match.note = "Monthly subscription";
+      }
+    }
+  });
+
+  // Re-seed FaithGPT on any already-generated rolled paycheck whose 14-day window includes the 16th
+  const mons = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  pcList.forEach((pc) => {
+    if (!pc || !String(pc.id || "").startsWith("pc_roll_") || !pc.payDate) return;
+    const startDt = (typeof parseISODate === "function") ? parseISODate(pc.payDate) : null;
+    if (!startDt) return;
+    let hitDt = null;
+    for (let offset = 0; offset <= 13; offset++) {
+      const d = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + offset);
+      if (d.getDate() === 16) { hitDt = d; break; }
+    }
+    if (!hitDt) return;
+    const existing = budgetState.expenses.find((ex) => isFaithGpt(ex) && ex.paycheckId === pc.id);
+    const dueStr = mons[hitDt.getMonth()] + " 16";
+    const dueIso = hitDt.getFullYear() + "-" + String(hitDt.getMonth() + 1).padStart(2, "0") + "-16";
+    if (!existing) {
+      budgetState.expenses.push({
+        id: pc.id + "_fgpt",
+        emoji: "✝️",
+        name: "FaithGPT",
+        amount: fgptAmount,
+        due: dueStr,
+        dueDate: dueIso,
+        dueDay: 16,
+        note: "Monthly subscription",
+        cat: "bills",
+        expenseBucket: "core",
+        paycheckId: pc.id,
+        paid: false
+      });
+    } else if (!existing.paid) {
+      existing.due = dueStr;
+      existing.dueDate = dueIso;
+      existing.dueDay = 16;
+      existing.cat = existing.cat || "bills";
+      existing.expenseBucket = existing.expenseBucket || "core";
+    }
+  });
+
+  budgetState.migratedFaithGptV4622 = true;
+  try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
+})();
+
+// v4.6.25: Align VCA Care Club ($84) to the 29th (clamped to Feb 28 in Feb 2027) & ensure Mar 25 Progressive on pc_mar26
+(function migrateCalendarAlignV4625() {
+  if (!budgetState || !Array.isArray(budgetState.expenses)) return;
+  if (budgetState.migratedCalendarAlignV4625) return;
+
+  // Carry over any paid/custom state if legacy f12_vca/m12_vca had been edited or marked paid
+  const legacyVcaMap = {};
+  const removeLegacyIds = [];
+  budgetState.expenses.forEach((ex) => {
+    if (!ex || !/vca/i.test(String(ex.name || ""))) return;
+    if ((ex.paycheckId === "pc_feb12" || ex.paycheckId === "pc_mar12") &&
+        (Number(ex.dueDay) === 11 || String(ex.due || "").trim().toLowerCase() === "11th" || ex.id === "f12_vca" || ex.id === "m12_vca")) {
+      const targetPc = ex.paycheckId === "pc_feb12" ? "pc_feb26" : "pc_mar26";
+      legacyVcaMap[targetPc] = {
+        paid: Boolean(ex.paid),
+        paidAt: ex.paidAt || "",
+        paidPriorCheck: Boolean(ex.paidPriorCheck),
+        amount: Number(ex.amount) > 0 ? Number(ex.amount) : 84,
+        note: String(ex.note || "").trim()
+      };
+      removeLegacyIds.push(ex.id);
+    }
+  });
+  if (removeLegacyIds.length) {
+    const dropSet = new Set(removeLegacyIds);
+    budgetState.expenses = budgetState.expenses.filter((ex) => ex && !dropSet.has(ex.id));
+  }
+
+  const vcaTargets = [
+    { pcId: "pc_jan1",  id: "j1_vca",  due: "Dec 29", dueDate: "2026-12-29", dueDay: 29, note: "Pet wellness plan • Calendar: Dec 29" },
+    { pcId: "pc_jan29", id: "j29_vca", due: "Jan 29", dueDate: "2027-01-29", dueDay: 29, note: "Pet wellness plan • Calendar: Jan 29" },
+    { pcId: "pc_feb26", id: "f26_vca", due: "Feb 28", dueDate: "2027-02-28", dueDay: 29, note: "Pet wellness plan • Calendar: Feb 28 (clamped from 29th)" },
+    { pcId: "pc_mar26", id: "m26_vca", due: "Mar 29", dueDate: "2027-03-29", dueDay: 29, note: "Pet wellness plan • Calendar: Mar 29" }
+  ];
+  vcaTargets.forEach((t) => {
+    if (Array.isArray(budgetState.paychecks) && !budgetState.paychecks.some((p) => p && p.id === t.pcId)) return;
+    const existing = budgetState.expenses.find((ex) => ex && ex.paycheckId === t.pcId && /vca/i.test(String(ex.name || "")));
+    const carried = legacyVcaMap[t.pcId];
+    if (existing) {
+      if (!existing.dueDay || Number(existing.dueDay) === 11) existing.dueDay = t.dueDay;
+      if (!existing.due || String(existing.due).trim().toLowerCase() === "11th") existing.due = t.due;
+      if (!existing.dueDate) existing.dueDate = t.dueDate;
+      if (!existing.cat) existing.cat = "bills";
+      if (carried && carried.paid && !existing.paid) {
+        existing.paid = true;
+        if (carried.paidAt) existing.paidAt = carried.paidAt;
+        if (carried.paidPriorCheck) existing.paidPriorCheck = true;
+      }
+    } else {
+      const entry = {
+        id: t.id,
+        emoji: "❤️",
+        name: "VCA Care Club",
+        amount: (carried && carried.amount) ? carried.amount : 84,
+        due: t.due,
+        note: (carried && carried.note && carried.note !== "Monthly plan") ? carried.note : t.note,
+        dueDate: t.dueDate,
+        dueDay: t.dueDay,
+        cat: "bills",
+        paycheckId: t.pcId,
+        paid: Boolean(carried && carried.paid)
+      };
+      if (carried && carried.paidAt) entry.paidAt = carried.paidAt;
+      if (carried && carried.paidPriorCheck) entry.paidPriorCheck = true;
+      budgetState.expenses.push(entry);
+    }
+  });
+
+  // Ensure missing Mar 25 Progressive occurrence on pc_mar26 (leave j1_prog untouched)
+  if (!Array.isArray(budgetState.paychecks) || budgetState.paychecks.some((p) => p && p.id === "pc_mar26")) {
+    const hasMar26Prog = budgetState.expenses.some((ex) =>
+      ex && ex.paycheckId === "pc_mar26" && /progressive/i.test(String(ex.name || ""))
+    );
+    if (!hasMar26Prog) {
+      budgetState.expenses.push({
+        id: "m26_prog",
+        emoji: "🚘",
+        name: "Progressive",
+        amount: 126,
+        due: "Mar 25",
+        note: "Auto insurance",
+        dueDate: "2027-03-25",
+        dueDay: 25,
+        cat: "bills",
+        paycheckId: "pc_mar26",
+        paid: false
+      });
+    }
+  }
+
+  budgetState.migratedCalendarAlignV4625 = true;
+  try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
+})();
+
+// v4.6.26: Decoupled Spent vs. Remaining Tracker helpers for Food / Gas / Giving
+// Budgeted `amount` stays FIXED in paycheck Out/Net & Analyzer totals; `spent` tracks usage only.
+function isAllocationSliderExpense(ex) {
+  if (!ex || ex.isCredit) return false;
+  const n = String(ex.name || "").toLowerCase();
+  return /\bgas\b|\bfuel\b|\bfood\b|\bgrocer|\bgiving\b|\bservice\b|\btithe\b/.test(n);
+}
+
+function getAllocationBudget(ex) {
+  const raw = Number(ex && ex.amount);
+  if (!Number.isFinite(raw) || raw < 0) return 0;
+  return Math.round(raw * 100) / 100;
+}
+
+function getAllocationSpent(ex) {
+  const raw = Number(ex && ex.spent);
+  if (!Number.isFinite(raw) || raw < 0) return 0;
+  return Math.round(raw * 100) / 100;
+}
+
+function getAllocationRemaining(ex) {
+  return Math.round((getAllocationBudget(ex) - getAllocationSpent(ex)) * 100) / 100;
+}
+
+function formatAllocDollar(val) {
+  const n = Math.abs(Number(val) || 0);
+  const rounded = Math.round(n * 100) / 100;
+  const isInt = Math.abs(rounded - Math.round(rounded)) < 0.001;
+  return "$" + rounded.toLocaleString("en-US", {
+    minimumFractionDigits: isInt ? 0 : 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function formatAllocationTrackerText(ex) {
+  const budget = getAllocationBudget(ex);
+  const spent = getAllocationSpent(ex);
+  const remaining = getAllocationRemaining(ex);
+  if (remaining < 0) {
+    return formatAllocDollar(spent) + " spent · " + formatAllocDollar(Math.abs(remaining)) + " over " + formatAllocDollar(budget);
+  }
+  return formatAllocDollar(spent) + " spent · " + formatAllocDollar(remaining) + " left of " + formatAllocDollar(budget);
+}
+
+function setAllocationSpent(ex, nextSpent) {
+  if (!ex) return { budget: 0, spent: 0, remaining: 0, isDepleted: false, isOver: false };
+  const parsed = Number(nextSpent);
+  const cleanSpent = (!Number.isFinite(parsed) || parsed < 0) ? 0 : (Math.round(parsed * 100) / 100);
+  // STRICT: Only update ex.spent — NEVER mutate ex.amount (budgeted allocation)!
+  ex.spent = cleanSpent;
+  const budget = getAllocationBudget(ex);
+  const remaining = Math.round((budget - cleanSpent) * 100) / 100;
+  return {
+    budget,
+    spent: cleanSpent,
+    remaining,
+    isDepleted: budget > 0 && remaining <= 0,
+    isOver: remaining < 0
+  };
+}
+
+// v4.6.26: Idempotent migration initializing `spent: 0` on existing Food / Gas / Giving rows
+// NEVER alters existing budgeted `amount` values!
+function migrateAllocationSlidersV4626(stateObj) {
+  const st = stateObj || budgetState;
+  if (!st || !Array.isArray(st.expenses)) return false;
+  if (st.migratedAllocationSlidersV4626) return false;
+  st.expenses.forEach((ex) => {
+    if (!ex) return;
+    if (isAllocationSliderExpense(ex)) {
+      if (typeof ex.spent !== "number" || !Number.isFinite(ex.spent) || ex.spent < 0) {
+        ex.spent = 0;
+      }
+    }
+  });
+  st.migratedAllocationSlidersV4626 = true;
+  if (st === budgetState) {
+    try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (e) {}
+  }
+  return true;
+}
+migrateAllocationSlidersV4626(budgetState);
+
+
+
 (function syncRollingBudgetFourMonthHorizon() {
   if (!budgetState || !Array.isArray(budgetState.paychecks) || !Array.isArray(budgetState.expenses)) return;
   const todayIso = (typeof getTodayISO === "function") ? getTodayISO() : "";
@@ -500,12 +1125,11 @@ window.__dayRhythmBudgetApi = {
         });
         // Seed baseline items for newly rolled paycheck
         const baseItems = [
-          { id: pcId + "_food", emoji: "🥩", name: "Food", amount: 50, due: "", note: "Per check", paycheckId: pcId, paid: false },
-          { id: pcId + "_gas",  emoji: "⛽", name: "Gas",  amount: 50, due: "", note: "Per check", paycheckId: pcId, paid: false },
-          { id: pcId + "_piss", emoji: "🧪", name: "Piss", amount: 17, due: "", note: "Core expense", paycheckId: pcId, paid: false },
-          { id: pcId + "_giv",  emoji: "💙", name: "Giving (Service)", amount: 80, due: "", note: "Per check", cat: "non_negotiable", paycheckId: pcId, paid: false },
+          { id: pcId + "_food", emoji: "🥩", name: "Food", amount: 50, spent: 0, due: "", note: "Per check", paycheckId: pcId, paid: false },
+          { id: pcId + "_gas",  emoji: "⛽", name: "Gas",  amount: 50, spent: 0, due: "", note: "Per check", paycheckId: pcId, paid: false },
+          { id: pcId + "_giv",  emoji: "💙", name: "Giving (Service)", amount: 80, spent: 0, due: "", note: "Per check", cat: "non_negotiable", paycheckId: pcId, paid: false },
           { id: pcId + "_sav",  emoji: "🤑", name: "Savings", amount: 50, due: "", note: "Per check", paycheckId: pcId, paid: false },
-          { id: pcId + "_rent", emoji: "🏠", name: "Rent", amount: 310, due: "", note: "Biweekly", paycheckId: pcId, paid: false }
+          { id: pcId + "_rent", emoji: "🏠", name: "Rent", amount: 310, due: pName, dueDate: nextIso, dueDay: nextDt.getDate(), note: "Biweekly", cat: "non_negotiable", paycheckId: pcId, paid: false }
         ];
         baseItems.forEach((bi) => budgetState.expenses.push(bi));
 
@@ -513,11 +1137,11 @@ window.__dayRhythmBudgetApi = {
         const winEnd = new Date(nextDt.getFullYear(), nextDt.getMonth(), nextDt.getDate() + 13);
         const recList = [
           { key: "stor",  rx: /public storage/i,  emoji: "📦", name: "Public Storage",  amount: 42,    due: "1st",  dueDay: 1,  note: "Monthly bill" },
-          { key: "fgpt",  rx: /faithgpt/i,        emoji: "✝️", name: "FaithGPT",        amount: 20,    due: "1st",  dueDay: 1,  note: "Est. date" },
-          { key: "prime", rx: /amazon\s*prime/i,  emoji: "📦", name: "Amazon Prime",    amount: 14,    due: "9th",  dueDay: 9,  note: "Membership" },
-          { key: "vca",   rx: /vca care club/i,   emoji: "❤️", name: "VCA Care Club",   amount: 84,    due: "11th", dueDay: 11, note: "Pet wellness plan" },
+          { key: "prime", rx: /amazon\s*prime/i,  emoji: "📦", name: "Amazon Prime",    amount: 14,    due: "30th", dueDay: 30, note: "Membership • Cash App" },
+          { key: "vca",   rx: /vca care club/i,   emoji: "❤️", name: "VCA Care Club",   amount: 84,    due: "29th", dueDay: 29, note: "Pet wellness plan" },
           { key: "sez",   rx: /sezzle anywhere/i, emoji: "💳", name: "Sezzle Anywhere", amount: 20,    due: "11th", dueDay: 11, note: "Subscription" },
           { key: "phone", rx: /straight talk/i,   emoji: "📱", name: "Straight Talk",   amount: 45,    due: "13th", dueDay: 13, note: "Phone plan" },
+          { key: "fgpt",  rx: /faithgpt/i,        emoji: "✝️", name: "FaithGPT",        amount: 20,    due: "16th", dueDay: 16, note: "Monthly subscription" },
           { key: "spot",  rx: /spotify/i,         emoji: "🎵", name: "Spotify",         amount: 14,    due: "18th", dueDay: 18, note: "Subscription" },
           { key: "amz",   rx: /^amazon$/i,        emoji: "📦", name: "Amazon",          amount: 16,    due: "24th", dueDay: 24, note: "Monthly bill" },
           { key: "prog",  rx: /progressive/i,     emoji: "🚘", name: "Progressive",     amount: 126,   due: "25th", dueDay: 25, note: "Auto insurance" },
@@ -527,7 +1151,9 @@ window.__dayRhythmBudgetApi = {
           let hits = false;
           const c = new Date(nextDt.getTime());
           while (c.getTime() <= winEnd.getTime()) {
-            if (c.getDate() === rb.dueDay) { hits = true; break; }
+            const lastDom = new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate();
+            const effDue = Math.min(rb.dueDay, lastDom);
+            if (c.getDate() === effDue) { hits = true; break; }
             c.setDate(c.getDate() + 1);
           }
           if (!hits) return;
@@ -682,6 +1308,7 @@ function resolveExpenseDueDateForCheck(ex, refPc) {
 
 function isExpenseLate(ex, pc) {
   if (!ex || !pc || pc.id === "pc_pending") return false;
+  if (ex.paid) return false;
   const payDt = parsePaycheckDateObj(pc);
   if (!payDt) return false;
   const dueDt = resolveExpenseDueDateForCheck(ex, pc);
@@ -692,9 +1319,9 @@ function isExpenseLate(ex, pc) {
 }
 
 function getPaycheckAssignedNet(pcId) {
-  // Expenses subtract (skipping held planned items); credit items reduce net outflow
+  // Expenses subtract (skipping held planned items and items already paid before this paycheck); credit items reduce net outflow
   return budgetState.expenses
-    .filter((ex) => ex.paycheckId === pcId && !ex.held)
+    .filter((ex) => ex.paycheckId === pcId && !ex.held && !(ex.paid && ex.paidPriorCheck))
     .reduce((sum, ex) => sum + (ex.isCredit ? -(Number(ex.amount) || 0) : (Number(ex.amount) || 0)), 0);
 }
 
@@ -704,14 +1331,23 @@ const budgetProcurementView = document.getElementById("budgetProcurementView");
 const budgetWishlistView = document.getElementById("budgetWishlistView");
 
 function switchBudgetMode(mode) {
-  budgetModeBtns.forEach((b) => b.classList.toggle("active", b.dataset.budgetMode === mode));
-  if (budgetPaychecksView) budgetPaychecksView.classList.toggle("hidden", mode !== "paychecks");
-  if (budgetProcurementView) budgetProcurementView.classList.toggle("hidden", mode !== "procurement");
-  if (budgetWishlistView) budgetWishlistView.classList.toggle("hidden", mode !== "wishlist");
-  if (mode === "wishlist") renderWishlist();
-  else if (mode === "procurement") renderProcurementView();
+  const normMode = (mode === "procurement" || mode === "store_trips") ? "store_trips" : mode;
+  budgetModeBtns.forEach((b) => {
+    const bm = (b.dataset.budgetMode === "procurement") ? "store_trips" : b.dataset.budgetMode;
+    b.classList.toggle("active", bm === normMode);
+  });
+  if (budgetPaychecksView) budgetPaychecksView.classList.toggle("hidden", normMode !== "paychecks");
+  if (budgetProcurementView) budgetProcurementView.classList.toggle("hidden", normMode !== "store_trips");
+  if (budgetWishlistView) budgetWishlistView.classList.toggle("hidden", normMode !== "wishlist");
+  if (normMode === "wishlist") renderWishlist();
+  else if (normMode === "store_trips") {
+    if (typeof window.renderStoreTripsView === "function") window.renderStoreTripsView();
+    else renderProcurementView();
+  }
   else renderBudgetScreen();
 }
+window.switchBudgetMode = switchBudgetMode;
+window.setBudgetSubView = switchBudgetMode;
 
 budgetModeBtns.forEach((btn) => {
   btn.addEventListener("click", () => switchBudgetMode(btn.dataset.budgetMode));
@@ -720,11 +1356,11 @@ budgetModeBtns.forEach((btn) => {
 const MONTHLY_TAB_ID = "__monthly__";
 const MONTHLY_RECURRING_BILLS = [
   { emoji: "📦", name: "Public Storage", due: "1st", note: "Monthly bill", amount: 42, isSub: false },
-  { emoji: "✝️", name: "FaithGPT", due: "1st", note: "Est. date", amount: 20, isSub: true },
-  { emoji: "📦", name: "Amazon Prime", due: "9th", note: "Membership", amount: 14, isSub: false },
-  { emoji: "❤️", name: "VCA Care Club", due: "11th", note: "Pet wellness plan", amount: 84, isSub: false },
+  { emoji: "📦", name: "Amazon Prime", due: "30th", note: "Membership • Cash App", amount: 14, isSub: false },
+  { emoji: "❤️", name: "VCA Care Club", due: "29th", note: "Pet wellness plan", amount: 84, isSub: false },
   { emoji: "💳", name: "Sezzle Anywhere", due: "11th", note: "Subscription", amount: 20, isSub: true },
   { emoji: "📱", name: "Straight Talk", due: "13th", note: "Phone plan", amount: 45, isSub: false },
+  { emoji: "✝️", name: "FaithGPT", due: "16th", note: "Monthly subscription", amount: 20, isSub: true },
   { emoji: "🎵", name: "Spotify", due: "18th", note: "Subscription", amount: 14, isSub: false },
   { emoji: "🛒", name: "Amazon", due: "24th", note: "Monthly bill", amount: 16, isSub: false },
   { emoji: "🚘", name: "Progressive", due: "25th", note: "Auto insurance", amount: 126, isSub: false },
@@ -822,7 +1458,7 @@ function inferBudgetPillTier(itemObj, section) {
   const combined = name + " " + note;
   if (/\b(food|gas)\b/i.test(name)) return "essential";
   if (/\b(savings|reserve|set-aside|giving)\b/i.test(combined)) return "savings";
-  if (/\b(rent|service|annie|meds|adrenal|vet|doctor|court|legal|ticket|fine|progressive|insurance|public storage|storage|straight talk|phone|piss)\b/i.test(combined)) return "non_neg";
+  if (/\b(rent|service|annie|meds|adrenal|vet|doctor|court|legal|ticket|fine|progressive|insurance|public storage|storage|straight talk|phone)\b/i.test(combined)) return "non_neg";
   if ((itemObj && itemObj.isSub) || /\b(hidden costs|spotify|gemini|faithgpt|sezzle|prime|subscription|vca|netflix|hulu|icloud|youtube|membership|monthly bill|monthly plan)\b/i.test(combined) || section === "monthly") return "sub";
   return "flex";
 }
@@ -1382,6 +2018,10 @@ function buildExpenseRow(ex) {
     saveBtn.addEventListener("click", () => {
       if (nInp.value.trim()) ex.name = nInp.value.trim();
       ex.amount = Math.max(0, Number(aInp.value) || 0);
+      if (typeof getBudgetGaugeType === "function" && getBudgetGaugeType(ex)) {
+        ex.budgetMax = ex.amount;
+        if (typeof ex.spent !== "number" || !Number.isFinite(ex.spent) || ex.spent < 0) ex.spent = 0;
+      }
       const pickedIso = String(dInp.value || "").trim();
       if (pickedIso && /^\d{4}-\d{2}-\d{2}$/.test(pickedIso)) {
         const [, mm, dd] = pickedIso.split("-").map(Number);
@@ -1399,6 +2039,9 @@ function buildExpenseRow(ex) {
         delete ex.originDueDate;
         ex.due = "";
       }
+      if (bSel && !bSel.disabled) {
+        ex.expenseBucket = bSel.value;
+      }
       editingExpenseId = null;
       saveBudgetState();
       renderBudgetScreen();
@@ -1410,7 +2053,26 @@ function buildExpenseRow(ex) {
     const cancelBtn = document.createElement("button");
     cancelBtn.type = "button"; cancelBtn.className = "inline-cancel-btn"; cancelBtn.textContent = "Cancel";
     cancelBtn.addEventListener("click", () => { editingExpenseId = null; renderBudgetScreen(); });
-    editRow.append(nInp, aInp, dInp, saveBtn, cancelBtn);
+    const bSel = document.createElement("select");
+    bSel.className = "inline-edit-select budget-edit-bucket-sel";
+    bSel.setAttribute("aria-label", "Expense bucket");
+    const curBk = getExpenseBucket(ex);
+    [
+      { val: "core", lbl: "🔒 Core" },
+      { val: "additional", lbl: "📌 Add'l" },
+      { val: "unplanned", lbl: "⚡ Unplanned" }
+    ].forEach((opt) => {
+      const o = document.createElement("option");
+      o.value = opt.val;
+      o.textContent = opt.lbl;
+      if (opt.val === curBk) o.selected = true;
+      bSel.appendChild(o);
+    });
+    if (ex.isSplitPay) {
+      bSel.disabled = true;
+      bSel.title = "Split-to-Pay installment locked to Core";
+    }
+    editRow.append(nInp, aInp, dInp, bSel, saveBtn, cancelBtn);
     row.appendChild(editRow);
     return row;
   }
@@ -1422,12 +2084,17 @@ function buildExpenseRow(ex) {
   paidBtn.title = ex.paid ? "Mark unpaid" : "Mark paid";
   paidBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    ex.paid = !ex.paid;
+    const _wasPaid = Boolean(ex.paid || ex.paidPriorCheck);
+    ex.paid = !_wasPaid;
+    if (!ex.paid) ex.paidPriorCheck = false;
     if (ex.procurementId && typeof syncProcurementFromPaycheckExpense === "function") {
       syncProcurementFromPaycheckExpense(ex, "paid");
     }
     if (ex.isSplitPay && typeof window.onSplitPayExpensePaidChanged === "function") {
       window.onSplitPayExpensePaidChanged(ex.splitLoanId, ex.splitInstallmentId, ex.paid);
+    }
+    if (ex.isStoreRunProjection && ex.tripStore && typeof window.toggleStoreRunPlannedChecked === "function") {
+      window.toggleStoreRunPlannedChecked(ex.tripStore, ex.paid);
     }
     saveBudgetState();
     row.classList.toggle("is-paid", ex.paid);
@@ -1482,6 +2149,16 @@ function buildExpenseRow(ex) {
         window.openSplitInstallmentModal(ex.splitLoanId, ex.splitInstallmentId);
       }
     });
+  } else if ((ex.isStoreRunProjection || ex.tripStore) && !ex.isCredit) {
+    row.classList.add("is-store-run-row");
+    info.style.cursor = "pointer";
+    info.title = "Tap to open Persistent Store Drawer for " + (ex.tripStore || ex.name);
+    info.addEventListener("click", (e) => {
+      if (e.target.closest("button, select, input")) return;
+      if (typeof window.openStoreListDrawer === "function") {
+        window.openStoreListDrawer(ex.tripStore || ex.store || ex.name);
+      }
+    });
   }
 
   const metaEl = document.createElement("div");
@@ -1522,23 +2199,48 @@ function buildExpenseRow(ex) {
   const hasDueDate = Boolean(resolvedDue);
   const assignedPcForDue = budgetState.paychecks.find((p) => p.id === ex.paycheckId);
   let compactDueLabel = "";
+  let dueBadgeMon = "";
+  let dueBadgeDay = "";
   if (hasDueDate) {
+    const monsShort = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     const resolvedDt = (typeof resolveExpenseDueDateForCheck === "function")
       ? resolveExpenseDueDateForCheck(ex, assignedPcForDue)
       : null;
     if (resolvedDt && !isNaN(resolvedDt.getTime())) {
-      const monsShort = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-      compactDueLabel = monsShort[resolvedDt.getMonth()] + " " + resolvedDt.getDate();
+      const moName = monsShort[resolvedDt.getMonth()];
+      const dyNum = resolvedDt.getDate();
+      dueBadgeMon = moName.toUpperCase();
+      dueBadgeDay = String(dyNum).padStart(2, "0");
+      compactDueLabel = moName + " " + dyNum;
     } else {
       compactDueLabel = resolvedDue;
+      const mdMatch = String(resolvedDue || "").match(/^([A-Za-z]{3})[a-z]*\s+(\d{1,2})$/);
+      const ordMatch = String(resolvedDue || "").match(/^(\d{1,2})(?:st|nd|rd|th)?$/i);
+      if (mdMatch) {
+        dueBadgeMon = mdMatch[1].toUpperCase();
+        dueBadgeDay = String(parseInt(mdMatch[2], 10)).padStart(2, "0");
+      } else if (ordMatch) {
+        dueBadgeMon = "DUE";
+        dueBadgeDay = String(parseInt(ordMatch[1], 10)).padStart(2, "0");
+      } else {
+        dueBadgeMon = "DUE";
+        dueBadgeDay = String(resolvedDue).slice(0, 4).toUpperCase();
+      }
     }
   }
   let dueInlineEl = null;
-  if (compactDueLabel) {
+  if (compactDueLabel && dueBadgeMon && dueBadgeDay) {
     dueInlineEl = document.createElement("span");
-    dueInlineEl.className = "expense-due-inline";
-    dueInlineEl.textContent = compactDueLabel;
+    dueInlineEl.className = "expense-due-inline expense-due-badge";
     dueInlineEl.title = "Due " + compactDueLabel;
+    dueInlineEl.setAttribute("aria-label", "Due " + compactDueLabel);
+    const monEl = document.createElement("span");
+    monEl.className = "expense-due-mon";
+    monEl.textContent = dueBadgeMon;
+    const dayEl = document.createElement("span");
+    dayEl.className = "expense-due-day";
+    dayEl.textContent = dueBadgeDay;
+    dueInlineEl.append(monEl, dayEl);
   }
   if (ex.isSplitPay) {
     const spStep = document.createElement("span");
@@ -1583,9 +2285,32 @@ function buildExpenseRow(ex) {
     : null;
   const _isShopTripExpense = Boolean(
     ex.isShoppingTripItem ||
+    ex.isStoreRunProjection ||
     ex.tripStore ||
     (_linkedProcItem && _linkedProcItem.store)
   );
+  if (_isShopTripExpense && _rowStoreName) {
+    const stPill = document.createElement("span");
+    stPill.className = "budget-store-bracket-pill";
+    if (_rowStoreMeta && _rowStoreMeta.logo) {
+      const pImg = document.createElement("img");
+      pImg.className = "budget-store-bracket-logo";
+      pImg.src = _rowStoreMeta.logo;
+      pImg.alt = "";
+      pImg.loading = "lazy";
+      pImg.decoding = "async";
+      stPill.appendChild(pImg);
+    }
+    const pTxt = document.createElement("span");
+    pTxt.textContent = _rowStoreName;
+    stPill.appendChild(pTxt);
+    if (_rowStoreMeta) {
+      if (_rowStoreMeta.bg) stPill.style.background = _rowStoreMeta.bg;
+      if (_rowStoreMeta.color) stPill.style.borderColor = _rowStoreMeta.color;
+      if (_rowStoreMeta.text) stPill.style.color = _rowStoreMeta.text;
+    }
+    metaEl.appendChild(stPill);
+  }
   const _isFoodGasGiving = Boolean(typeof getBudgetGaugeType === "function" && getBudgetGaugeType(ex));
   if (!ex.isCredit && !_isShopTripExpense && !_isFoodGasGiving) {
     const payMeta = getBillPayMeta(ex);
@@ -1615,6 +2340,58 @@ function buildExpenseRow(ex) {
       renderBudgetScreen();
     });
     metaEl.appendChild(srcBtn);
+  }
+
+  if (_isFoodGasGiving && !ex.isCredit) {
+    const _budgetVal = getAllocationBudget(ex);
+    const _spentVal = getAllocationSpent(ex);
+    const _remVal = getAllocationRemaining(ex);
+    const _isOver = _remVal < 0;
+    const _isDepleted = _budgetVal > 0 && _remVal <= 0;
+    const _pctFill = _budgetVal > 0 ? Math.max(0, Math.min(100, (_spentVal / _budgetVal) * 100)) : 0;
+
+    const allocWrap = document.createElement("div");
+    allocWrap.className = "alloc-tracker-wrap";
+    allocWrap.addEventListener("click", (ev) => ev.stopPropagation());
+
+    const readoutBtn = document.createElement("button");
+    readoutBtn.type = "button";
+    readoutBtn.className = "alloc-tracker-readout" + (_isOver ? " is-over" : (_isDepleted ? " is-depleted" : ""));
+    readoutBtn.textContent = formatAllocationTrackerText(ex);
+    readoutBtn.title = "Spent vs. Remaining tracker (budget stays fixed at " + formatAllocDollar(_budgetVal) + ") • Tap for vertical gauge";
+    readoutBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      openBudgetGaugeModal(ex, getBudgetGaugeType(ex));
+    });
+
+    const inlineRange = document.createElement("input");
+    inlineRange.type = "range";
+    inlineRange.className = "alloc-inline-slider" + (_isOver ? " is-over" : (_isDepleted ? " is-depleted" : ""));
+    inlineRange.min = "0";
+    inlineRange.max = String(Math.max(1, Math.round(_budgetVal)));
+    inlineRange.step = "1";
+    inlineRange.value = String(Math.max(0, Math.min(Math.max(1, Math.round(_budgetVal)), Math.round(_spentVal))));
+    inlineRange.style.setProperty("--alloc-pct", _pctFill.toFixed(1) + "%");
+    inlineRange.setAttribute("aria-label", ex.name + " amount spent of " + formatAllocDollar(_budgetVal) + " budget");
+    inlineRange.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+    inlineRange.addEventListener("click", (ev) => ev.stopPropagation());
+
+    const syncInlineTracker = (persist) => {
+      const res = setAllocationSpent(ex, Number(inlineRange.value));
+      const pct = res.budget > 0 ? Math.max(0, Math.min(100, (res.spent / res.budget) * 100)) : 0;
+      inlineRange.style.setProperty("--alloc-pct", pct.toFixed(1) + "%");
+      inlineRange.classList.toggle("is-over", res.isOver);
+      inlineRange.classList.toggle("is-depleted", !res.isOver && res.isDepleted);
+      readoutBtn.textContent = formatAllocationTrackerText(ex);
+      readoutBtn.classList.toggle("is-over", res.isOver);
+      readoutBtn.classList.toggle("is-depleted", !res.isOver && res.isDepleted);
+      if (persist) saveBudgetState();
+    };
+    inlineRange.addEventListener("input", () => syncInlineTracker(false));
+    inlineRange.addEventListener("change", () => syncInlineTracker(true));
+
+    allocWrap.append(readoutBtn, inlineRange);
+    metaEl.appendChild(allocWrap);
   }
 
   const cleanBudgetNote = (raw) => {
@@ -1735,8 +2512,8 @@ function buildExpenseRow(ex) {
     amtEl.type = "button";
     amtEl.className = "expense-amt is-gauge-trigger";
     amtEl.dataset.gaugeType = gaugeType;
-    amtEl.title = "Tap to adjust " + ex.name + " with vertical brass gauge";
-    amtEl.setAttribute("aria-label", "Adjust " + ex.name + " amount (" + fmtMoney(ex.amount) + ")");
+    amtEl.title = "Budgeted " + fmtMoney(ex.amount) + " (fixed) • Tap to track spent vs. remaining";
+    amtEl.setAttribute("aria-label", "Track " + ex.name + " spent vs. remaining of " + fmtMoney(ex.amount) + " budget");
     amtEl.innerHTML = '<span>' + (ex.amount >= 0 ? fmtMoney(ex.amount) : "TBD") + '</span><span class="expense-amt-gauge-cue" aria-hidden="true">⇕</span>';
     amtEl.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -1890,8 +2667,8 @@ function buildExpenseRow(ex) {
     deferBtn.type = "button";
     deferBtn.className = "icon-mini-btn defer-btn";
     deferBtn.textContent = "↷";
-    deferBtn.title = "Move physical item back to Procurement (Soon / Unassigned)";
-    deferBtn.setAttribute("aria-label", "Move " + ex.name + " to Procurement");
+    deferBtn.title = "Move physical item to Store Trips (Miscellaneous)";
+    deferBtn.setAttribute("aria-label", "Move " + ex.name + " to Store Trips");
     deferBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (typeof deferPaycheckExpense === "function") deferPaycheckExpense(ex.id);
@@ -2103,13 +2880,16 @@ const bgaugeGivingMotes = document.getElementById("bgaugeGivingMotes");
 const bgaugeNeedleKnob = document.getElementById("bgaugeNeedleKnob");
 const bgaugeCancelBtn = document.getElementById("bgaugeCancelBtn");
 const bgaugeApplyBtn = document.getElementById("bgaugeApplyBtn");
+const bgaugeSpentInput = document.getElementById("bgaugeSpentInput");
 
 const gaugeSession = {
   expenseId: null,
   type: "gas",
   min: 0,
   max: 50,
-  initial: 50,
+  budget: 50,
+  spent: 0,
+  initialSpent: 0,
   value: 50,
   foodSeq: [],
   dragging: false,
@@ -2265,21 +3045,41 @@ function syncFoodStackToValue(val) {
 }
 
 function updateGaugeVisuals() {
-  const v = Math.max(gaugeSession.min, Math.min(gaugeSession.max, Math.round(gaugeSession.value)));
-  gaugeSession.value = v;
+  const budget = Math.max(0, Number(gaugeSession.budget) || 0);
+  const spent = Math.max(0, Math.round((Number(gaugeSession.spent) || 0) * 100) / 100);
+  gaugeSession.spent = spent;
+  const exactRem = Math.round((budget - spent) * 100) / 100;
+  const visualRem = Math.max(gaugeSession.min, Math.min(gaugeSession.max, Math.round(exactRem)));
+  gaugeSession.value = visualRem;
   const span = Math.max(1, gaugeSession.max - gaugeSession.min);
-  const pct = ((v - gaugeSession.min) / span) * 100;
+  const pct = ((visualRem - gaugeSession.min) / span) * 100;
+  const isOver = exactRem < 0;
+  const isDepleted = budget > 0 && exactRem <= 0;
 
-  if (bgaugeVal) bgaugeVal.textContent = "$" + v;
-  if (bgaugeApplyBtn) bgaugeApplyBtn.textContent = "Save $" + v;
-  if (bgaugeStage) bgaugeStage.setAttribute("aria-valuenow", String(v));
+  if (bgaugeVal) {
+    bgaugeVal.textContent = isOver
+      ? (formatAllocDollar(Math.abs(exactRem)) + " over")
+      : (formatAllocDollar(exactRem) + " left");
+    bgaugeVal.classList.toggle("is-over", isOver);
+    bgaugeVal.classList.toggle("is-depleted", !isOver && isDepleted);
+  }
+  if (bgaugeSub) {
+    bgaugeSub.textContent = formatAllocDollar(spent) + " spent · of " + formatAllocDollar(budget) + " budget";
+  }
+  if (bgaugeSpentInput && document.activeElement !== bgaugeSpentInput) {
+    bgaugeSpentInput.value = String(spent);
+  }
+  if (bgaugeApplyBtn) {
+    bgaugeApplyBtn.textContent = "Save " + formatAllocDollar(spent) + " spent";
+  }
+  if (bgaugeStage) bgaugeStage.setAttribute("aria-valuenow", String(visualRem));
   if (bgaugeNeedleKnob) bgaugeNeedleKnob.style.bottom = pct + "%";
 
   if (gaugeSession.type === "gas" && bgaugeGasFill) {
     bgaugeGasFill.style.height = pct + "%";
   } else if (gaugeSession.type === "food") {
     if (bgaugeFoodGlow) bgaugeFoodGlow.style.height = pct + "%";
-    syncFoodStackToValue(v);
+    syncFoodStackToValue(visualRem);
   } else if (gaugeSession.type === "giving" && bgaugeGivingBeamWrap) {
     bgaugeGivingBeamWrap.style.height = pct <= 0 ? "0%" : ("calc(" + pct + "% - 14px)");
     bgaugeGivingBeamWrap.style.opacity = pct <= 0 ? "0" : "1";
@@ -2291,9 +3091,10 @@ function setGaugeValueFromClientY(clientY) {
   const rect = bgaugeStage.getBoundingClientRect();
   const rel = 1 - ((clientY - rect.top) / Math.max(1, rect.height));
   const clamped = Math.max(0, Math.min(1, rel));
-  const nextVal = Math.round(gaugeSession.min + clamped * (gaugeSession.max - gaugeSession.min));
-  if (nextVal !== gaugeSession.value) {
-    gaugeSession.value = nextVal;
+  const nextRem = Math.round(gaugeSession.min + clamped * (gaugeSession.max - gaugeSession.min));
+  const nextSpent = Math.max(0, Math.round((gaugeSession.budget - nextRem) * 100) / 100);
+  if (nextSpent !== gaugeSession.spent) {
+    gaugeSession.spent = nextSpent;
     updateGaugeVisuals();
   }
 }
@@ -2301,28 +3102,27 @@ function setGaugeValueFromClientY(clientY) {
 function openBudgetGaugeModal(ex, type) {
   if (!bgaugeModal || !ex) return;
   seedGaugeMotesOnce();
-  const curAmt = Math.max(0, Math.round(Number(ex.amount) || 0));
-  // Strictly $0 up to that specific row's budgeted max amount!
-  if (!ex.budgetMax || ex.budgetMax < curAmt) {
-    ex.budgetMax = Math.max(1, curAmt);
-  }
-  const rowMax = Math.max(1, Math.round(Number(ex.budgetMax) || curAmt || 1));
+  const budgetAmt = getAllocationBudget(ex);
+  const spentAmt = getAllocationSpent(ex);
+  const rowMax = Math.max(1, Math.round(budgetAmt || 1));
 
   gaugeSession.expenseId = ex.id;
   gaugeSession.type = type;
   gaugeSession.min = 0;
   gaugeSession.max = rowMax;
-  gaugeSession.initial = curAmt;
-  gaugeSession.value = curAmt;
+  gaugeSession.budget = budgetAmt;
+  gaugeSession.spent = spentAmt;
+  gaugeSession.initialSpent = spentAmt;
+  gaugeSession.value = Math.max(0, Math.min(rowMax, Math.round(budgetAmt - spentAmt)));
   gaugeSession.foodSeq = buildGaugeFoodSequence(Math.max(40, rowMax + 4));
 
   bgaugeModal.dataset.gauge = type;
   if (bgaugeStage) bgaugeStage.setAttribute("aria-valuemax", String(rowMax));
+  if (bgaugeSpentInput) bgaugeSpentInput.value = String(spentAmt);
 
   const pc = budgetState.paychecks.find((p) => p.id === ex.paycheckId);
   const pcLabel = pc ? pc.name : "Budget";
   if (bgaugeTitle) bgaugeTitle.textContent = ex.name + " • " + pcLabel;
-  if (bgaugeSub) bgaugeSub.textContent = "of $" + rowMax + " budgeted";
 
   if (bgaugeFoodStack) {
     bgaugeFoodStack.innerHTML = "";
@@ -2364,11 +3164,13 @@ if (bgaugeStage) {
   bgaugeStage.addEventListener("keydown", (ev) => {
     if (ev.key === "ArrowUp" || ev.key === "ArrowRight") {
       ev.preventDefault();
-      gaugeSession.value = Math.min(gaugeSession.max, gaugeSession.value + (ev.shiftKey ? 5 : 1));
+      // More remaining = less spent
+      gaugeSession.spent = Math.max(0, Math.round((gaugeSession.spent - (ev.shiftKey ? 5 : 1)) * 100) / 100);
       updateGaugeVisuals();
     } else if (ev.key === "ArrowDown" || ev.key === "ArrowLeft") {
       ev.preventDefault();
-      gaugeSession.value = Math.max(gaugeSession.min, gaugeSession.value - (ev.shiftKey ? 5 : 1));
+      // Less remaining = more spent
+      gaugeSession.spent = Math.max(0, Math.round((gaugeSession.spent + (ev.shiftKey ? 5 : 1)) * 100) / 100);
       updateGaugeVisuals();
     } else if (ev.key === "Escape") {
       closeBudgetGaugeModal();
@@ -2378,10 +3180,27 @@ if (bgaugeStage) {
   });
 }
 
+if (bgaugeSpentInput) {
+  bgaugeSpentInput.addEventListener("input", () => {
+    const v = parseFloat(bgaugeSpentInput.value);
+    gaugeSession.spent = Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : 0;
+    updateGaugeVisuals();
+  });
+  bgaugeSpentInput.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      if (bgaugeApplyBtn) bgaugeApplyBtn.click();
+    } else if (ev.key === "Escape") {
+      closeBudgetGaugeModal();
+    }
+  });
+}
+
 document.querySelectorAll(".bgauge-nudge-btn[data-nudge]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const d = parseInt(btn.dataset.nudge, 10) || 0;
-    gaugeSession.value = Math.max(gaugeSession.min, Math.min(gaugeSession.max, gaugeSession.value + d));
+    // +$1 nudges remaining up (spent down by $1); -$1 nudges remaining down (spent up by $1)
+    gaugeSession.spent = Math.max(0, Math.round((gaugeSession.spent - d) * 100) / 100);
     updateGaugeVisuals();
   });
 });
@@ -2394,14 +3213,14 @@ if (bgaugeApplyBtn) {
   bgaugeApplyBtn.addEventListener("click", () => {
     const target = budgetState.expenses.find((x) => x.id === gaugeSession.expenseId);
     if (target) {
-      target.amount = gaugeSession.value;
-      target.budgetMax = gaugeSession.max;
+      // STRICT v4.6.26: Only update target.spent — NEVER mutate target.amount!
+      setAllocationSpent(target, gaugeSession.spent);
       saveBudgetState();
       renderBudgetScreen();
       if (typeof renderShopTripOverlay === "function" && activeShopTripStore) renderShopTripOverlay();
-  if (typeof refreshHubStats === "function") refreshHubStats();
+      if (typeof refreshHubStats === "function") refreshHubStats();
       if (typeof showToast === "function") {
-        showToast(target.name + " updated to $" + gaugeSession.value + " / $" + gaugeSession.max);
+        showToast(target.name + ": " + formatAllocationTrackerText(target));
       }
     }
     closeBudgetGaugeModal();
@@ -2575,6 +3394,7 @@ let editingProcId = null;
 function isOriginatingBill(item) {
   if (!item) return false;
   if (item.isSplitPay || item.splitLoanId || item.splitInstId) return true;
+  if (item.isOneOff || item.isStoreRunProjection || item.isShoppingTripItem || item.tripStore || item.store) return false;
   if (item.isSub || item.isRecurring || item.isFixed || item.isBill || item.isBiweekly || item.isMonthly || item.isRolledBill) return true;
   const freq = String(item.freq || item.cadence || "").trim().toLowerCase();
   if (/^(monthly|biweekly|weekly|recurring|fixed|split|pay_in_4)$/.test(freq)) return true;
@@ -2587,7 +3407,7 @@ function isOriginatingBill(item) {
     /^(?:\d{1,2}(?:st|nd|rd|th)|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2})/i.test(String(item.due || "").trim())
   );
   if (hasDueDate) return true;
-  if (/\b(rent|progressive|insurance|public storage|storage|vca|sezzle|sezzlecash|afterpay|split-to-pay|split pay|pay in 4|faithgpt|spotify|gemini pro|google ai pro|straight talk|phone plan|amazon prime|prime membership|subscription|monthly bill|monthly plan|biweekly|hidden costs|meds|vet|adrenal panel|doctor|court|ticket|fine|tax|savings|giving|service|food|gas|bud|piss|utilities|electric|water|internet)\b/i.test(combined)) {
+  if (/\b(rent|progressive|insurance|public storage|storage|vca|sezzle|sezzlecash|afterpay|split-to-pay|split pay|pay in 4|faithgpt|spotify|gemini pro|google ai pro|straight talk|phone plan|amazon prime|prime membership|subscription|monthly bill|monthly plan|biweekly|hidden costs|meds|vet|adrenal panel|doctor|court|ticket|fine|tax|savings|giving|service|food|gas|bud|utilities|electric|water|internet)\b/i.test(combined)) {
     return true;
   }
   const cat = item.cat || item.category || (typeof inferBudgetCategory === "function" ? inferBudgetCategory(item) : "");
@@ -2608,7 +3428,7 @@ function isPhysicalExpenseItem(ex) {
   const combined = name + " " + note;
   // Explicit recurring bills / obligations stay bills
   const hasDueDate = Boolean(ex.dueDate || ex.dueDay || /^(?:\d{1,2}(?:st|nd|rd|th)|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2})/i.test(String(ex.due || "").trim()));
-  if (hasDueDate || /\b(rent|progressive|insurance|public storage|storage|vca|sezzle anywhere|faithgpt|spotify|gemini pro|google ai pro|straight talk|phone plan|amazon prime|prime membership|subscription|monthly bill|monthly plan|meds|vet|adrenal panel|doctor|court|ticket|fine|tax|savings|giving|service|food|gas|bud|piss|utilities|electric|water|internet)\b/i.test(combined)) {
+  if (hasDueDate || /\b(rent|progressive|insurance|public storage|storage|vca|sezzle anywhere|faithgpt|spotify|gemini pro|google ai pro|straight talk|phone plan|amazon prime|prime membership|subscription|monthly bill|monthly plan|meds|vet|adrenal panel|doctor|court|ticket|fine|tax|savings|giving|service|food|gas|bud|utilities|electric|water|internet)\b/i.test(combined)) {
     return false;
   }
   if (/\b(cloudious9|vacuum|shampooer|clipboard|razor knife|suspenders|vinyl|camera|parts|pixel|case|center caps|tint kit|interior|emblems|flowmasters|lamps|fluid|actuator|struts|mounts|springs|trunk rack|rack|cologne|beanie|presents|gift|second car|chair|desk|monitor|headphones|shoes|jacket|tool|kit|walmart|amazon)\b/i.test(combined)) {
@@ -2723,7 +3543,7 @@ function deferPaycheckExpense(expenseId) {
     routeExpenseToProcurement(ex, "Deferred from " + fromName);
     renderBudgetScreen();
     if (typeof renderProcurementView === "function") renderProcurementView();
-    showActionToast('Moved "' + ex.name + '" → Procurement (Soon / Unassigned)', "View Procurement →", () => {
+    showActionToast('Moved "' + ex.name + '" → Store Trips', "View Store Trips →", () => {
       if (typeof setBudgetSubView === "function") setBudgetSubView("procurement");
     });
   } else {
@@ -3062,7 +3882,7 @@ function renderProcurementSectionInTodo(listEl, items, opts) {
     const openProcBtn = document.createElement("button");
     openProcBtn.type = "button";
     openProcBtn.className = "icon-mini-btn";
-    openProcBtn.title = "Open in Budget → Procurement";
+    openProcBtn.title = "Open in Store Trips";
     openProcBtn.textContent = "📦";
     openProcBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -3104,8 +3924,12 @@ const procAddTier = document.getElementById("procAddTier");
 const procAddCategory = document.getElementById("procAddCategory");
 
 function renderProcurementView() {
+  if (typeof window.renderStoreTripsView === "function") {
+    window.renderStoreTripsView();
+    if (!procTiersContainer) return;
+  }
   const openCountAll = procurementState.items.filter((i) => i.status === "open").length;
-  if (procurementCountBadge) procurementCountBadge.textContent = String(openCountAll);
+  if (procurementCountBadge && typeof window.renderStoreTripsView !== "function") procurementCountBadge.textContent = String(openCountAll);
 
   const stats = {
     right_now: { sum: 0, open: 0 },
@@ -3766,9 +4590,18 @@ function renderBudgetMonthCal() {
   });
 })();
 
+// === v4.6.23: Expandable Paid Drawer State (per paycheck:bucket, collapsed by default) ===
+const budgetPaidOpenBuckets = new Set();
+function isBudgetExpensePaid(ex) {
+  return Boolean(ex && (ex.paid || ex.paidPriorCheck));
+}
+function getBudgetPaidBucketKey(pcId, bucketKey) {
+  return String(pcId || "") + ":" + String(bucketKey || "core");
+}
 function renderBudgetScreen() {
   syncBudgetMonthCalTriggerLabel();
   renderBudgetMonthCal();
+  if (typeof window.renderStoreRunsBars === "function") window.renderStoreRunsBars();
   if (typeof renderBudgetLeaderSummary === "function") renderBudgetLeaderSummary();
   if (typeof syncBudgetRolledOverBadge === "function") syncBudgetRolledOverBadge();
   const isMonthly = isMonthlyOverviewActive();
@@ -3842,41 +4675,127 @@ function renderBudgetScreen() {
     budgetAddAssign.appendChild(o);
   });
 
+  const bucketTabsBar = document.getElementById("budgetBucketTabsBar");
+  const breakdownRow = document.getElementById("pcBucketBreakdownRow");
+  if (bucketTabsBar) bucketTabsBar.classList.toggle("hidden", isMonthly);
+  if (breakdownRow && isMonthly) breakdownRow.classList.add("hidden");
+
   budgetExpensesContainer.innerHTML = "";
   if (isMonthly) {
     budgetExpensesContainer.appendChild(renderMonthlyOverviewContent());
   } else {
     if (activePc) {
-      const activeList = budgetState.expenses.filter((ex) => ex.paycheckId === activePc.id);
+      const bStats = computePaycheckBucketStats(budgetState.expenses, activePc.id);
+      const activeBk = getActiveBudgetBucketTab();
 
+      // Update 3-tab counts & dollar subtotals
+      const fmtCompact = (val) => {
+        const n = Number(val) || 0;
+        const abs = Math.abs(n);
+        const sign = n < 0 ? "-" : "";
+        return sign + "$" + abs.toLocaleString("en-US", { minimumFractionDigits: abs % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+      };
+      ["core", "additional", "unplanned"].forEach((bk) => {
+        const cap = bk.charAt(0).toUpperCase() + bk.slice(1);
+        const tabBtn = document.getElementById("budgetBucketTab" + cap);
+        const cntEl = document.getElementById("bbtCnt" + cap);
+        const amtEl = document.getElementById("bbtAmt" + cap);
+        if (tabBtn) {
+          tabBtn.classList.toggle("is-active", bk === activeBk);
+          tabBtn.setAttribute("aria-selected", String(bk === activeBk));
+        }
+        if (cntEl) cntEl.textContent = String(bStats[bk].count);
+        if (amtEl) amtEl.textContent = fmtCompact(bStats[bk].total);
+      });
+
+      // Subtle breakdown row inside unified summary card when Additional or Unplanned > $0
+      if (breakdownRow) {
+        const showBreak = (bStats.additional.total > 0 || bStats.unplanned.total > 0);
+        breakdownRow.classList.toggle("hidden", !showBreak);
+        if (showBreak) {
+          breakdownRow.innerHTML =
+            '<span class="pc-bk-pill is-core">Core <strong>' + fmtCompact(bStats.core.total) + '</strong></span>' +
+            '<span class="pc-uni-sep" aria-hidden="true">·</span>' +
+            '<span class="pc-bk-pill is-additional">Add\'l <strong>' + fmtCompact(bStats.additional.total) + '</strong></span>' +
+            '<span class="pc-uni-sep" aria-hidden="true">·</span>' +
+            '<span class="pc-bk-pill is-unplanned">Unplanned <strong>' + fmtCompact(bStats.unplanned.total) + '</strong></span>';
+        }
+      }
+
+      // Sync Add-form bucket dropdown default to active tab (unless user is focused on it)
+      const addBucketSel = document.getElementById("budgetAddBucket");
+      if (addBucketSel && document.activeElement !== addBucketSel) {
+        addBucketSel.value = activeBk;
+      }
+
+      const activeList = bStats[activeBk].items;
+      const unpaidList = activeList.filter((ex) => !isBudgetExpensePaid(ex));
+      const paidList = activeList.filter((ex) => isBudgetExpensePaid(ex));
       if (!activeList.length) {
         const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = "No items on this paycheck yet.";
+        empty.className = "empty-state budget-bucket-empty";
+        empty.textContent = (EXPENSE_BUCKET_META[activeBk] && EXPENSE_BUCKET_META[activeBk].emptyMsg) || "No items in this bucket yet.";
         budgetExpensesContainer.appendChild(empty);
       } else {
-        BUDGET_CATEGORIES.forEach((cat) => {
-          const groupItems = activeList.filter((ex) => inferBudgetCategory(ex) === cat.key);
-          if (!groupItems.length) return;
-          const catTotal = groupItems
-            .filter((ex) => !ex.held)
-            .reduce((s, ex) => s + (ex.isCredit ? -(Number(ex.amount) || 0) : (Number(ex.amount) || 0)), 0);
-          const secEl = document.createElement("section");
-          secEl.className = "budget-cat-section";
-          secEl.style.setProperty("--cat-color", cat.color);
-          const cHdr = document.createElement("div");
-          cHdr.className = "budget-cat-header";
-          cHdr.style.setProperty("--cat-color", cat.color);
-          cHdr.innerHTML =
-            '<span class="budget-cat-title">' + cat.emoji + ' ' + cat.label + ' <span class="budget-cat-count">(' + groupItems.length + ')</span></span>' +
-            '<span class="budget-cat-sub">' + fmtMoney(catTotal) + '</span>';
-          secEl.appendChild(cHdr);
-          const itemsWrap = document.createElement("div");
-          itemsWrap.className = "budget-cat-items";
-          sortBudgetExpensesByDueDate(groupItems, activePc).forEach((ex) => itemsWrap.appendChild(buildExpenseRow(ex)));
-          secEl.appendChild(itemsWrap);
-          budgetExpensesContainer.appendChild(secEl);
-        });
+        if (!unpaidList.length && paidList.length) {
+          const allPaidEl = document.createElement("div");
+          allPaidEl.className = "empty-state budget-bucket-empty is-all-paid";
+          allPaidEl.textContent = "All items in this tab are paid ✓";
+          budgetExpensesContainer.appendChild(allPaidEl);
+        } else {
+          BUDGET_CATEGORIES.forEach((cat) => {
+            const groupItems = unpaidList.filter((ex) => inferBudgetCategory(ex) === cat.key);
+            if (!groupItems.length) return;
+            const catTotal = groupItems
+              .filter((ex) => !ex.held && !(ex.paid && ex.paidPriorCheck))
+              .reduce((s, ex) => s + (ex.isCredit ? -(Number(ex.amount) || 0) : (Number(ex.amount) || 0)), 0);
+            const secEl = document.createElement("section");
+            secEl.className = "budget-cat-section";
+            secEl.style.setProperty("--cat-color", cat.color);
+            const cHdr = document.createElement("div");
+            cHdr.className = "budget-cat-header";
+            cHdr.style.setProperty("--cat-color", cat.color);
+            cHdr.innerHTML =
+              '<span class="budget-cat-title">' + cat.emoji + ' ' + cat.label + ' <span class="budget-cat-count">(' + groupItems.length + ')</span></span>' +
+              '<span class="budget-cat-sub">' + fmtMoney(catTotal) + '</span>';
+            secEl.appendChild(cHdr);
+            const itemsWrap = document.createElement("div");
+            itemsWrap.className = "budget-cat-items";
+            sortBudgetExpensesByDueDate(groupItems, activePc).forEach((ex) => itemsWrap.appendChild(buildExpenseRow(ex)));
+            secEl.appendChild(itemsWrap);
+            budgetExpensesContainer.appendChild(secEl);
+          });
+        }
+        if (paidList.length > 0) {
+          const paidKey = getBudgetPaidBucketKey(activePc.id, activeBk);
+          const isPaidOpen = budgetPaidOpenBuckets.has(paidKey);
+          const paidSub = paidList.reduce((s, ex) => s + (ex.isCredit ? -(Number(ex.amount) || 0) : (Number(ex.amount) || 0)), 0);
+          const paidSec = document.createElement("section");
+          paidSec.className = "budget-paid-drawer" + (isPaidOpen ? " is-open" : "");
+          paidSec.dataset.paidKey = paidKey;
+          const paidToggle = document.createElement("button");
+          paidToggle.type = "button";
+          paidToggle.className = "budget-paid-toggle" + (isPaidOpen ? " is-open" : "");
+          paidToggle.setAttribute("aria-expanded", String(isPaidOpen));
+          paidToggle.innerHTML =
+            '<span class="budget-paid-left"><span class="budget-paid-chev" aria-hidden="true">▸</span>' +
+            '<span class="budget-paid-label">Paid (' + paidList.length + ')</span></span>' +
+            '<span class="budget-paid-sub">' + fmtMoney(paidSub) + '</span>';
+          const paidItemsWrap = document.createElement("div");
+          paidItemsWrap.className = "budget-paid-items" + (isPaidOpen ? "" : " hidden");
+          sortBudgetExpensesByDueDate(paidList, activePc).forEach((ex) => paidItemsWrap.appendChild(buildExpenseRow(ex)));
+          paidToggle.addEventListener("click", () => {
+            const nowOpen = !budgetPaidOpenBuckets.has(paidKey);
+            if (nowOpen) budgetPaidOpenBuckets.add(paidKey);
+            else budgetPaidOpenBuckets.delete(paidKey);
+            paidSec.classList.toggle("is-open", nowOpen);
+            paidToggle.classList.toggle("is-open", nowOpen);
+            paidToggle.setAttribute("aria-expanded", String(nowOpen));
+            paidItemsWrap.classList.toggle("hidden", !nowOpen);
+          });
+          paidSec.append(paidToggle, paidItemsWrap);
+          budgetExpensesContainer.appendChild(paidSec);
+        }
       }
     }
 
@@ -3932,10 +4851,27 @@ if (budgetPaychecksView) {
   let bSwipeX = 0;
   let bSwipeY = 0;
   let bSwipeTracking = false;
+  const isInsideHorizontalScroller = (node) => {
+    if (!node || !node.closest) return false;
+    if (node.closest(".store-runs-overview, .sr-overview-rail, [data-no-view-swipe], #budgetStoreRunsBar, #todoStoreRunsBar, #budgetPaycheckTabs, .budget-tabs-rail, #budgetBucketTabsBar, .budget-bucket-tabs, #storeListDrawerModal")) {
+      return true;
+    }
+    let cur = node;
+    while (cur && cur !== budgetPaychecksView && cur !== document.body) {
+      if (cur.scrollWidth && cur.clientWidth && cur.scrollWidth > cur.clientWidth + 2) {
+        const ox = window.getComputedStyle ? window.getComputedStyle(cur).overflowX : "";
+        if (ox === "auto" || ox === "scroll") return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  };
   budgetPaychecksView.addEventListener("touchstart", (ev) => {
+    bSwipeTracking = false;
     if (!ev.touches || ev.touches.length !== 1) return;
     const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
     if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (isInsideHorizontalScroller(ev.target)) return;
     bSwipeX = ev.touches[0].clientX;
     bSwipeY = ev.touches[0].clientY;
     bSwipeTracking = true;
@@ -4022,12 +4958,20 @@ budgetAddForm.addEventListener("submit", (ev) => {
     dueDisp = monsShort[mm - 1] ? (monsShort[mm - 1] + " " + dd) : rawDueIso;
     dueDayNum = dd;
   }
+  const bucketSelEl = document.getElementById("budgetAddBucket");
+  const noteInpEl = document.getElementById("budgetAddNote");
+  const chosenBucket = (bucketSelEl && (bucketSelEl.value === "core" || bucketSelEl.value === "additional" || bucketSelEl.value === "unplanned"))
+    ? bucketSelEl.value
+    : getActiveBudgetBucketTab();
+  const extraNote = noteInpEl ? noteInpEl.value.trim() : "";
   const newEx = {
     id: "ex_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-    emoji: autoContextEmoji(name, "💵"),
+    emoji: autoContextEmoji(name, chosenBucket === "unplanned" ? "⚡" : "💵"),
     name,
     amount,
     due: dueDisp,
+    note: extraNote,
+    expenseBucket: chosenBucket,
     paycheckId: budgetAddAssign.value || null,
     paid: false
   };
@@ -4036,10 +4980,12 @@ budgetAddForm.addEventListener("submit", (ev) => {
     newEx.dueDay = dueDayNum;
   }
   budgetState.expenses.push(newEx);
+  budgetState.activeBucketTab = chosenBucket;
   saveBudgetState();
   budgetAddName.value = "";
   budgetAddAmt.value = "";
   budgetAddDue.value = "";
+  if (noteInpEl) noteInpEl.value = "";
   renderBudgetScreen();
   if (typeof renderBudgetMonthCal === "function") renderBudgetMonthCal();
 });
@@ -4050,3 +4996,15 @@ budgetResetPaidBtn.addEventListener("click", () => {
   renderBudgetScreen();
   showActionToast("All bills unmarked as paid", null, null);
 });
+
+
+(function bindBudgetBucketTabsOnce() {
+  const bar = document.getElementById("budgetBucketTabsBar");
+  if (!bar || bar.dataset.boundV4621 === "1") return;
+  bar.dataset.boundV4621 = "1";
+  bar.querySelectorAll(".budget-bucket-tab[data-bucket]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setActiveBudgetBucketTab(btn.dataset.bucket);
+    });
+  });
+})();
