@@ -1,4 +1,4 @@
-/* Day Rhythm Hub v4.6.29 — Dedicated Store Trips, Pinned Miscellaneous, Auto-Summary To-Do Sync & Persistent Store Drawer */
+/* Day Rhythm Hub v4.6.31 — Dedicated Store Trips, Pinned Miscellaneous, Auto-Summary To-Do Sync & Persistent Store Drawer */
 "use strict";
 
 const STORE_LISTS_STORAGE_KEY = "day_rhythm_store_lists_v1";
@@ -519,6 +519,29 @@ function addStoreListItem(rawStoreName, itemSpec) {
 }
 window.addStoreListItem = addStoreListItem;
 
+function deleteStoreListItem(rawStoreNameOrKey, itemIdOrRef) {
+  const key = normStoreKey(rawStoreNameOrKey);
+  const storeObj = storeListsState.stores[key];
+  if (!storeObj || !Array.isArray(storeObj.items)) return false;
+  const before = storeObj.items.length;
+  storeObj.items = storeObj.items.filter((x) => {
+    if (!x) return false;
+    if (typeof itemIdOrRef === "string" && itemIdOrRef) {
+      return x.id !== itemIdOrRef;
+    }
+    if (itemIdOrRef && typeof itemIdOrRef === "object") {
+      if (itemIdOrRef.id && x.id) return x.id !== itemIdOrRef.id;
+      return x !== itemIdOrRef;
+    }
+    return true;
+  });
+  if (storeObj.items.length === before) return false;
+  saveStoreListsState();
+  syncStoreListsToBudgetAndTodo();
+  return true;
+}
+window.deleteStoreListItem = deleteStoreListItem;
+
 function toggleStoreRunPlannedChecked(rawStoreName, nextChecked) {
   const key = normStoreKey(rawStoreName);
   const storeObj = storeListsState.stores[key];
@@ -678,6 +701,41 @@ function getPaycheckOptionsList() {
   return budgetState.paychecks.filter((pc) => pc && pc.id !== "pc_pending");
 }
 
+function getStoreMonogram(name) {
+  const clean = String(name || "ST").replace(/[^A-Za-z0-9\s]/g, " ").trim();
+  const words = clean.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return "ST";
+}
+
+function buildStoreCardBgLayer(meta, storeName) {
+  const bg = document.createElement("div");
+  bg.className = "st-card-bg" + (meta && meta.logo ? " has-logo" : " is-monogram");
+  bg.setAttribute("aria-hidden", "true");
+  if (meta && meta.logo) {
+    const fillImg = document.createElement("img");
+    fillImg.className = "st-card-bg-fill";
+    fillImg.src = meta.logo;
+    fillImg.alt = "";
+    fillImg.loading = "eager";
+
+    const mainImg = document.createElement("img");
+    mainImg.className = "st-card-bg-img";
+    mainImg.src = meta.logo;
+    mainImg.alt = "";
+    mainImg.loading = "eager";
+
+    bg.append(fillImg, mainImg);
+  } else {
+    const mono = document.createElement("span");
+    mono.className = "st-card-bg-monogram";
+    mono.textContent = getStoreMonogram(storeName);
+    bg.appendChild(mono);
+  }
+  return bg;
+}
+
 function renderStoreTripsView() {
   const badgeEl = document.getElementById("procurementCountBadge");
   if (badgeEl) {
@@ -696,17 +754,22 @@ function renderStoreTripsView() {
   // ---------------------------------------------------------------------
   // 1) PINNED MISCELLANEOUS BUCKET AT TOP
   // ---------------------------------------------------------------------
+  const miscMeta = (typeof getShopStoreMeta === "function") ? getShopStoreMeta(MISC_STORE_NAME) : { icon: "🎒", logo: "assets/logos/miscellaneous.svg", color: "#e8c05c" };
   const miscCard = document.createElement("section");
-  miscCard.className = "st-misc-card";
+  miscCard.className = "st-misc-card has-full-logo-bg";
   miscCard.id = "stMiscBucketCard";
   miscCard.setAttribute("aria-label", "Miscellaneous grab-anywhere items");
+  if (miscMeta && miscMeta.color) miscCard.style.setProperty("--st-accent", miscMeta.color);
+  miscCard.appendChild(buildStoreCardBgLayer(miscMeta, MISC_STORE_NAME));
+
+  const miscGlass = document.createElement("div");
+  miscGlass.className = "st-card-glass st-misc-glass";
 
   const miscHead = document.createElement("div");
   miscHead.className = "st-misc-head";
 
   const miscHeadLeft = document.createElement("div");
   miscHeadLeft.className = "st-misc-head-left";
-  const miscMeta = (typeof getShopStoreMeta === "function") ? getShopStoreMeta(MISC_STORE_NAME) : { icon: "🎒", logo: "assets/logos/miscellaneous.svg", color: "#e8c05c" };
   const miscLogo = (typeof window.buildFixedLogoBox === "function" && miscMeta && miscMeta.logo)
     ? window.buildFixedLogoBox(miscMeta, MISC_STORE_NAME, 26)
     : (() => { const s = document.createElement("span"); s.textContent = "🎒"; return s; })();
@@ -728,7 +791,7 @@ function renderStoreTripsView() {
   miscDrawerBtn.addEventListener("click", () => openStoreListDrawer(MISC_STORE_NAME));
   miscHeadRight.append(miscBadge, miscDrawerBtn);
   miscHead.append(miscHeadLeft, miscHeadRight);
-  miscCard.appendChild(miscHead);
+  miscGlass.appendChild(miscHead);
 
   // Quick-add form inside Miscellaneous card
   const miscForm = document.createElement("form");
@@ -761,7 +824,7 @@ function renderStoreTripsView() {
     const amt = Math.max(0, Number(miscAmtIn.value) || 0);
     addStoreListItem(MISC_STORE_NAME, { title, amount: amt, planned: false });
   });
-  miscCard.appendChild(miscForm);
+  miscGlass.appendChild(miscForm);
 
   // Miscellaneous items list
   const miscList = document.createElement("ul");
@@ -831,17 +894,31 @@ function renderStoreTripsView() {
       delBtn.className = "sr-item-del";
       delBtn.textContent = "×";
       delBtn.title = "Delete item";
-      delBtn.addEventListener("click", () => {
-        miscBucket.items = miscBucket.items.filter((x) => x !== it);
-        saveStoreListsState();
-        syncStoreListsToBudgetAndTodo();
+      delBtn.dataset.action = "delete-store-item";
+      delBtn.dataset.storeKey = MISC_STORE_KEY;
+      delBtn.dataset.itemId = it.id || "";
+      delBtn.setAttribute("aria-label", "Delete " + (it.title || "item"));
+      delBtn.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      });
+      delBtn.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      });
+      delBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev._drhStoreDelHandled = true;
+        deleteStoreListItem(MISC_STORE_KEY, it.id || it);
       });
 
       li.append(moveSel, delBtn);
       miscList.appendChild(li);
     });
   }
-  miscCard.appendChild(miscList);
+  miscGlass.appendChild(miscList);
+  miscCard.appendChild(miscGlass);
   root.appendChild(miscCard);
 
   // ---------------------------------------------------------------------
@@ -970,25 +1047,22 @@ function renderStoreTripsView() {
     const estTotal = totals.uncheckedTotal > 0 ? totals.uncheckedTotal : totals.plannedTotal;
 
     const card = document.createElement("article");
-    card.className = "st-store-card" + (hasUnchecked ? " is-active-store" : " is-empty-store");
+    card.className = "st-store-card has-full-logo-bg" + (hasUnchecked ? " is-active-store" : " is-empty-store") + (meta && meta.logo ? " has-logo-img" : " is-custom-monogram");
     card.dataset.storeKey = key;
     if (meta && meta.color) card.style.setProperty("--st-accent", meta.color);
-    if (hasUnchecked && meta && meta.cardBg) card.style.background = meta.cardBg;
+
+    // Full-bleed store logo background layer (behind translucent frosted-glass box)
+    card.appendChild(buildStoreCardBgLayer(meta, stName));
+
+    // Translucent frosted-glass text & controls box for crisp readability over the logo
+    const glassBox = document.createElement("div");
+    glassBox.className = "st-card-glass";
 
     // Top clickable row -> opens living store drawer
     const topBtn = document.createElement("button");
     topBtn.type = "button";
     topBtn.className = "st-store-card-main";
     topBtn.setAttribute("aria-label", "Open " + stName + " list");
-
-    const logoEl = (typeof window.buildFixedLogoBox === "function" && meta && meta.logo)
-      ? window.buildFixedLogoBox(meta, stName, 26)
-      : (() => {
-          const sp = document.createElement("span");
-          sp.className = "sr-chip-emoji";
-          sp.textContent = (meta && meta.icon) || "🏪";
-          return sp;
-        })();
 
     const infoCol = document.createElement("div");
     infoCol.className = "st-store-info";
@@ -1022,9 +1096,9 @@ function renderStoreTripsView() {
       statsCol.appendChild(totSpan);
     }
 
-    topBtn.append(logoEl, infoCol, statsCol);
+    topBtn.append(infoCol, statsCol);
     topBtn.addEventListener("click", () => openStoreListDrawer(stName));
-    card.appendChild(topBtn);
+    glassBox.appendChild(topBtn);
 
     // Bottom action row: Quick "Mark Shopped" + One-Tap "Move to Paycheck" picker
     const footRow = document.createElement("div");
@@ -1076,7 +1150,8 @@ function renderStoreTripsView() {
     });
 
     footRow.append(markBtn, pcSel);
-    card.appendChild(footRow);
+    glassBox.appendChild(footRow);
+    card.appendChild(glassBox);
     grid.appendChild(card);
   });
 
@@ -1169,21 +1244,32 @@ function buildStoreRunsBarContent(containerEl) {
     storeRunsRailScrollMap[barKey] = rail.scrollLeft;
   }, { passive: true });
 
-  // Active stores first in quick rail, then by lastShoppedDate
-  const railCards = sortedStores.slice().sort((a, b) => {
+  // Active stores first in quick rail (including Miscellaneous), then by lastShoppedDate
+  const miscObjForRail = ensureMiscBucket();
+  const miscTotalsForRail = getStoreTotals(miscObjForRail);
+  const railCards = sortedStores.slice().concat([{
+    stName: MISC_STORE_NAME,
+    key: MISC_STORE_KEY,
+    obj: miscObjForRail,
+    totals: miscTotalsForRail,
+    lastShopped: miscObjForRail.lastShoppedDate || "",
+    isMisc: true
+  }]).sort((a, b) => {
     const aAct = a.totals.uncheckedCount > 0 ? 1 : 0;
     const bAct = b.totals.uncheckedCount > 0 ? 1 : 0;
     if (aAct !== bAct) return bAct - aAct;
+    if (Boolean(a.isMisc) !== Boolean(b.isMisc)) return a.isMisc ? -1 : 1;
     if (a.lastShopped !== b.lastShopped) return (b.lastShopped || "").localeCompare(a.lastShopped || "");
     return a.stName.localeCompare(b.stName);
   });
 
-  railCards.forEach(({ stName, totals }) => {
+  railCards.forEach(({ stName, key, totals, isMisc }) => {
     const meta = (typeof getShopStoreMeta === "function") ? getShopStoreMeta(stName) : { icon: "🏪", logo: "", color: "#e8c05c" };
     const isActive = totals.uncheckedCount > 0;
     const chip = document.createElement("button");
     chip.type = "button";
-    chip.className = "sr-chip " + (isActive ? "is-active-store" : "is-empty-store");
+    chip.className = "sr-chip " + (isActive ? "is-active-store" : "is-empty-store") + (isMisc ? " is-misc-chip" : "");
+    chip.dataset.storeKey = key || normStoreKey(stName);
     if (meta && meta.color) chip.style.setProperty("--sr-accent", meta.color);
     if (isActive && meta && meta.cardBg) chip.style.background = meta.cardBg;
     chip.title = stName + (isActive ? (" — " + totals.uncheckedCount + " unchecked") : " — Tap to add items");
@@ -1415,10 +1501,24 @@ function renderStoreListDrawer() {
     delBtn.className = "sr-item-del";
     delBtn.textContent = "×";
     delBtn.title = "Delete item";
-    delBtn.addEventListener("click", () => {
-      storeObj.items = storeObj.items.filter((x) => x !== it);
-      saveStoreListsState();
-      syncStoreListsToBudgetAndTodo();
+    delBtn.dataset.action = "delete-store-item";
+    delBtn.dataset.storeKey = activeDrawerStoreKey;
+    delBtn.dataset.itemId = it.id || "";
+    delBtn.setAttribute("aria-label", "Delete " + (it.title || "item"));
+    // Prevent input blur -> change -> full re-render from destroying delBtn before click fires
+    delBtn.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    delBtn.addEventListener("mousedown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    delBtn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev._drhStoreDelHandled = true;
+      deleteStoreListItem(activeDrawerStoreKey, it.id || it);
     });
 
     topRow.append(chk, titleInp, amtInp, delBtn);
@@ -1544,10 +1644,51 @@ function setBudgetAddMode(mode) {
 function bindStoreListsEvents() {
   const modal = document.getElementById("storeListDrawerModal");
   const closeBtn = document.getElementById("srDrawerCloseBtn");
-  if (closeBtn) closeBtn.addEventListener("click", closeStoreListDrawer);
+  if (closeBtn) {
+    closeBtn.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    closeBtn.addEventListener("mousedown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    closeBtn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev._drhDrawerCloseHandled = true;
+      closeStoreListDrawer();
+    });
+  }
   if (modal) {
     modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) closeStoreListDrawer();
+      if (ev.target === modal) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeStoreListDrawer();
+        return;
+      }
+      if (!ev._drhDrawerCloseHandled && ev.target && ev.target.closest && ev.target.closest("#srDrawerCloseBtn")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeStoreListDrawer();
+        return;
+      }
+      if (!ev._drhStoreDelHandled && ev.target && ev.target.closest) {
+        const delTarget = ev.target.closest('[data-action="delete-store-item"]');
+        if (delTarget) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          deleteStoreListItem(delTarget.dataset.storeKey || activeDrawerStoreKey, delTarget.dataset.itemId || "");
+        }
+      }
+    });
+  }
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("keydown", (ev) => {
+      if (ev && ev.key === "Escape" && isStoreDrawerOpen()) {
+        closeStoreListDrawer();
+      }
     });
   }
 

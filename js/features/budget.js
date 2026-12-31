@@ -1184,7 +1184,7 @@ let editingExpenseId = null;
 
 function saveBudgetState() {
   try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(budgetState)); } catch (err) {}
-  refreshHubStats();
+  if (typeof refreshHubStats === "function") refreshHubStats();
 }
 
 function fmtMoney(n) {
@@ -2611,7 +2611,16 @@ function buildExpenseRow(ex) {
 
   const delBtn = document.createElement("button");
   delBtn.type = "button"; delBtn.className = "icon-mini-btn danger"; delBtn.textContent = "×";
-  delBtn.addEventListener("click", () => {
+  delBtn.setAttribute("aria-label", "Delete " + (ex.name || "item"));
+  delBtn.addEventListener("click", (ev) => {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (ex.isStoreRunProjection && (ex.tripStore || ex.store) && typeof window.assignStoreToPaycheck === "function") {
+      window.assignStoreToPaycheck(ex.tripStore || ex.store, "");
+      if (typeof showActionToast === "function") {
+        showActionToast("Removed " + (ex.tripStore || ex.store) + " from paycheck (kept in Store Trips)", null, null);
+      }
+      return;
+    }
     if (typeof pushToRecycleBin === "function") {
       const _rbPc = budgetState.paychecks.find((p) => p.id === ex.paycheckId);
       const _rbAmt = (typeof fmtMoney === "function") ? (" (" + fmtMoney(ex.amount) + ")") : "";

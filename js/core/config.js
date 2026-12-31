@@ -1,7 +1,7 @@
 /* Day Rhythm Hub v4.6.14 — Core Configuration, Version & Storage Keys */
 "use strict";
 
-const APP_VERSION = "4.6.29";
+const APP_VERSION = "4.6.31";
 const NEWS_FOCUS_URL = "./news-focus/index.html";
 
 function isExtraOrSpecialItem(item) {

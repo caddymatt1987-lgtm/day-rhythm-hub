@@ -9904,3 +9904,259 @@ li.check-item.is-drop-after {
   color: rgba(248, 223, 160, 0.78);
   line-height: 1;
 }
+
+
+/* =======================================================================
+   v4.6.30: STORE DRAWER X-BUTTON TAP TARGETS & SWIPE VIEW LOGO/CHIP POLISH
+   ======================================================================= */
+.sr-drawer-backdrop {
+  z-index: 10100 !important;
+  pointer-events: auto;
+}
+.sr-drawer-close {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 1.05rem;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 2;
+}
+.sr-drawer-close:hover,
+.sr-drawer-close:active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.sr-item-del {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 1.15rem;
+  font-weight: 800;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 2;
+}
+.sr-item-del:hover,
+.sr-item-del:active {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+}
+.sr-overview-rail {
+  padding: 2px 2px 5px;
+}
+.sr-chip {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  min-width: 112px;
+  max-width: 215px;
+  min-height: 40px;
+  padding: 6px 10px;
+  overflow: hidden;
+}
+.sr-chip.is-empty-store {
+  padding: 6px 10px;
+}
+.sr-chip-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.sr-chip-name,
+.sr-chip-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sr-chip-count {
+  flex-shrink: 0;
+}
+.sr-chip .drh-logo-box,
+.st-store-card .drh-logo-box,
+.todo-store-summary-card .drh-logo-box,
+.st-misc-head .drh-logo-box,
+.sr-drawer-logo .drh-logo-box {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.drh-logo-box-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+
+/* =======================================================================
+   v4.6.31: FULL-BLEED LOGO STORE TRIP CARDS + TRANSLUCENT GLASS BOX
+            & DAY RHYTHM TAB-SWITCHER TAP HARDENING
+   ======================================================================= */
+#screen-rhythm .tab-switcher {
+  position: relative;
+  z-index: 4;
+  touch-action: manipulation;
+}
+#screen-rhythm .tab-btn,
+#screen-rhythm #tab-leave {
+  position: relative;
+  z-index: 5;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#screen-rhythm .tab-btn > *,
+#screen-rhythm #tab-leave > * {
+  pointer-events: none;
+}
+#screen-rhythm .needle-track {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Store Trips: Full-bleed app-icon logo background + frosted glass text box */
+.st-store-card.has-full-logo-bg,
+.st-misc-card.has-full-logo-bg {
+  position: relative;
+  overflow: hidden;
+  padding: 10px;
+  background: color-mix(in srgb, var(--st-accent, #e8c05c) 24%, #111624);
+  border: 1px solid color-mix(in srgb, var(--st-accent, #e8c05c) 46%, rgba(255, 255, 255, 0.16));
+  border-left: 4px solid var(--st-accent, #e8c05c);
+  isolation: isolate;
+}
+.st-store-card.has-full-logo-bg {
+  min-height: 122px;
+  justify-content: flex-end;
+}
+.st-store-card.has-full-logo-bg.is-active-store {
+  border-color: color-mix(in srgb, var(--st-accent, #e8c05c) 68%, rgba(255, 255, 255, 0.24));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42), 0 0 0 1px color-mix(in srgb, var(--st-accent, #e8c05c) 28%, transparent);
+}
+.st-card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--st-accent, #e8c05c) 38%, #182032),
+    color-mix(in srgb, var(--st-accent, #e8c05c) 18%, #0c101b)
+  );
+}
+.st-card-bg-fill {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(16px) saturate(1.25) brightness(0.86);
+  opacity: 0.88;
+  transform: scale(1.06);
+}
+.st-card-bg-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: 2px;
+  opacity: 0.98;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.28));
+}
+.st-card-bg.is-monogram {
+  background:
+    radial-gradient(circle at 28% 30%, color-mix(in srgb, var(--st-accent, #e8c05c) 52%, transparent), transparent 64%),
+    linear-gradient(135deg, color-mix(in srgb, var(--st-accent, #e8c05c) 32%, #141a2b), #0b0f1a);
+}
+.st-card-bg-monogram {
+  font-size: 4.4rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--st-accent, #e8c05c) 55%, #ffffff);
+  opacity: 0.34;
+  user-select: none;
+}
+
+/* Frosted-glass translucent text & action box over logo */
+.st-card-glass {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(10, 12, 16, 0.66);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid color-mix(in srgb, var(--st-accent, #e8c05c) 42%, rgba(255, 255, 255, 0.16));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+}
+.st-misc-glass {
+  gap: 10px;
+  padding: 10px 11px;
+  background: rgba(10, 12, 16, 0.76);
+}
+.st-store-card.has-full-logo-bg .st-store-name {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+.st-store-card.has-full-logo-bg .st-store-meta-row {
+  color: rgba(226, 232, 240, 0.88);
+}
+.st-store-card.has-full-logo-bg .st-count-pill {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f1f5f9;
+}
+.st-store-card.has-full-logo-bg .st-count-pill.is-active {
+  background: color-mix(in srgb, var(--st-accent, #e8c05c) 30%, rgba(15, 20, 32, 0.75));
+  border-color: color-mix(in srgb, var(--st-accent, #e8c05c) 68%, rgba(255, 255, 255, 0.24));
+  color: #ffffff;
+}
+.st-store-card.has-full-logo-bg .st-store-actions {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+.st-store-card.has-full-logo-bg .st-mark-shopped-btn {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.48);
+  color: #d1fae5;
+}
+.st-store-card.has-full-logo-bg .st-paycheck-sel {
+  background: rgba(10, 14, 24, 0.86);
+  border-color: rgba(203, 213, 225, 0.30);
+  color: #e2e8f0;
+}
+.st-store-card.has-full-logo-bg .st-paycheck-sel.is-assigned {
+  background: rgba(120, 92, 26, 0.38);
+  border-color: rgba(232, 192, 92, 0.65);
+  color: #fef3c7;
+}

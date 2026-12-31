@@ -19,7 +19,7 @@ function formatFriendlyDateKey(dateKey) {
 }
 
 function buildFreshDayDataFromCurrent() {
-  const tabs = ["morning", "midday", "evening", "leave"];
+  const tabs = ["morning", "evening", "leave", "leave_work", "leave_leaving_work"];
   const freshItems = {};
   for (const k of tabs) {
     freshItems[k] = (state.items[k] || []).map((it) => ({ ...it, checked: false }));
@@ -58,7 +58,7 @@ function switchViewedDay(nextOffset, slideDir) {
   const histMap = loadHistoryMap();
   const saved = histMap[nextKey];
   if (saved && saved.items && Array.isArray(saved.specials)) {
-    for (const k of ["morning", "midday", "evening", "leave"]) {
+    for (const k of ["morning", "evening", "leave", "leave_work", "leave_leaving_work"]) {
       state.items[k] = Array.isArray(saved.items[k])
         ? saved.items[k].map((it) => ({ ...it }))
         : DEFAULT_ITEMS[k].map((it) => ({ ...it }));
@@ -98,11 +98,34 @@ let swipeTracking = false;
 rhythmCardEl.addEventListener("touchstart", (ev) => {
   if (!ev.touches || ev.touches.length !== 1) return;
   const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
-  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  if (tag === "input" || tag === "textarea" || tag === "select" || tag === "button") return;
+  if (ev.target && ev.target.closest && ev.target.closest(".tab-switcher, .tab-btn, #tab-leave, .needle-track, .leave-mode-rail")) return;
   swipeStartX = ev.touches[0].clientX;
   swipeStartY = ev.touches[0].clientY;
   swipeTracking = true;
 }, { passive: true });
+
+// Horizontal swipe directly on the Morning/Evening tab switcher bar toggles day parts cleanly
+const tabSwitcherNav = document.querySelector("#screen-rhythm .tab-switcher");
+if (tabSwitcherNav) {
+  let tsX = 0, tsY = 0, tsTrack = false;
+  tabSwitcherNav.addEventListener("touchstart", (ev) => {
+    if (!ev.touches || ev.touches.length !== 1) return;
+    tsX = ev.touches[0].clientX;
+    tsY = ev.touches[0].clientY;
+    tsTrack = true;
+  }, { passive: true });
+  tabSwitcherNav.addEventListener("touchend", (ev) => {
+    if (!tsTrack || !ev.changedTouches || !ev.changedTouches.length) return;
+    tsTrack = false;
+    const dx = ev.changedTouches[0].clientX - tsX;
+    const dy = ev.changedTouches[0].clientY - tsY;
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+    if (typeof window.switchTab === "function") {
+      window.switchTab(dx < 0 ? "evening" : "morning");
+    }
+  }, { passive: true });
+}
 
 rhythmCardEl.addEventListener("touchend", (ev) => {
   if (!swipeTracking || !ev.changedTouches || !ev.changedTouches.length) return;
@@ -130,7 +153,7 @@ window.__checkLogicalDayRollover = function (now) {
   const histMap = loadHistoryMap();
   const savedNewToday = histMap[liveKey];
   if (savedNewToday && savedNewToday.items && Array.isArray(savedNewToday.specials)) {
-    for (const k of ["morning", "midday", "evening", "leave"]) {
+    for (const k of ["morning", "evening", "leave", "leave_work", "leave_leaving_work"]) {
       state.items[k] = Array.isArray(savedNewToday.items[k])
         ? savedNewToday.items[k].map((it) => ({ ...it }))
         : DEFAULT_ITEMS[k].map((it) => ({ ...it }));

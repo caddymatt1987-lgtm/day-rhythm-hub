@@ -144,7 +144,6 @@ const toastUndo = document.getElementById("toastUndo");
 const tabBtns = Array.from(document.querySelectorAll("[data-tab]"));
 const bannerImgs = {
   morning: document.getElementById("banner-morning"),
-  midday: document.getElementById("banner-midday"),
   evening: document.getElementById("banner-evening"),
   leave: document.getElementById("banner-leave")
 };
@@ -265,7 +264,6 @@ function createBurstEngine() {
 
   const THEME_PALETTES = {
     morning: ["#fef08a", "#fbbf24", "#f59e0b", "#7dd3fc", "#ffffff"],
-    midday: ["#fef3c7", "#e7c873", "#bae6fd", "#93c5fd", "#ffffff"],
     evening: ["#e0e7ff", "#a5b4fc", "#c4b5fd", "#818cf8", "#ffffff"],
     leave: ["#f6e3be", "#d9a752", "#b88034", "#a8c686", "#ffffff"]
   };
@@ -571,7 +569,7 @@ function getCoreDailyItems(key) {
 
 function getScheduledInlineExtras() {
   const out = [];
-  for (const k of ["morning", "midday", "evening"]) {
+  for (const k of ["morning", "evening"]) {
     const vis = getVisibleDailyItems(k);
     for (const it of vis) {
       if (isExtraOrSpecialItem(it)) out.push(it);
@@ -599,7 +597,8 @@ function getAllTodayExtras() {
 }
 
 function getProgressContext() {
-  const key = state.activeTab;
+  const key = (state.activeTab && TAB_META[state.activeTab]) ? state.activeTab : "morning";
+  if (state.activeTab !== key) state.activeTab = key;
   const meta = TAB_META[key];
   if (key === "leave") {
     if (state.leaveMode === "leaving_work") {
@@ -651,7 +650,7 @@ function hideToast() {
 }
 
 function updateTabBadges() {
-  for (const key of ["morning", "midday", "evening", "leave"]) {
+  for (const key of ["morning", "evening", "leave"]) {
     const list = key === "leave" ? getActiveLeaveList() : getCoreDailyItems(key);
     const done = list.filter((i) => i.checked).length;
     const total = list.length;
@@ -901,7 +900,6 @@ function buildItemElement(item, poolType) {
       blkSel.setAttribute("aria-label", "Move mirrored task to another block");
       [
         { k: "morning", l: "☀️ Morning" },
-        { k: "midday", l: "⚡ Midday" },
         { k: "evening", l: "🌙 Bedtime" },
         { k: "extras", l: "✨ Extras" }
       ].forEach((b) => {
@@ -1076,10 +1074,36 @@ function renderAddTagSelector() {
   }
 }
 
+function resolveRhythmGroupKey(item, keyProp, fallbackKey, poolType) {
+  if (!item) return fallbackKey;
+  let k = item[keyProp] || fallbackKey;
+  if (poolType === "tab" && keyProp === "cat") {
+    const id = String(item.id || "");
+    const txt = String(item.text || "").toLowerCase();
+    if (k === "start_faith") {
+      k = (id === "m3" || /scripture|bible|prayer/.test(txt)) ? "faith" : "personal";
+    } else if (k === "kitchen_prep") {
+      k = (id === "m8" || /sink|teeth|contacts|hair|beard/.test(txt)) ? "personal" : "home";
+    } else if (k === "quick_reset" || k === "bedtime") {
+      k = "personal";
+    } else if (k === "reset") {
+      k = "home";
+    } else if (k === "unwind") {
+      k = (id === "e6" || /scripture|bible|prayer/.test(txt)) ? "faith" : "personal";
+    }
+  }
+  return k;
+}
+
 function renderGroupedList(containerEl, items, groupsDef, keyProp, fallbackKey, poolType) {
   containerEl.innerHTML = "";
+  const validKeys = new Set(groupsDef.map((gd) => gd.key));
   for (const g of groupsDef) {
-    const groupItems = items.filter((i) => (i[keyProp] || fallbackKey) === g.key);
+    const groupItems = items.filter((i) => {
+      let rk = resolveRhythmGroupKey(i, keyProp, fallbackKey, poolType);
+      if (!validKeys.has(rk)) rk = fallbackKey;
+      return rk === g.key;
+    });
     if (groupItems.length === 0) continue;
     const gh = document.createElement("li");
     gh.className = "group-header";
@@ -1224,7 +1248,13 @@ function renderGroupedList(containerEl, items, groupsDef, keyProp, fallbackKey, 
                   ev.stopPropagation();
                 }
                 const nextChecked = !oItems.every((x) => x.checked);
-                oItems.forEach((x) => { x.checked = nextChecked; });
+                oItems.forEach((x) => {
+                  const prevChecked = Boolean(x.checked);
+                  x.checked = nextChecked;
+                  if (prevChecked !== nextChecked && x.medKey && typeof window.recordMedDoseTaken === "function") {
+                    window.recordMedDoseTaken(x.medKey, x.medGroup || medSlotKey, nextChecked);
+                  }
+                });
                 chkBtn.classList.toggle("is-checked", nextChecked);
                 chkBtn.setAttribute("aria-checked", String(nextChecked));
                 oh.classList.toggle("is-checked", nextChecked);
@@ -1303,7 +1333,7 @@ function updateGroupSubCounts(containerEl, items, keyProp, fallbackKey) {
   for (const gh of headers) {
     const gk = gh.dataset.groupKey;
     if (!gk) continue;
-    const groupItems = items.filter((i) => (i[keyProp] || fallbackKey) === gk);
+    const groupItems = items.filter((i) => resolveRhythmGroupKey(i, keyProp, fallbackKey, keyProp === "cat" ? "tab" : "") === gk);
     const sub = gh.querySelector(".group-sub");
     if (sub) {
       sub.textContent = groupItems.filter((i) => i.checked).length + "/" + groupItems.length;
@@ -1428,6 +1458,7 @@ function renderChecklist(animateList) {
 }
 
 function applyThemeAndHeader(tabKey, animateNeedle) {
+  if (!tabKey || tabKey === "midday" || !TAB_META[tabKey]) tabKey = "morning";
   const meta = TAB_META[tabKey];
   htmlEl.setAttribute("data-theme", tabKey);
   syncLeaveModeUI();
@@ -1456,8 +1487,8 @@ function applyThemeAndHeader(tabKey, animateNeedle) {
     addInput.placeholder = meta.placeholder;
   }
 
-  for (const k of ["morning", "midday", "evening", "leave"]) {
-    bannerImgs[k].classList.toggle("active", k === tabKey);
+  for (const k of ["morning", "evening", "leave"]) {
+    if (bannerImgs[k]) bannerImgs[k].classList.toggle("active", k === tabKey);
   }
 
   for (const btn of tabBtns) {
@@ -1474,6 +1505,7 @@ function applyThemeAndHeader(tabKey, animateNeedle) {
 }
 
 function switchTab(tabKey) {
+  if (!tabKey || tabKey === "midday" || !TAB_META[tabKey]) tabKey = "morning";
   if (!TAB_META[tabKey]) return;
   const changed = state.activeTab !== tabKey;
   state.activeTab = tabKey;
@@ -1487,6 +1519,7 @@ function switchTab(tabKey) {
   updateTabBadges();
   renderChecklist(changed);
 }
+window.switchTab = switchTab;
 
 function switchListView(nextView) {
   if (!["daily", "today-special", "all-scheduled"].includes(nextView)) return;
@@ -1523,6 +1556,9 @@ function toggleItem(itemId, poolType, liEl) {
   const nextChecked = !target.checked;
   target.checked = nextChecked;
   target.skipped = false;
+  if (target.medKey && typeof window.recordMedDoseTaken === "function") {
+    window.recordMedDoseTaken(target.medKey, target.medGroup || state.activeTab, nextChecked);
+  }
   saveState();
 
   if (liEl) {
@@ -1588,7 +1624,7 @@ function deleteCustomItem(itemId, poolType) {
   if (idx === -1) return;
   const _rbDeletedDaily = pool[idx];
   const _rbPoolKey = poolType === "special" ? "specials" : (state.activeTab === "leave" ? getActiveLeavePoolKey() : state.activeTab);
-  const _rbTabLabels = { morning: "Morning", midday: "Midday", evening: "Evening", leave: "Before You Leave", leave_work: "Before Work", leave_leaving_work: "Leaving Work", specials: "Today's Special" };
+  const _rbTabLabels = { morning: "Morning", evening: "Evening", leave: "Before You Leave", leave_work: "Before Work", leave_leaving_work: "Leaving Work", specials: "Today's Special" };
   if (typeof pushToRecycleBin === "function") {
     pushToRecycleBin({
       kind: "daily_custom",
@@ -1678,6 +1714,9 @@ function resetActiveList() {
     checkedIds: pool.filter((i) => i.checked).map((i) => i.id)
   };
   for (const item of pool) {
+    if (item.checked && item.medKey && typeof window.recordMedDoseTaken === "function") {
+      window.recordMedDoseTaken(item.medKey, item.medGroup || poolKey, false);
+    }
     item.checked = false;
   }
   saveState();
@@ -1694,6 +1733,9 @@ function undoReset() {
   const pool = poolType === "special" ? state.specials : state.items[poolType];
   for (const item of pool) {
     if (idSet.has(item.id)) {
+      if (!item.checked && item.medKey && typeof window.recordMedDoseTaken === "function") {
+        window.recordMedDoseTaken(item.medKey, item.medGroup || poolType, true);
+      }
       item.checked = true;
     }
   }
@@ -1705,9 +1747,19 @@ function undoReset() {
   updateTabBadges();
 }
 
-// Wire events
-for (const btn of tabBtns) {
-  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+// Wire events (direct + delegated fallback on #screen-rhythm so day-part taps always fire cleanly)
+const rhythmScreenForTabs = document.getElementById("screen-rhythm");
+if (rhythmScreenForTabs) {
+  rhythmScreenForTabs.addEventListener("click", (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("[data-tab]") : null;
+    if (!btn || !btn.dataset || !btn.dataset.tab) return;
+    ev.stopPropagation();
+    switchTab(btn.dataset.tab);
+  });
+} else {
+  for (const btn of tabBtns) {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  }
 }
 
 if (leaveModeGeneralBtn) leaveModeGeneralBtn.addEventListener("click", () => switchLeaveMode("general"));
